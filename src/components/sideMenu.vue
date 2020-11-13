@@ -1,0 +1,22 @@
+<template>
+
+   
+
+</template>
+
+
+
+<script>
+    export default {
+        name: 'sideMenu',
+        props: {
+            showmenu: Boolean
+        }
+    }
+</script>
+
+
+
+
+<style scoped>
+</style>
