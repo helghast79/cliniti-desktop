@@ -230,7 +230,7 @@
 
 
 
-<style scoped >
+<style scoped lang="scss">
     .row{
         width:100%;
         margin: 10px 5px;

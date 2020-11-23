@@ -84,7 +84,7 @@ export default {
 
 
 
-<style scoped>
+<style scoped lang="scss">
   .alert{
       color:black;
         position:absolute;

@@ -11,6 +11,9 @@
             <!-- Right aligned nav items -->
             <b-navbar-nav class="ml-auto px-2">
                 
+                <b-nav-item :to="'/viewer'" right class="px-2"><i class="fas fa-x-ray"></i></b-nav-item>
+
+
                 <!-- user is logged in -->
                 <b-nav-item-dropdown right v-if="user" class="px-2">
                     <!-- Using 'button-content' slot -->
@@ -20,7 +23,7 @@
                         </em>
                     </template>
 
-                    <b-dropdown-item disabled>{{user.name}}</b-dropdown-item>
+                    <b-dropdown-item disabled>{{user.profile.name}}</b-dropdown-item>
                     <div role="separator" class="dropdown-divider"></div>
                     <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
                     <div role="separator" class="dropdown-divider"></div>
@@ -73,7 +76,7 @@ export default {
 
 
 
-<style scoped>
+<style scoped lang="scss">
     nav.navbar{
         z-index: 100;
     }

@@ -15,13 +15,13 @@ import VueConfirmDialog from 'vue-confirm-dialog'
 
 //font awesome
 import { library, dom } from '@fortawesome/fontawesome-svg-core'
-import { faSave, faTrash, faEdit, faSearch } from '@fortawesome/free-solid-svg-icons'
+import { faSave, faTrash, faEdit, faSearch, faXRay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import PortalVue from 'portal-vue' //test if this is required for toasts
 
 
-library.add(faSave, faTrash, faEdit, faSearch)
+library.add(faSave, faTrash, faEdit, faSearch, faXRay)
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 dom.watch()
 

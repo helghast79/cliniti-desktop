@@ -103,7 +103,7 @@ export default {
 
 
 
-<style scoped >
+<style scoped lang="scss">
 
 .form-title {
   font-variant: small-caps;

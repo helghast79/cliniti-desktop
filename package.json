@@ -27,6 +27,7 @@
     "hammerjs": "^2.0.8",
     "jquery": "^3.5.1",
     "portal-vue": "^2.1.7",
+    "tabulator-tables": "^4.9.1",
     "vue": "^2.6.11",
     "vue-confirm-dialog": "^1.0.2",
     "vue-jwt-decode": "^0.1.0",
