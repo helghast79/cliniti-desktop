@@ -4,28 +4,48 @@ import store from '@/store'
 import router from '@/router'
 
 //import { MdButton, MdContent, MdTabs, MdApp, MdDrawer, MdIcon, MdToolbar, MdList, MdMenu } from 'vue-material/dist/components'
-import VueMaterial from 'vue-material' // all of them
-import 'vue-material/dist/vue-material.min.css'
-import 'vue-material/dist/theme/default.css'
-
-//import http from 'tauri/api/http'
-//Object.definePrototype(Vue.prototype, '$http', { value: http });
+//import VueMaterial from 'vue-material' // all of them
+//import 'vue-material/dist/vue-material.min.css'
+//import 'vue-material/dist/theme/default.css'
 
 
+import { BootstrapVue, IconsPlugin } from 'bootstrap-vue'
+import VueTabulator from 'vue-tabulator'
+import VueConfirmDialog from 'vue-confirm-dialog'
 
-// Vue.use(MdApp)
-// Vue.use(MdButton)
-// Vue.use(MdContent)
-// Vue.use(MdTabs)
-// Vue.use(MdDrawer)
-// Vue.use(MdIcon)
-// Vue.use(MdToolbar)
-// Vue.use(MdList)
-// Vue.use(MdMenu)
-Vue.use(VueMaterial)
-Vue.material.theming.theme = 'default';
+//font awesome
+import { library, dom } from '@fortawesome/fontawesome-svg-core'
+import { faSave, faTrash, faEdit, faSearch } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+
+import PortalVue from 'portal-vue' //test if this is required for toasts
+
+
+library.add(faSave, faTrash, faEdit, faSearch)
+Vue.component('font-awesome-icon', FontAwesomeIcon)
+dom.watch()
+
+
+//Vue.use(VueMaterial)
+//Vue.material.theming.theme = 'default';
 
 Vue.config.productionTip = false
+
+
+// register BootstrapVue
+Vue.use(BootstrapVue)
+// register the BootstrapVue icon components plugin
+Vue.use(IconsPlugin)
+//possibly required for toasts
+Vue.use(PortalVue)
+
+Vue.use(VueTabulator);
+
+//vue confirm
+Vue.use(VueConfirmDialog)
+Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
+
+
 
 import '@/assets/sass/styles.scss'
 
@@ -34,44 +54,3 @@ new Vue({
   router,
   render: h => h(App),
 }).$mount('#app')
-
-
-
-
-
-// ----vue material component list 
-// MdApp
-// MdAutocomplete
-// MdAvatar
-// MdBadge
-// MdBottomBar
-// MdButton
-// MdCard
-// MdCheckbox
-// MdChips
-// MdContent
-// MdDatepicker
-// MdDialog
-// MdDivider
-// MdDrawer
-// MdElevation
-// MdEmptyState
-// MdField
-// MdHighlightText
-// MdIcon
-// MdImage
-// MdLayout
-// MdList
-// MdMenu
-// MdProgress
-// MdRadio
-// MdRipple
-// MdSnackbar
-// MdSpeedDial
-// MdSteppers
-// MdSubheader
-// MdSwitch
-// MdTable
-// MdTabs
-// MdToolbar
-// MdTooltip

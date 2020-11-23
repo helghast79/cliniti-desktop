@@ -1,18 +1,18 @@
 <template>
     <div class="">
 
-        <div class="row md-layout-item md-gutter" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
+        <div class="row mb-4" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
             
             <p id="loadProgress">{{loadProgress}}</p>
 
             <!-- CANVAS X -->       
-            <div class="md-layout-item md-size-50" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
+            <div class="col-6" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
                 <div ref="canvas-x" class="image-canvas" @contextmenu.prevent="()=>false">
                 </div>
             </div>
 
             <!-- CANVAS Y -->       
-            <div class="md-layout-item md-size-50" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
+            <div class="col-6" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
                 <div ref="canvas-y" class="image-canvas" @contextmenu.prevent="()=>false">
                 </div>
             </div>
@@ -21,10 +21,10 @@
 
 
 
-        <div class="row md-layout-item md-gutter" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
+        <div class="row" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
             
             <!-- CANVAS Z -->       
-            <div class="md-layout-item md-size-50" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
+            <div class="col-6" @contextmenu.prevent="()=>false" @click.prevent="()=>false" @mousedown="()=>false">
                 <div ref="canvas-z" class="image-canvas" @contextmenu.prevent="()=>false">
                 </div>
             </div>
@@ -231,19 +231,19 @@
 
 
 <style scoped >
-.row{
-    width:100%;
-    margin: 10px 5px;
-}
-.image-canvas {
-  width: 100%;
-  height: 100%;
-}
-#loadProgress {
-    font-size: 20px;
+    .row{
+        width:100%;
+        margin: 10px 5px;
+    }
+    .image-canvas {
     width: 100%;
-    text-align: left;
-    margin-left: 15px;
-    padding:10px;
-}
+    height: 100%;
+    }
+    #loadProgress {
+        font-size: 20px;
+        width: 100%;
+        text-align: left;
+        margin-left: 15px;
+        padding:10px;
+    }
 </style>

@@ -1,61 +1,42 @@
 <template>
  
-    <div class="md-toolbar-row">
-
-        <div class="md-toolbar-section-start">
-            <md-button :to="'/'">
-                Clinity
-            </md-button>
-           
-        </div>
+    <b-navbar toggleable="sm" type="dark" variant="dark">
         
-        <div class="md-toolbar-section-end">
-           
-           
+        <b-navbar-brand :to="'/'">Clinity</b-navbar-brand>
+       
+        <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
+        
+        <b-collapse id="nav-collapse" is-nav>
+
+            <!-- Right aligned nav items -->
+            <b-navbar-nav class="ml-auto px-2">
+                
+                <!-- user is logged in -->
+                <b-nav-item-dropdown right v-if="user" class="px-2">
+                    <!-- Using 'button-content' slot -->
+                    <template v-slot:button-content>
+                        <em>
+                        <b-icon icon="person-fill"></b-icon>
+                        </em>
+                    </template>
+
+                    <b-dropdown-item disabled>{{user.name}}</b-dropdown-item>
+                    <div role="separator" class="dropdown-divider"></div>
+                    <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
+                    <div role="separator" class="dropdown-divider"></div>
+                    <b-dropdown-item @click.prevent="logout">Sign Out</b-dropdown-item>
+                
+                </b-nav-item-dropdown>
+
+
+                <!-- user is logged out -->
+                <b-nav-item :to="'/login'" v-if="!user && !['Login', 'Register', 'Forgot', 'Reset'].includes($route.name) " class="px-2">Login</b-nav-item>
+                
+            </b-navbar-nav>
+
+        </b-collapse>
             
-          
-
-            <md-menu md-size="medium" md-align-trigger>
-               <md-button md-menu-trigger><md-icon>home</md-icon></md-button>
-
-                <md-menu-content>
-                    <h3 class="menu-item-header">Local Storage</h3>
-                    <md-menu-item :to="'/viewer'">Viewer</md-menu-item>
-                    <md-menu-item>Default Folder</md-menu-item>
-                </md-menu-content>
-            </md-menu>
-               
-
-            <!-- user is not logged in -->
-            <md-menu v-if="!user" md-size="medium" md-align-trigger>
-            
-               <md-button md-menu-trigger><md-icon>account_circle</md-icon></md-button>
-
-                <md-menu-content>
-                    <h3 class="menu-item-header">User</h3>
-                    <md-menu-item :to="'/login'">Login</md-menu-item>
-                    <md-menu-item :to="'/register'">Register</md-menu-item>
-                    <md-menu-item :to="'/forgot'">Forgot</md-menu-item>
-                </md-menu-content>
-            </md-menu>
-            <!-- or if user is logged -->
-            <md-menu v-else md-size="medium" md-align-trigger>
-            
-               <md-button md-menu-trigger><md-icon>face</md-icon></md-button>
-
-                <md-menu-content>
-                    <h3 class="menu-item-header">{{user.profile.name}}</h3>
-                    <md-menu-item @click.prevent="logout">Logout</md-menu-item>
-                </md-menu-content>
-            </md-menu>
-               
-
-        </div>
-
-            
-
-            
-    </div>
+    </b-navbar>
        
 </template>
 
@@ -93,19 +74,8 @@ export default {
 
 
 <style scoped>
-   .menu-item-header{
-       width: 100%;
-       text-align: center;
-       padding:5px;
-       margin:0;
-       border-bottom: 2px solid #555555;
-   }
-   
-   
-    .md-menu-item:hover {
-       background: #555;
-     
-        cursor: pointer
+    nav.navbar{
+        z-index: 100;
     }
 
 </style>

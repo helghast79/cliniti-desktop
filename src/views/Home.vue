@@ -732,7 +732,7 @@
   //import * as daikon from './legacy/daikon-min.js'
   //import * as IL from './legacy/imageLoad.js'
 
-  import $ from 'jquery'
+  //import $ from 'jquery'
   import * as notification from 'tauri/api/notification'
   import * as dialog from 'tauri/api/dialog'
   import * as fs from 'tauri/api/fs'
@@ -744,7 +744,7 @@
 
 
   //for dev mainly
-  window.$ = $
+  //window.$ = $
   //window.IL = IL
   window.defaultFolder = defaultFolder
   window.defaultNiftiFile = defaultNiftiFile
@@ -781,17 +781,17 @@
     },
     methods:{
         //maybe this can be turned into a service available everywhere
-        notify(message){
-            notification.isPermissionGranted().then( granted=>{
-                if(granted){
-                    notification.sendNotification(message)
-                }
-            })
-        },
-        async loadLocalNifti(path){
-           const fileBuffer =  await fs.readDir(defaultFolder)
-           //IL.handleFileStream(fileBuffer)
-        }
+        // notify(message){
+        //     notification.isPermissionGranted().then( granted=>{
+        //         if(granted){
+        //             notification.sendNotification(message)
+        //         }
+        //     })
+        // },
+        // async loadLocalNifti(path){
+        //    const fileBuffer =  await fs.readDir(defaultFolder)
+        //    //IL.handleFileStream(fileBuffer)
+        // }
 
     }
   }
