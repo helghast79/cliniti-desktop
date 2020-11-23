@@ -3,7 +3,8 @@ for each components and lazy loads them when route is visited) */
 const   Home = () => import(/* webpackChunkName: 'home' */ '@/views/Home.vue'),
         Login = () => import(/* webpackChunkName: 'login' */ '@/views/Login.vue'),
         Register = () => import(/* webpackChunkName: 'register' */ '@/views/Register.vue'),
-        Forgot = () => import(/* webpackChunkName: 'forgot' */ '@/views/Forgot.vue')
+        Forgot = () => import(/* webpackChunkName: 'forgot' */ '@/views/Forgot.vue'),
+        Viewer = () => import(/* webpackChunkName: 'viewer' */ '@/views/Viewer.vue')
         
     
 const routes = [
@@ -12,6 +13,14 @@ const routes = [
         path: '/',
         name: 'Home',
         component: Home,
+        meta: {
+            requiresAuth: false
+        }
+    },
+    {
+        path: '/viewer',
+        name: 'Viewer',
+        component: Viewer,
         meta: {
             requiresAuth: false
         }

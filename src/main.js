@@ -8,6 +8,11 @@ import VueMaterial from 'vue-material' // all of them
 import 'vue-material/dist/vue-material.min.css'
 import 'vue-material/dist/theme/default.css'
 
+//import http from 'tauri/api/http'
+//Object.definePrototype(Vue.prototype, '$http', { value: http });
+
+
+
 // Vue.use(MdApp)
 // Vue.use(MdButton)
 // Vue.use(MdContent)

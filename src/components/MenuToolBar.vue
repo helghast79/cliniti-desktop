@@ -3,7 +3,7 @@
     <div class="md-toolbar-row">
 
         <div class="md-toolbar-section-start">
-            <md-button :to="'/home'">
+            <md-button :to="'/'">
                 Clinity
             </md-button>
            
@@ -20,7 +20,7 @@
 
                 <md-menu-content>
                     <h3 class="menu-item-header">Local Storage</h3>
-                    <md-menu-item>Open</md-menu-item>
+                    <md-menu-item :to="'/viewer'">Viewer</md-menu-item>
                     <md-menu-item>Default Folder</md-menu-item>
                 </md-menu-content>
             </md-menu>
@@ -76,7 +76,7 @@ export default {
     //   user: state => state.authentication.user
     // })
     user() {
-        console.log(this.$store)
+       
         //authentication.user is obj with {user:{}, token:'xxxx'} token is not relevant here
         if(this.$store.state.authentication.user){
             console.log(this.$store.state.authentication.user)

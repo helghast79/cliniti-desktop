@@ -9,6 +9,7 @@
 
 
 <script>
+import * as notification from 'tauri/api/notification'
 
 export default {
     
@@ -18,7 +19,11 @@ export default {
         },
         showNotification: {
             get(){
-                return (this.$store.state.alert.message && this.$store.state.alert.message !== '')
+                const newMsgJustArrived = this.$store.state.alert.message && this.$store.state.alert.message !== ''
+                if( newMsgJustArrived) {
+                    this.notify(this.$store.state.alert.message)
+                }
+                return newMsgJustArrived
             },
             set(val){
                 //since this will only be triggered on close then it's better to reset the alert entirely
@@ -30,7 +35,14 @@ export default {
     methods: {
         closeNotification(){
             this.$store.dispatch('alert/clear')
-        }
+        },
+        notify(msg){
+            notification.isPermissionGranted().then( granted=>{
+                if(granted){
+                    notification.sendNotification(msg)
+                }
+            })
+        },
     }
 };
 </script>
