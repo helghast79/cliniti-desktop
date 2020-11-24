@@ -11,7 +11,13 @@
             <!-- Right aligned nav items -->
             <b-navbar-nav class="ml-auto px-2">
                 
+
+
+
                 <b-nav-item :to="'/viewer'" right class="px-2"><i class="fas fa-x-ray"></i></b-nav-item>
+
+                 
+                <b-nav-item right v-if="user" class="px-2"><i class="fas fa-server"></i></b-nav-item>
 
 
                 <!-- user is logged in -->
@@ -79,6 +85,9 @@ export default {
 <style scoped lang="scss">
     nav.navbar{
         z-index: 100;
+       // position: absolute;
+        width:100%;
+        //top:0;
     }
 
 </style>

@@ -8,11 +8,7 @@
     
       <Notification></Notification>
 
-      <div id="app-content">
-         
-        <router-view/>
-
-      </div>
+      <router-view/>
 
     </div>
  
@@ -50,18 +46,26 @@
 
 
 <style lang="scss">
- 
+ html, body{
+  overflow: hidden;
+  height:100vh;
+ }
   #app {
     font-family: Avenir, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-align: center;
-    color: #2c3e50;
-    min-height: 100vh;
+    color: white;
+    background-color: #333;
+    // position: absolute;
+    // top: 0;
+    // bottom:0;
   }
   #app-content{
-    width:100%;
-    margin:0;
-    padding:5px;
+    // width:100%;
+    // height:100vh;
+    // padding: 60px 5px 5px 5px;
+    // top:0;
+    // bottom:0;
   }
 </style>

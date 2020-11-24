@@ -1,10 +1,10 @@
 <template>
-   <div class="page-container">
+   <b-container fluid class="vh-100 container">
    
 
     <CornerstoneCanvas></CornerstoneCanvas>
 
-  </div>
+  </b-container>
 </template>
 
 
@@ -37,5 +37,7 @@
 
 
 <style scoped lang="scss">
-
+.container{
+   
+}
 </style>
