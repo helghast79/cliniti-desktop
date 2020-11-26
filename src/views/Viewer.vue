@@ -2,7 +2,8 @@
    <b-container fluid class="vh-100 container">
    
 
-    <CornerstoneCanvas></CornerstoneCanvas>
+    <!-- <CornerstoneCanvas></CornerstoneCanvas> -->
+    <OhifViewer></OhifViewer>
 
   </b-container>
 </template>
@@ -17,12 +18,14 @@
 
 <script>
 
-    import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
+    //import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
+    import OhifViewer from '@/components/OhifViewer.vue'
 
     export default {
         name: 'Viewer',
         components: {
-            CornerstoneCanvas
+            OhifViewer
+            //CornerstoneCanvas
         },
         // data () {
         //     return {

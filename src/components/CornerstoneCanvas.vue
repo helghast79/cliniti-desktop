@@ -81,8 +81,7 @@
                 baseUrl: 'http://localhost:8080',
                 isInitLoad: true,
                 loadProgress: '',
-                elements:[],
-                enabledElement:0
+                imageIds:[]
             }
         },
         async mounted () {

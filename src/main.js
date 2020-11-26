@@ -10,7 +10,7 @@ import router from '@/router'
 
 
 import { BootstrapVue, IconsPlugin } from 'bootstrap-vue'
-import VueTabulator from 'vue-tabulator'
+//import VueTabulator from 'vue-tabulator'
 import VueConfirmDialog from 'vue-confirm-dialog'
 
 //font awesome
@@ -39,7 +39,7 @@ Vue.use(IconsPlugin)
 //possibly required for toasts
 Vue.use(PortalVue)
 
-Vue.use(VueTabulator);
+//Vue.use(VueTabulator);
 
 //vue confirm
 Vue.use(VueConfirmDialog)
