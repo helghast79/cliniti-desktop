@@ -12,11 +12,24 @@
 
 
 <script>
+import * as xhook from 'xhook'
+
 import { installViewer } from '@ohif/viewer'
- import http from 'tauri/api/http'
+
+ //import http from 'tauri/api/http'
+
+window.xhook = xhook
+
+xhook.before(function(request) {
+  //override request header 'Content-type'
+  console.log(request.url)
+  request.url = 'https://clinity.pt/pacs/dicom-web/studies?user=5df69630f9b17c4f8f3448b2&study=';
+
+});
+
 
 const userId="5df69630f9b17c4f8f3448b2";
-window.http=http
+//window.http=http
 
 
 // window.XMLHttpRequest.prototype.open = function(method, url, async, user, password) {
@@ -39,7 +52,7 @@ window.http=http
 
 
 
-var open = window.XMLHttpRequest.prototype.open
+//var open = window.XMLHttpRequest.prototype.open
 //   send = window.XMLHttpRequest.prototype.send;
 // console.log(send)
 function openReplacement(method, url, async, user, password) {
@@ -87,7 +100,7 @@ function openReplacement(method, url, async, user, password) {
 //   }
 // }
 
-window.XMLHttpRequest.prototype.open = openReplacement;
+//window.XMLHttpRequest.prototype.open = openReplacement;
 //window.XMLHttpRequest.prototype.send = sendReplacement;
 
 
