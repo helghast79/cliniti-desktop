@@ -51,7 +51,9 @@
     //import * as cornerstoneWebImageLoader from 'cornerstone-web-image-loader'
     //import * as cornerstoneWADOImageLoader from 'cornerstone-wado-image-loader'
     
-    import * as fs from 'tauri/api/fs'
+    //import * as fs from 'tauri/api/fs'
+
+    
 
     const defaultNiftiFile = '/Users/helghast/Pictures/Medical Samples/niftis/sample_image.nii.gz'
     const defaultDicomFile = '/Users/helghast/Pictures/Medical Samples/dicom_sample'
@@ -112,12 +114,14 @@ console.log(cornerstone.getEnabledElements())
         },
         methods:{
             async getImageUrlFromFile(filepath){
-                const fileArrayBuffer = await fs.readBinaryFile(filepath)
-                //make an blob url for this file
-                const arrayBufferView = new Uint8Array(fileArrayBuffer);
-                const blob = new Blob([arrayBufferView]);
-                const urlCreator = window.URL || window.webkitURL;
-                return urlCreator.createObjectURL(blob);//blob:http://localhost:8080/23213121-123123123-12323123
+               console.log('try read files')
+                //const fileArrayBuffer = await fs.readBinaryFile(filepath)
+                // const fileArrayBuffer = await fs.readFile(filepath)
+                // //make an blob url for this file
+                // const arrayBufferView = new Uint8Array(fileArrayBuffer);
+                // const blob = new Blob([arrayBufferView]);
+                // const urlCreator = window.URL || window.webkitURL;
+                // return urlCreator.createObjectURL(blob);//blob:http://localhost:8080/23213121-123123123-12323123
             },
            
             async loadImage(url, dimension, synchronizer) {

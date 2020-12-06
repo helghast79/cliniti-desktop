@@ -47,8 +47,8 @@
 
 <style lang="scss">
  html, body{
-  overflow: hidden;
-  height:100vh;
+  //overflow: hidden;
+  //height:100vh;
  }
   #app {
     font-family: Avenir, Helvetica, Arial, sans-serif;
@@ -57,6 +57,7 @@
     text-align: center;
     color: white;
     background-color: #333;
+    height: 100vh;
     // position: absolute;
     // top: 0;
     // bottom:0;

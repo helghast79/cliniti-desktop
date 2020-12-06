@@ -4,7 +4,8 @@ const   Home = () => import(/* webpackChunkName: 'home' */ '@/views/Home.vue'),
         Login = () => import(/* webpackChunkName: 'login' */ '@/views/Login.vue'),
         Register = () => import(/* webpackChunkName: 'register' */ '@/views/Register.vue'),
         Forgot = () => import(/* webpackChunkName: 'forgot' */ '@/views/Forgot.vue'),
-        Viewer = () => import(/* webpackChunkName: 'viewer' */ '@/views/Viewer.vue')
+        Viewer = () => import(/* webpackChunkName: 'viewer' */ '@/views/Viewer.vue'),
+        NiftiViewer = () => import(/* webpackChunkName: 'niftiViewer' */ '@/views/NiftiViewer.vue')
         
     
 const routes = [
@@ -18,8 +19,26 @@ const routes = [
         }
     },
     {
-        path: '/viewer',
+        path: '/niftiViewer',
+        name: 'NiftiViewer',
+        component: NiftiViewer,
+        meta: {
+            requiresAuth: false
+        }
+    },
+    {
+        path: '/local',
         name: 'Viewer',
+        props: true,
+        component: Viewer,
+        meta: {
+            requiresAuth: false
+        }
+    },
+    {
+        path: '/viewer/:studyId?',
+        name: 'Viewer',
+        props: true,
         component: Viewer,
         meta: {
             requiresAuth: false

@@ -6,11 +6,52 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <link rel="icon" href="<%= BASE_URL %>favicon.ico">
     <title><%= htmlWebpackPlugin.options.title %></title>
-  </head>
+
+    <!-- <script
+    src="https://polyfill.io/v3/polyfill.min.js?flags=gated&features=default%2CObject.values%2CArray.prototype.flat%2CObject.entries%2CSymbol%2CArray.prototype.includes%2CString.prototype.repeat%2CArray.prototype.find"></script> -->
+  <script type="text/javascript">
+    window.PUBLIC_URL = '/';
+  </script>
+  
+
+
+
+  
+  <!-- <script type="text/javascript" src="<% BASE_URL %>nifti/bootstrap_slider_min.js"></script> -->
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script> 
+  <script src="https://unpkg.com/itk@12.4.0/umd/itk.js"></script>
+  <script src="https://unpkg.com/vtk.js@15.3.1/dist/vtk.js"></script>
+
+  
+  
+  <!-- <script type="text/javascript" src="<% BASE_URL %>nifti/med-img-reader.js"></script> -->
+  
+  <script type="text/javascript" src="<% BASE_URL %>nifti/daikon-min.js"></script> 
+
+  <script type="text/javascript" src="<% BASE_URL %>nifti/nifti-reader.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/imageLoad.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/nv.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/otherFunctions.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/multilabel.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/startupConditions.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/volumeAnalysis.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/subsegmenting.js"></script>
+  <script type="text/javascript" src="<% BASE_URL %>nifti/matrixMultiplication.js"></script>
+  <!-- <script type="text/javascript" src="<% BASE_URL %>nifti/softSlice.js"></script> -->
+  <script type="text/javascript" src="<% BASE_URL %>nifti/nifti-viewer.js"></script>
+  
+<!-- <script type="text/javascript" src="<% BASE_URL %>nifti/convertSegToMesh.js"></script> -->
+
+</head>
   <body>
     <noscript>
       <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
     </noscript>
+    
+
     <div id="app"></div>
     <!-- built files will be auto injected -->
   </body>

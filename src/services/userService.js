@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const apiBaseUrl = 'https://www.clinity.pt/api/'
+const apiBaseUrl = 'http://localhost:8001/api/'
 
 
 export const userService = {
@@ -22,7 +22,7 @@ function authHeader() {
     let user = JSON.parse( localStorage.getItem('user') );
 
     if( user ){
-        return { 'Authorization': 'Bearer ' + user.token };
+        return { 'Authorization': 'Bearer ' + user.access_token };
     }else{
         return {};
     }

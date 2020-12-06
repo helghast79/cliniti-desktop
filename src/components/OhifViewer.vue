@@ -1,110 +1,52 @@
 <template>
-    <div id="ohif"></div>
+    <div id="ohif">
+        <div id="root"></div>
+    </div>
 </template>
-
-
-
-
-
-
-
 
 
 
 <script>
 import * as xhook from 'xhook'
+import store from '@/store'
 
 import { installViewer } from '@ohif/viewer'
 
- //import http from 'tauri/api/http'
+import OHIFExtDicomSeg from '@/assets/external/OHIFExtDicomSeg/index.umd.js'
+import OHIFExtDicomP10Downloader from '@/assets/external/OHIFExtDicomP10Downloader/index.umd.js'
 
-window.xhook = xhook
+//import http from 'tauri/api/http'
+const host = 'http://localhost:8001/pacs' //'http://localhost:8001/pacs'
+const user = store.state.authentication.user
+
+//specific for ohif viewer
+//window.PUBLIC_URL = '/';
+
+ 
 
 xhook.before(function(request) {
-  //override request header 'Content-type'
-  console.log(request.url)
-  request.url = 'https://clinity.pt/pacs/dicom-web/studies?user=5df69630f9b17c4f8f3448b2&study=';
+    console.log(request.url, request.method)
+  //override requests to pacs
+  if (request.url.match(/clinity.pt\/pacs/i)) {
+    console.log('overriding requet url: ', request.url)
+    let urlPatched = request.url
+    //change host
+    urlPatched = urlPatched.replace(/clinity\.pt\/pacs/i, host)
+    //remove date limitation
+    urlPatched = urlPatched.replace(/&StudyDate=[0-9]{8}-[0-9]{8}/gi,'')
+
+    //add userId to get parameters
+    if( urlPatched.indexOf('?')>0  && user){
+        urlPatched += `&user=${user.profile.id}`;
+    }else{
+        urlPatched += `?user=${user.profile.id}`;
+    }
+    //change the request url
+    console.log('patched url to: ',urlPatched)
+    request.url = urlPatched;
+  }
 
 });
-
-
-const userId="5df69630f9b17c4f8f3448b2";
-//window.http=http
-
-
-// window.XMLHttpRequest.prototype.open = function(method, url, async, user, password) {
-//     //url = url.replace('http://localhost:8001', host);
- 
-//     //add userId to get parameters
-//     if( url.indexOf('?')>0 ){
-//         url += `&user=${userId}`;
-//     }else{
-//         url += `?user=${userId}`;
-//     }
-//     const studyId='';
-//     url += `&study=${studyId}`;
-// console.log(`http://${url}`)
-
-    
-
-//     //return oldXHROpen.apply(this, arguments);
-// }
-
-
-
-//var open = window.XMLHttpRequest.prototype.open
-//   send = window.XMLHttpRequest.prototype.send;
-// console.log(send)
-function openReplacement(method, url, async, user, password) {
-  
-  url = url.replace(/&StudyDate=[0-9]{8}-[0-9]{8}/gi,'')
-  //url = "http://localhost:8001/viewer/1.2.826.0.1.3680043.8.1055.1.20111102150758591.92402465.76095170"
-  if( url.indexOf('?')>0 ){
-        url += `&user=${userId}`;
-    }else{
-        url += `?user=${userId}`;
-    }
-    const studyId='';
-    url += `&study=${studyId}`;
-    
-    this.url = `http://${url}`;
-
-    console.log('calling', this.url)
-
-    return open.apply(this, arguments);
-
-}
-
-//  function sendReplacement(data) {
-//     if(this.onreadystatechange) {
-//         this._onreadystatechange = this.onreadystatechange;
-//     }
-//   /**
-//    * PLACE HERE YOUR CODE WHEN REQUEST IS SENT  
-//    */
-//     this.onreadystatechange = onReadyStateChangeReplacement;
-
-
-//   send.apply(this, arguments);
-// }
-
-// function onReadyStateChangeReplacement() {
-//   /**
-//    * PLACE HERE YOUR CODE FOR READYSTATECHANGE
-//    */
-//   console.log(this)
-
-  
-//   if(this._onreadystatechange) {
-//     return this._onreadystatechange.apply(this, arguments);
-//   }
-// }
-
-//window.XMLHttpRequest.prototype.open = openReplacement;
-//window.XMLHttpRequest.prototype.send = sendReplacement;
-
-
-
 
 
 
@@ -113,10 +55,10 @@ const ohifViewerConfig = {
   segmentationConfig: {
     uploadSegmentationsUrl: `localhost:8001/resources/upload-dicom-seg`,
   },
-  routerBasename: '',
-  extensions: [],
+  routerBasename: '/',
+  extensions: [OHIFExtDicomSeg, OHIFExtDicomP10Downloader],
   showStudyList: true,
-  filterQueryParam: false,
+  filterQueryParam: true,
   servers: {
     dicomWeb: [ {
         name: 'Orthanc',
@@ -133,9 +75,11 @@ const ohifViewerConfig = {
 
 }
 const containerId = 'ohif'
-const componentRenderedOrUpdatedCallback = function(a) {
-    console.log('OHIF Viewer rendered/updated',a);
+const componentRenderedOrUpdatedCallback = function() {
+    console.log('OHIF Viewer rendered/updated');
 };
+
+
 
 
 export default {
@@ -147,7 +91,7 @@ export default {
     
   },
   mounted(){
-    installViewer(
+   installViewer(
         ohifViewerConfig,
         containerId,
         componentRenderedOrUpdatedCallback
@@ -164,6 +108,43 @@ export default {
 
 
 
-<style scoped lang="scss">
+<style lang="scss">
 
+
+    //@import '@/assets/ohif/app.distribution.css';
+
+
+    #ohif .entry-header.header-big{
+        display:none;
+    }
+    #ohif .study-list-container{
+        padding:0!important;
+        position:relative!important;
+    }
+    #ohif .table-head-background{
+        display:none!important;
+    }
+    .notification-bar{
+        display:none!important;
+    }
+    #ohif .FlexboxLayout .sidepanel{
+        height:calc(100vh - 222px)!important;
+        padding-right:10px;
+    }
+    canvas.cornerstone-canvas{
+        height: calc(100vh - 230px)!important;
+       
+    }
 </style>
+
+
+
+
+
+
+
+
+
+  
+
+

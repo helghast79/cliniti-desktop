@@ -1,11 +1,11 @@
 <template>
-   <b-container fluid class="vh-100 container">
+   <div class="p-3">
    
 
     <!-- <CornerstoneCanvas></CornerstoneCanvas> -->
     <OhifViewer></OhifViewer>
 
-  </b-container>
+  </div>
 </template>
 
 
@@ -27,6 +27,9 @@
             OhifViewer
             //CornerstoneCanvas
         },
+        props:{
+            studyId: String
+        }
         // data () {
         //     return {
                
@@ -40,7 +43,5 @@
 
 
 <style scoped lang="scss">
-.container{
-   
-}
+
 </style>

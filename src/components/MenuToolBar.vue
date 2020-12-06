@@ -14,10 +14,10 @@
 
 
 
-                <b-nav-item :to="'/viewer'" right class="px-2"><i class="fas fa-x-ray"></i></b-nav-item>
+                <b-nav-item :to="'/local'" right v-if="user" class="px-2"><i class="fas fa-x-ray"></i></b-nav-item>
 
                  
-                <b-nav-item right v-if="user" class="px-2"><i class="fas fa-server"></i></b-nav-item>
+                <b-nav-item :to="'/niftiViewer'" right class="px-2"><i class="fas fa-server"></i></b-nav-item>
 
 
                 <!-- user is logged in -->
@@ -39,7 +39,7 @@
 
 
                 <!-- user is logged out -->
-                <b-nav-item :to="'/login'" v-if="!user && !['Login', 'Register', 'Forgot', 'Reset'].includes($route.name) " class="px-2">Login</b-nav-item>
+                <b-nav-item :to="'/login'" v-else class="px-2">Login</b-nav-item>
                 
             </b-navbar-nav>
 

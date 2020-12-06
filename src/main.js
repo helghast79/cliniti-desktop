@@ -10,18 +10,26 @@ import router from '@/router'
 
 
 import { BootstrapVue, IconsPlugin } from 'bootstrap-vue'
+import bFormSlider from 'vue-bootstrap-slider';
+
 //import VueTabulator from 'vue-tabulator'
 import VueConfirmDialog from 'vue-confirm-dialog'
 
 //font awesome
 import { library, dom } from '@fortawesome/fontawesome-svg-core'
-import { faSave, faTrash, faEdit, faSearch, faXRay, faServer } from '@fortawesome/free-solid-svg-icons'
+import {  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
+          faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faCaretSquareLeft,
+          faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import PortalVue from 'portal-vue' //test if this is required for toasts
 
 
-library.add(faSave, faTrash, faEdit, faSearch, faXRay, faServer)
+library.add(  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
+              faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faCaretSquareLeft,
+              faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser
+)
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 dom.watch()
 
@@ -38,6 +46,8 @@ Vue.use(BootstrapVue)
 Vue.use(IconsPlugin)
 //possibly required for toasts
 Vue.use(PortalVue)
+//bootstrap slider
+Vue.use(bFormSlider)
 
 //Vue.use(VueTabulator);
 
