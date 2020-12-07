@@ -1000,6 +1000,9 @@ function toggleDeepgrow(){
 
 
 function centerImageAndFitToAvailableSpace(){
+
+
+    return;
     //the space between left and right panel and top nav bar nad bottom page
     //if we consider both toolbars then 1 should be replaced by 2 but then translationX would need to increase to center the image
     let availableWidth = window.innerWidth - ( 2 * gapSize ) - ( 1 * toolbarWidth ) - sliderWidth; 

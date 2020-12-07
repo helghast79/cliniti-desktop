@@ -1,15 +1,15 @@
 <template>
     <div>
 
-        <div class="right_toolbar_maximiza_btn">
+        <!-- <div class="right_toolbar_maximiza_btn">
             <button class="px-1 py-0 btn btn-link maximize-right-panel mini-control-btn" @click="()=>{this.minimize = ''}"><i class="fas fa-cogs"></i></button>
-        </div>
+        </div> -->
 
         <div id="toolbar-right" class="d-flex flex-column toolbar-panel" :class="minimize">
 
-            <div style="position: absolute; top:0; left:0; margin:4px;">
+            <!-- <div style="position: absolute; top:0; left:0; margin:4px;">
                 <button class="px-1 py-0 btn btn-link minimize-right-panel mini-control-btn" @click="()=>{this.minimize = 'minimize'}"><i class="fas fa-caret-square-right"></i></button>
-            </div>
+            </div> -->
 
             <div class="px-2 pt-1 pb-2">
                 
@@ -101,11 +101,11 @@
 
 
                 <!-- =========== windowWidth =========== -->
-                    <b-form-slider :min="0" :max="2000"  :value="windowWidth" @slide="setNewWindowWidth"></b-form-slider>
+                <!-- <b-form-slider :min="0" :max="2000"  :value.sync="windowWidth" @slide="setNewWindowWidth" :tooltip-position="'bottom'"></b-form-slider> -->
                 <!-- =========== windowWidth =========== -->
 
                 <!-- =========== windowLevel =========== -->
-                <b-form-slider :min="-500" :max="500"  :value="windowLevel" @slide="setNewWindowLevel"></b-form-slider>
+                <!-- <b-form-slider :min="-500" :max="500"  :value.sync="windowLevel" @slide="setNewWindowLevel" :tooltip-position="'bottom'"></b-form-slider> -->
                 <!-- =========== windowLevel =========== -->
 
 
@@ -192,22 +192,24 @@ export default {
   data(){
       return {
         minimize: '',
-        windowWidth: window.windowWidth || 100,
-        windowLevel: window.windowLevel || 100
+        //windowWidth: window.windowWidth || 100,
+        //windowLevel: window.windowLevel || 100
 
       }
   },
   methods:{
-     setNewWindowWidth(windowWidth){
-        window.intensDiv = windowWidth/255;
-        window.intensBaseline = this.windowLevel-(windowWidth/2);
-        drawCanvas(window.thectx);
-     },
-     setNewWindowLevel(windowLevel){
-        window.intensDiv = this.windowWidth/255;
-        window.intensBaseline = windowLevel-(this.windowWidth/2);
-        drawCanvas(window.thectx);
-     }
+    //  setNewWindowWidth(windowWidth){
+    //     window.windowWidth = windowWidth
+    //     window.intensDiv = windowWidth/255;
+    //     window.intensBaseline = this.windowLevel-(windowWidth/2);
+    //     drawCanvas(window.thectx);
+    //  },
+    //  setNewWindowLevel(windowLevel){
+    //      window.windowLevel = windowLevel
+    //     window.intensDiv = this.windowWidth/255;
+    //     window.intensBaseline = windowLevel-(this.windowWidth/2);
+    //     drawCanvas(window.thectx);
+    //  }
 
   }
 }
@@ -224,9 +226,8 @@ export default {
 <style scoped lang="scss">
     #toolbar-right{
         position:absolute;
-        border:1px solid rgb(155, 207, 249);
         padding: 0px;
-        top:55px;
+        top:0;
         bottom:0px;
         right:0;
         height:calc(100vh - 55px);
@@ -236,7 +237,7 @@ export default {
         color: rgb(155, 207, 249);
         font-family: Roboto,OpenSans,HelveticaNeue-Light,Helvetica Neue Light,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;
         transition: width .3s ease;
-        width:300px;
+        width:100%;
     }
     .right_toolbar_maximiza_btn{
         position: fixed;

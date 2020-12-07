@@ -4,26 +4,33 @@
 
     <div id="upperLeftInfoBar"></div>
 
-    <NiViewerLeftToolbar></NiViewerLeftToolbar>
+   
 
-    <div id="wrapper" >
-      
+    <b-container id="wrapper" fluid>
+      <b-row class="h-100">
+        <b-col v-show="true" class="leftToolbarCol">
+          <NiViewerLeftToolbar></NiViewerLeftToolbar>
+        </b-col>
+        <b-col id="viewportCol">
+          <canvas id = "UnseenCanvasThr" width="512" height="512"></canvas>
+          <canvas id = "UnseenCanvas" width="512" height="512"></canvas>
+          <canvas id = "UnseenCanvasMask" width="512" height="512"></canvas>
+          <canvas id = "UnseenCanvasVis" width="512" height="512"></canvas>
+          <canvas id = "bg_canvas" width="512" height="512"></canvas>
+          <canvas id = "pr_canvas" width="512" height="512"></canvas>
+          <canvas id = "vis_canvas" width="512" height="512" @mouseenter="visCanvasMouseEnter" @mouseleave="visCanvasMouseLeave" @mousedown.prevent="visCanvasMouseDown" @mousemove="visCanvasMouseMove"></canvas>
+          
+          <input type="range" class="toolbar-slider" id="myRange">
+        </b-col>
 
-        <canvas id = "UnseenCanvasThr" width="512" height="512"></canvas>
-        <canvas id = "UnseenCanvas" width="512" height="512"></canvas>
-        <canvas id = "UnseenCanvasMask" width="512" height="512"></canvas>
-        <canvas id = "UnseenCanvasVis" width="512" height="512"></canvas>
-        <canvas id = "bg_canvas" width="512" height="512"></canvas>
-        <canvas id = "pr_canvas" width="512" height="512"></canvas>
-        <canvas id = "vis_canvas" width="512" height="512" @mouseenter="visCanvasMouseEnter" @mouseleave="visCanvasMouseLeave" @mousedown.prevent="visCanvasMouseDown" @mousemove="visCanvasMouseMove"></canvas>
-        
-        <input type="range" class="toolbar-slider" id="myRange">
-      
-     
+        <b-col v-show="true" class="rightToolbarCol">
+          <NiViewerRightToolbar></NiViewerRightToolbar>
+        </b-col>
 
-    </div>
+      </b-row>
+    </b-container>
 
-    <NiViewerRightToolbar></NiViewerRightToolbar>
+   
 
     <div id="templateSegLayer" style="display:none">
         <div id="div$$" class="d-flex align-items-center seg-layers" data-seg-number="$$">
@@ -239,14 +246,14 @@ export default {
             var changeX = evt.movementX;
             var changeY = evt.movementY;
 
-            window.windowWidth = window.intensDiv*255
-            window.windowLevel = window.intensBaseline+(window.windowWidth/2)
+            let windowWidth = window.intensDiv*255
+            let windowLevel = window.intensBaseline+(windowWidth/2)
 
-            window.windowWidth += changeX*window.windowWidth*0.0006
-            window.windowLevel -= changeY*0.3
+            windowWidth += changeX*window.windowWidth*0.0006
+            windowLevel -= changeY*0.3
     
-            window.intensDiv = window.windowWidth/255
-            window.intensBaseline = windowLevel-(window.windowWidth/2)
+            window.intensDiv = windowWidth/255
+            window.intensBaseline = windowLevel-(windowWidth/2)
 
             requestAnimationFrame(simpleDrawCanvas)
 
@@ -463,7 +470,7 @@ export default {
           startY : 0,
       }
 
-      window.wrapperTopPosition = 55
+      window.wrapperTopPosition = 56
       window.toolbarWidth = 250
       window.gapSize = 3
       window.sliderWidth = 13
@@ -1549,8 +1556,8 @@ export default {
           }
           if (window.mouse_over_canvas && evt.key == "1"){
               //mediastinum
-              var windowWidth = 350;
-              var windowLevel = 60;
+              const windowWidth = 350;
+              const windowLevel = 60;
 
               window.intensDiv = windowWidth/255;
               window.intensBaseline = windowLevel-(windowWidth/2);
@@ -1558,8 +1565,8 @@ export default {
           }
           if (window.mouse_over_canvas && evt.key == "2"){
               //brain
-              var windowWidth = 80;
-              var windowLevel = 40;
+              const windowWidth = 80;
+              const windowLevel = 40;
 
               window.intensDiv = windowWidth/255;
               window.intensBaseline = windowLevel-(windowWidth/2);
@@ -1567,8 +1574,8 @@ export default {
           }
           if (window.mouse_over_canvas && evt.key == "3"){
               //lungs
-              var windowWidth = 1500;
-              var windowLevel = -450;
+              const windowWidth = 1500;
+              const windowLevel = -450;
 
               window.intensDiv = windowWidth/255;
               window.intensBaseline = windowLevel-(windowWidth/2);
@@ -1576,8 +1583,8 @@ export default {
           }
           if (window.mouse_over_canvas && evt.key == "4"){
               //soft tissue
-              var windowWidth = 450;
-              var windowLevel = 50;
+              const windowWidth = 450;
+              const windowLevel = 50;
 
               window.intensDiv = windowWidth/255;
               window.intensBaseline = windowLevel-(windowWidth/2);
@@ -1585,8 +1592,8 @@ export default {
           }
           if (window.mouse_over_canvas && evt.key == "5"){
               //bones
-              var windowWidth = 2000;
-              var windowLevel = 350;
+              const windowWidth = 2000;
+              const windowLevel = 350;
 
               window.intensDiv = windowWidth/255
               window.intensBaseline = windowLevel-(windowWidth/2)
@@ -1594,26 +1601,26 @@ export default {
           }
           if (window.mouse_over_canvas && evt.key == "6"){
               //normalize
-              var slice = window.thectx.slider.value;
-              var sliceSize = window.thectx.sliceSize;
-              var sliceOffset = sliceSize * slice;
+              const slice = window.thectx.slider.value;
+              const sliceSize = window.thectx.sliceSize;
+              const sliceOffset = sliceSize * slice;
           
-              var thisslice = window.thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
+              const thisslice = window.thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
           
               initIntensityOnFirstLoad(thisslice)
               drawCanvas(window.thectx);
           }
           if (window.mouse_over_canvas && evt.key == "7"){
-              let unseenRoi =  window.uns_ctx_vis.getImageData(0,0,window.thectx.cols,window.thectx.rows);
-              let slice = window.thectx.slider.value;
-              let sliceSize = window.thectx.cols * window.thectx.rows;
-              let sliceOffset = sliceSize * slice;
+              const unseenRoi =  window.uns_ctx_vis.getImageData(0,0,window.thectx.cols,window.thectx.rows);
+              const slice = window.thectx.slider.value;
+              const sliceSize = window.thectx.cols * window.thectx.rows;
+              const sliceOffset = sliceSize * slice;
           
-              let x = Math.floor(window.posx/window.scaleValue - window.translationX);
-              let y = Math.floor(window.posy/window.scaleValue - window.translationY);
+              const x = Math.floor(window.posx/window.scaleValue - window.translationX);
+              const y = Math.floor(window.posy/window.scaleValue - window.translationY);
               //var centerValue = window.thectx.typedData[sliceOffset + y*window.thectx.cols + x]
           
-              let array = []
+              const array = []
           
               for (let p=0; p<unseenRoi.data.length; p+=4){
                   if (unseenRoi.data[p+3]>0){
@@ -1621,10 +1628,10 @@ export default {
                   }
               }
 
-              let min = minMaxArray(array)[0];
-              let max = minMaxArray(array)[1];
-              window.intensBaseline = min;
+              const min = minMaxArray(array)[0];
+              const max = minMaxArray(array)[1];
               window.intensDiv = (max-min)/255;
+              window.intensBaseline = min;
               requestAnimationFrame(simpleDrawCanvas)
               
           }
@@ -3122,12 +3129,18 @@ export default {
 <style lang="scss">
   @import 'bootstrap-slider/src/sass/bootstrap-slider.scss';
 
-
+  #viewportCol{
+    margin: 0 15px;
+  }
+  .leftToolbarCol, .rightToolbarCol{
+    width: 300px;
+    max-width: 300px;
+  }
   #wrapper{
     position:absolute;
     top:0;
     bottom:0;
-    height: calc(100vh - 56px)!important;
+    //height: calc(100vh - 56px)!important; //not necessary with container element
   }
   .hidden-input{
     width:0;
@@ -3139,12 +3152,13 @@ export default {
   #bg_canvas, #pr_canvas, #vis_canvas{
       cursor: none;
       position: absolute;
-      top: -3px;
-      left: -3px;
-      border: 1px solid rgb(134, 205, 247);
-      width: 0px;
-      height: 0px;
+      top: 0;
+      //left: 0px;
+      //border: 1px solid rgb(134, 205, 247);
+      //width: 0px;
+      //height: 0px;
       transform: rotate(0deg);
+      //background-color: darkgoldenrod;
   }
   #vis_canvas {
       image-rendering: pixelated;
@@ -3362,42 +3376,6 @@ main{
     cursor: pointer;
     }
 
-
-    #wrapper {
-        position:absolute;
-        top:53px;
-        left:3px;
-        bottom:0px;
-        width:100%;
-        height:100%;
-        /* border:1px solid rgb(134, 205, 247); */
-    }
-
-    #bg_canvas, #pr_canvas, #vis_canvas {
-        /* cursor: none; */
-        position:absolute;
-        top:-3px;
-        left:-3px;
-        /* border:1px solid rgb(134, 205, 247); */
-        width:0px;
-        height:0px;
-        transform: rotate(0deg);
-        /* cursor: none */
-    }
-
-
-
-    #UnseenCanvas, #UnseenCanvasThr, #UnseenCanvasMask, #UnseenCanvasVis {
-        image-rendering: pixelated;
-        /* position:absolute; */
-        top:0px;
-        left:0px;
-        width:0px;
-        height:0px;
-        /* opacity: 0; */
-        
-    }
-
     #bg_canvas {
         image-rendering: auto;
     }
@@ -3555,40 +3533,7 @@ main{
     #myRange{
         transition: right .3s ease;
     }
-   
-    #toolbar-right{
-        position:absolute;
-        border:1px solid rgb(155, 207, 249);
-        padding: 0px;
-        bottom:0px;
-        z-index: 100;
-        background: black;
-        overflow: hidden;
-        color: rgb(155, 207, 249);
-        font-family: Roboto,OpenSans,HelveticaNeue-Light,Helvetica Neue Light,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;
-        transition: width .3s ease;
-    }
-    #toolbar-right .slider{
-        margin-left: 10px;
-        margin-right: 10px;
-    }
-   
-    #toolbar-right .slider-track-high, #toolbar-right .slider-track-low {
-        background: #343a40;
-    }
-    #toolbar-right .slider-disabled .slider-track-high, #toolbar-right .slider-disabled .slider-track-low {
-        background: #242424;
-    }
-   
-    #toolbar-right .slider-disabled .slider-selection{
-        background: #5e5e5e;
-    }
-    #toolbar-right .slider-selection{
-        background: #00aeed;
-    }
-    #toolbar-right .pointer-size-container .slider-selection, #toolbar-right .mask-opacity-container .slider-selection{
-        background: #343a40;
-    }
+
     #seg-layers-div{
         position: relative;
         overflow-y: auto;
@@ -3882,8 +3827,8 @@ main{
     #wrapper .vtk-view{
         z-index: 9999999;
         position: absolute;
-        top: -2px;
-        left: -2px;
+        top: 0px;
+        left: 0px;
     }
     #wrapper .vtk-view .close_vtk{
         border-radius: 40px;
@@ -4015,22 +3960,7 @@ main{
     .ai-model-menu-item.ready{
         color:rgb(4, 206, 4)!important;
     }
-    #toolbar-left{
-        position: absolute;
-        border: 1px solid rgb(155, 207, 249);
-        padding: 0px;
-        bottom: 0px;
-        z-index: 100;
-        background: black;
-        overflow: hidden;
-        color: rgb(155, 207, 249);
-        font-family: Roboto,OpenSans,HelveticaNeue-Light,Helvetica Neue Light,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;
-        transition: width .3s ease;
-    }
-    #toolbar-left.minimize, #toolbar-right.minimize{
-        width:0!important;
-        border: none;
-    }
+   
     /* .ai-mini-model{
         display:none;
         position: absolute;

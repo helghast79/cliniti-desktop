@@ -2641,25 +2641,39 @@ function initIntensityOnFirstLoad(imageData){
 // const sliderWidth = 13;
 
 function resizeCanvas(heightInPixels, widthInPixels){
+    
     let thectx = window.thectx
 
-    const wrapperWidth = widthInPixels;// - (2*gapSize) - (2*toolbarWidth) - sliderWidth;
+    //find the viewportCol size
+    const viewportCol = document.getElementById("viewportCol");
+    let maxWidth = viewportCol.clientWidth 
+    let maxHeight = viewportCol.clientHeight
 
-    //change when shape x and y not even
-    var ratioColsRows = (thectx.rows/thectx.cols)
+    // const wrapperWidth = widthInPixels;// - (2*gapSize) - (2*toolbarWidth) - sliderWidth;
 
-    let H = heightInPixels; //window.innerHeight-wrapperTopPosition-5
+    // //change when shape x and y not even
+     var ratioColsRows = (thectx.rows/thectx.cols)
+
+    // let H = heightInPixels; //window.innerHeight-wrapperTopPosition-5
+    // let W = Math.floor(H * ratioColsRows); //min 
+    
+    // if(W < wrapperWidth){
+    //     W = wrapperWidth;
+    //     H = Math.floor(W / ratioColsRows);
+    // }
+
+    let H = maxHeight; //window.innerHeight-wrapperTopPosition-5
     let W = Math.floor(H * ratioColsRows); //min 
     
-    if(W < wrapperWidth){
-        W = wrapperWidth;
+    if(W > maxWidth){
+        W = maxWidth;
         H = Math.floor(W / ratioColsRows);
     }
 
     thectx.canvasHeight = H;
     thectx.canvasWidth = W;
 
-    let wrapperLeft = parseInt( (widthInPixels/2) - (W/2) );
+    let wrapperLeft = 0;//parseInt( (widthInPixels/2) - (W/2) );
 
     //grab elements needed to change
     var wrapper = document.getElementById("wrapper");
@@ -2668,16 +2682,16 @@ function resizeCanvas(heightInPixels, widthInPixels){
     let leftToolbar = document.getElementById('toolbar-left');
 
     //left toolbar
-    leftToolbar.style.height = String(heightInPixels)+"px";
-    leftToolbar.style.width = String(toolbarWidth)+"px";
-    leftToolbar.style.top = String(wrapperTopPosition) + "px";
-    leftToolbar.style.left = String(gapSize) + "px";
+    //leftToolbar.style.height = String(heightInPixels)+"px";
+    //leftToolbar.style.width = String(toolbarWidth)+"px";
+    //leftToolbar.style.top = String(wrapperTopPosition) + "px";
+    //leftToolbar.style.left = String(gapSize) + "px";
 
     //right toolbar
-    rightToolbar.style.height = String(heightInPixels)+"px";
-    rightToolbar.style.width = String(toolbarWidth)+"px";
-    rightToolbar.style.top = String(wrapperTopPosition) + "px";
-    rightToolbar.style.right = String(gapSize) + "px";
+    //rightToolbar.style.height = String(heightInPixels)+"px";
+    //rightToolbar.style.width = String(toolbarWidth)+"px";
+    //rightToolbar.style.top = String(wrapperTopPosition) + "px";
+    //rightToolbar.style.right = String(gapSize) + "px";
 
     //wrapper div
     wrapper.style.height = String(heightInPixels)+"px";
@@ -2690,7 +2704,7 @@ function resizeCanvas(heightInPixels, widthInPixels){
     const rightToolbarMargin = rightToolbarIsMinimized ? 0 : toolbarWidth
     //slider
     slider.style.width = String(heightInPixels)+"px";
-    slider.style.right = String(-parseInt(heightInPixels/2) + rightToolbarMargin + sliderWidth - (2*gapSize))+"px";
+    slider.style.right = String(-parseInt(heightInPixels/2) + sliderWidth - (2*gapSize) - (1*15))+"px"; //String(-parseInt(heightInPixels/2) + rightToolbarMargin + sliderWidth - (2*gapSize))+"px";
     slider.style.top = String(parseInt(heightInPixels/2)-7)+"px";
 
 

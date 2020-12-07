@@ -1,15 +1,15 @@
 <template>
     <div>
 
-        <div class="left_toolbar_maximiza_btn">
+        <!-- <div class="left_toolbar_maximiza_btn">
             <button class="px-1 py-0 btn btn-link maximize-left-panel mini-control-btn" @click="()=>{this.minimize = ''}"><i class="fas fa-brain"></i></button>
-        </div>
+        </div> -->
 
         <div id="toolbar-left" class="d-flex flex-column toolbar-panel" :class="minimize">
             
-            <div style="position: absolute; top:0; right:0; margin:4px;">
+            <!-- <div style="position: absolute; top:0; right:0; margin:4px;">
                 <button class="px-1 py-0 btn btn-link minimize-left-panel mini-control-btn" @click="()=>{this.minimize = 'minimize'}"><i class="fas fa-caret-square-left"></i></button>
-            </div>
+            </div> -->
 
             <div class="p-2">
                 
@@ -145,7 +145,7 @@ export default {
   name:'NiViewerLeftToolbar',
   data(){
     return {
-        minimize: 'minimize'
+        minimize: ''
     }
   }
 }
@@ -162,9 +162,9 @@ export default {
 <style scoped lang="scss">
     #toolbar-left{
         position: absolute;
-        border: 1px solid rgb(155, 207, 249);
-        padding: 0px;
-        top:55px;
+        //border: 1px solid rgb(155, 207, 249);
+        //padding: 0px;
+        top:0;
         left:0;
         bottom: 0px;
         height:calc(100vh - 55px);
@@ -174,8 +174,7 @@ export default {
         color: rgb(155, 207, 249);
         font-family: Roboto,OpenSans,HelveticaNeue-Light,Helvetica Neue Light,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;
         transition: width .3s ease;
-        height: calc(100vh - 56px)!important;
-        width:300px;
+       
     }
     .left_toolbar_maximiza_btn{
         position: fixed;
