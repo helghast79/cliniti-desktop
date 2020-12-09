@@ -255,8 +255,6 @@ function checkIfPossibleMask(data){
             var dv2 = new Int16Array(buf2);
             for (var i = 20 ; i != 24 ; i++)
             {
-                //console.log(dv1)
-                //console.log(dv2)
                 if (dv1[i] != dv2[i]) return false;
             }
             return true;
@@ -356,7 +354,9 @@ function readNIFTI(name, data, dicom=false) {
     
     initTypedData(thectx, dicom=dicom);
 
-    slider.oninput = function() { requestAnimationFrame(simpleDrawCanvas); };
+    slider.oninput = function() {
+        requestAnimationFrame(simpleDrawCanvas);
+    };
 
     requestAnimationFrame(simpleDrawCanvas);
 }

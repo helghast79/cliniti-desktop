@@ -2645,7 +2645,7 @@ function resizeCanvas(heightInPixels, widthInPixels){
     let thectx = window.thectx
 
     //find the viewportCol size
-    const viewportCol = document.getElementById("viewportCol");
+    const viewportCol = document.getElementById("viewport");
     let maxWidth = viewportCol.clientWidth 
     let maxHeight = viewportCol.clientHeight
 
@@ -2665,14 +2665,14 @@ function resizeCanvas(heightInPixels, widthInPixels){
     let H = maxHeight; //window.innerHeight-wrapperTopPosition-5
     let W = Math.floor(H * ratioColsRows); //min 
     
-    if(W > maxWidth){
+    if(W < maxWidth){
         W = maxWidth;
         H = Math.floor(W / ratioColsRows);
     }
 
     thectx.canvasHeight = H;
     thectx.canvasWidth = W;
-
+   
     let wrapperLeft = 0;//parseInt( (widthInPixels/2) - (W/2) );
 
     //grab elements needed to change
@@ -2694,17 +2694,17 @@ function resizeCanvas(heightInPixels, widthInPixels){
     //rightToolbar.style.right = String(gapSize) + "px";
 
     //wrapper div
-    wrapper.style.height = String(heightInPixels)+"px";
-    wrapper.style.width = String(widthInPixels-(2*gapSize))+"px";
-    wrapper.style.top = String(wrapperTopPosition) + "px";
-    wrapper.style.left = String(gapSize) + "px";//String(3 + toolbarWidth + gapSize) + "px";
-
+    //wrapper.style.height = String(heightInPixels)+"px";
+    //wrapper.style.width = String(widthInPixels-(2*gapSize))+"px";
+    //wrapper.style.top = String(wrapperTopPosition) + "px";
+    //wrapper.style.left = String(gapSize) + "px";//String(3 + toolbarWidth + gapSize) + "px";
+    
     //is the right toolbar minimized?
     const rightToolbarIsMinimized = $('#toolbar-right').hasClass('minimize')
     const rightToolbarMargin = rightToolbarIsMinimized ? 0 : toolbarWidth
     //slider
     slider.style.width = String(heightInPixels)+"px";
-    slider.style.right = String(-parseInt(heightInPixels/2) + sliderWidth - (2*gapSize) - (1*15))+"px"; //String(-parseInt(heightInPixels/2) + rightToolbarMargin + sliderWidth - (2*gapSize))+"px";
+    slider.style.right = String(-parseInt(heightInPixels/2) + sliderWidth - (2*gapSize) -(0*15))+"px"; //String(-parseInt(heightInPixels/2) + rightToolbarMargin + sliderWidth - (2*gapSize))+"px";
     slider.style.top = String(parseInt(heightInPixels/2)-7)+"px";
 
 
@@ -2740,6 +2740,7 @@ function resizeCanvas(heightInPixels, widthInPixels){
 // document.body.onresize = fitToScreen
 function fitToScreen(){
     resizeCanvas(window.innerHeight - window.wrapperTopPosition, window.innerWidth);
+    
 }
 
 function downloadSegmentation(){

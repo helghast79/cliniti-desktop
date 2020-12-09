@@ -1000,7 +1000,22 @@ function toggleDeepgrow(){
 
 
 function centerImageAndFitToAvailableSpace(){
+    
+    //find correct scale to not crop the image
+    const viewportCol = document.getElementById("viewport");
+    const maxWidth = viewportCol.clientWidth 
+    const maxHeight = viewportCol.clientHeight
 
+    const H = window.thectx.canvasHeight;
+    const W = window.thectx.canvasWidth;
+
+    const scaleX = maxWidth / W
+    const scaleY = maxHeight / H
+    
+    window.translationX = 0;
+    window.translationY = 0;
+    window.scaleValue = Math.min(scaleX, scaleY);
+    drawCanvas(window.thectx)
 
     return;
     //the space between left and right panel and top nav bar nad bottom page

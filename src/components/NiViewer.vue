@@ -1,6 +1,6 @@
 <template>
   <div class="niviewer" @dragover="dragover" @dragleave="dragleave" @drop="drop">
-   
+    
 
     <div id="upperLeftInfoBar"></div>
 
@@ -11,16 +11,24 @@
         <b-col v-show="true" class="leftToolbarCol">
           <NiViewerLeftToolbar></NiViewerLeftToolbar>
         </b-col>
-        <b-col id="viewportCol">
-          <canvas id = "UnseenCanvasThr" width="512" height="512"></canvas>
-          <canvas id = "UnseenCanvas" width="512" height="512"></canvas>
-          <canvas id = "UnseenCanvasMask" width="512" height="512"></canvas>
-          <canvas id = "UnseenCanvasVis" width="512" height="512"></canvas>
-          <canvas id = "bg_canvas" width="512" height="512"></canvas>
-          <canvas id = "pr_canvas" width="512" height="512"></canvas>
-          <canvas id = "vis_canvas" width="512" height="512" @mouseenter="visCanvasMouseEnter" @mouseleave="visCanvasMouseLeave" @mousedown.prevent="visCanvasMouseDown" @mousemove="visCanvasMouseMove"></canvas>
-          
-          <input type="range" class="toolbar-slider" id="myRange">
+        
+        <b-col id="viewportCol" class="p-0 mr-0">
+           <b-row class="m-0 h-100">
+              <b-col class="viewPort" id="viewport">
+                <canvas id = "UnseenCanvasThr" width="512" height="512"></canvas>
+                <canvas id = "UnseenCanvas" width="512" height="512"></canvas>
+                <canvas id = "UnseenCanvasMask" width="512" height="512"></canvas>
+                <canvas id = "UnseenCanvasVis" width="512" height="512"></canvas>
+                <canvas id = "bg_canvas" width="512" height="512"></canvas>
+                <canvas id = "pr_canvas" width="512" height="512"></canvas>
+                <canvas id = "vis_canvas" width="512" height="512" @mouseenter="visCanvasMouseEnter" @mouseleave="visCanvasMouseLeave" @mousedown.prevent="visCanvasMouseDown" @mousemove="visCanvasMouseMove"></canvas>
+               
+              </b-col>
+              <b-col class="viewPort-slider">
+                <input type="range" class="toolbar-slider" id="myRange">
+              </b-col>
+
+            </b-row>
         </b-col>
 
         <b-col v-show="true" class="rightToolbarCol">
@@ -76,6 +84,7 @@
 
 <script>
 
+  import { mapState } from 'vuex';
   import $ from 'jquery'
   // import slider from 'bootstrap-slider'
   
@@ -99,7 +108,9 @@ export default {
   },
    data(){
     return {
-     
+     sliderMax: 0,
+     sliderMin: 0,
+     sliderValue: 0
     }
   },
   created() {
@@ -111,7 +122,34 @@ export default {
   mounted(){
     this.setup()
   },
+  computed: {
+    ...mapState({
+      windowWidth: state => state.app.width || window.innerWidth,
+      windowHeight: state => state.app.height || window.innerHeight
+    })
+  },
+  watch: {
+    windowWidth(newValue, oldValue) {
+      this.handleResize({
+        width: newValue,
+        height: this.windowHeight
+      })
+    },
+    windowHeight(newValue, oldValue) {
+      this.handleResize({
+        width: this.windowWidth,
+        height: newValue
+      })
+    },
+  },
   methods:{
+    handleResize({ width, height }){
+      fitToScreen()
+      if( window.thectx.canvas ){
+        centerImageAndFitToAvailableSpace()
+      }
+
+    },
     visCanvasMouseEnter(evt){
       window.mouse_over_canvas = true;
     },
@@ -559,6 +597,7 @@ export default {
 
 
 
+
       if (!isCanvasSupported()){
           let span = document.createElement('span');
           span.style.fontSize = '200%';
@@ -920,195 +959,6 @@ export default {
       })
 
       window.vis_canvas.addEventListener('wheel', mouseWheel);
-
-      // window.vis_canvas.addEventListener('mousedown', function(evt){
-      //     evt.preventDefault()
-
-      //     mousePos = getMousePos(window.vis_canvas, evt);
-      //     window.posx = mousePos.x;
-      //     window.posy = mousePos.y;
-
-      //     if (window.quizMode){
-      //         quizGuess(window.posx, window.posy)
-      //         return
-      //     }
-
-      //     /*    if (evt.pointerType!="mouse"){
-      //         //making it not draw line to new touch position
-      //         mousePos = getMousePos(window.vis_canvas, evt)
-      //         let window.posxLocal = mousePos["x"]/window.scaleValue - window.translationX;
-      //         let window.posyLocal = mousePos["y"]/window.scaleValue - window.translationY;
-
-      //         drawingLine.fromX = window.posxLocal
-      //         drawingLine.fromY = window.posyLocal
-
-      //         //if fill activated
-      //         let buttonFillColor = document.getElementById("buttonFillColor")
-      //         let fillstatus = buttonFillColor.innerText
-      //         if (fillstatus=="Fill activated"){
-
-      //             fillColorFromMousePos()
-      //             drawCanvas(window.thectx)
-      //             buttonFillColor.innerHTML="Activate fill"
-      //             return
-      //         }
-
-      //     } */
-
-      //     if (window.MPRActivated){
-      //         return
-      //     }
-
-          
-      //     if (evt.button!=1 && window.thectx.memorySeg){
-      //         memorizeSlice()
-      //     }
-
-      //     if (evt.button == 0 && evt.ctrlKey){
-      //         //activate moving/translation
-      //         //window.vis_canvas.requestPointerLock()
-      //         window.translateActivated = true;
-      //         var mousePos = getMousePos(window.vis_canvas, evt);
-
-
-      //         window.historyposx = mousePos.x;
-      //         window.historyposy = mousePos.y;
-      //     }
-
-      //     else if (evt.button == 0 && !evt.ctrlKey){
-      //         var mousePos = getMousePos(window.vis_canvas, evt);
-      //         window.posx = mousePos.x;
-      //         window.posy = mousePos.y;
-
-      //         if (window.DGInitialized){
-      //             window.DGActivated = true;
-      //             window.thectx.DG.positive = true;
-      //             window.sizeOfCircle=5*(window.thectx.cols/512)
-      //         }
-      //         else{
-      //             window.drawActivated = true;
-      //         }
-      //         draw(window.vis_canvas, window.posx, window.posy);
-      //     }
-          
-      //     else if (evt.button == 1){
-      //         window.vis_canvas.requestPointerLock()
-      //         window.windowingActivated = true;
-      //         var mousePos = getMousePos(window.vis_canvas, evt);
-      //         window.historyposx = mousePos.rX;
-      //         window.historyposy = mousePos.rY;
-      //     }
-
-      //     else if (evt.button == 2 && evt.ctrlKey){
-      //         window.vis_canvas.requestPointerLock()
-      //         window.zoomingAct = true;
-      //         var mousePos = getMousePos(window.vis_canvas, evt);
-      //         window.historyposx = mousePos.rX;
-      //         window.historyposy = mousePos.rY;
-      //         window.origMousePos["x"] = mousePos.rX;
-      //         window.origMousePos["y"] = mousePos.rY;
-      //     }
-
-      //     else if (evt.button == 2 && !evt.ctrlKey){
-
-      //         var mousePos = getMousePos(window.vis_canvas, evt);
-      //         window.posx = mousePos.x;
-      //         window.posy = mousePos.y;
-
-      //         if (window.DGInitialized){
-      //             window.DGActivated = true;
-      //             window.thectx.DG.positive = false;
-      //         }
-      //         else{
-      //             window.eraseActivated = true;
-      //             window.drawActivated = true;
-      //         }
-      //         draw(window.vis_canvas, window.posx, window.posy);
-      //     }
-      // });
-
-
-      // window.vis_canvas.addEventListener('mousemove', function(evt){
-      //     window.mouse_over_canvas = true;
-          
-      //     if (window.MPRActivated){
-      //         return
-      //     }
-
-       
-
-          
-      //     window.mousePos = getMousePos(window.vis_canvas, evt);
-      //     window.posx = window.mousePos.x;
-      //     window.posy = window.mousePos.y;
-
-  
-
-      //     if (window.translateActivated) {
-
-      //         //var ratioSizesX = window.thectx.canvas.width/window.thectx.cols
-      //         //var ratioSizesY = window.thectx.canvas.height/window.thectx.rows
-
-      //         //var changeX = evt.movementX/ratioSizesX;
-      //         //var changeY = evt.movementY/ratioSizesY;
-
-      //         //window.translationX += changeX/window.scaleValue;
-      //         //window.translationY += changeY/window.scaleValue;
-
-      //         var changeX = window.mousePos.x-window.historyposx;
-      //         var changeY = window.mousePos.y-window.historyposy;
-
-      //         window.translationX += changeX/window.scaleValue;
-      //         window.translationY += changeY/window.scaleValue;
-
-      //         requestAnimationFrame(simpleDrawCanvas);
-      //         window.historyposx = window.mousePos.x
-      //         window.historyposy = window.mousePos.y
-      //     }
-
-      //     else if (window.windowingActivated) {
-
-      //         var changeX = evt.movementX;
-      //         var changeY = evt.movementY;
-
-      //         var windowWidth = window.intensDiv*255
-      //         var windowLevel = window.intensBaseline+(windowWidth/2)
-
-      //         windowWidth += changeX*windowWidth*0.0006
-      //         windowLevel -= changeY*0.3
-      
-              
-      //         window.intensDiv = windowWidth/255
-      //         window.intensBaseline = windowLevel-(windowWidth/2)
-
-      //         /* window.intensDiv/=1+changeY/300;
-      //         window.intensBaseline-=changeX/2; */ 
-
-      //         requestAnimationFrame(simpleDrawCanvas)
-
-      //     }else if(window.zoomingAct) {
-      //         var changeY = evt.movementY/3;
-
-      //         window.scaleValueOld = window.scaleValue;
-              
-      //         window.scaleValue*=1-changeY/75;
-      //         if (window.scaleValue<0.1){window.scaleValue = 0.1};
-      //         if (window.scaleValue>1000){window.scaleValue = 1000};
-              
-      //         window.translationX -= window.origMousePos["x"] * (1/window.scaleValueOld-1/window.scaleValue);
-      //         window.translationY -= window.origMousePos["y"] * (1/window.scaleValueOld-1/window.scaleValue);
-              
-      //         //window.historyposy = window.mousePos.rY
-      //         requestAnimationFrame(simpleDrawCanvas);
-
-      //     }else if(!window.DLRunning){
-      //         requestAnimationFrame(simpleDraw);
-      //     }
-
-      // })
-
-      //window.vis_canvas.addEventListener('mouseleave', function(){window.mouse_over_canvas=false});
-
 
 
       window.addEventListener('mouseup', function(evt){
@@ -2952,16 +2802,9 @@ export default {
           $('.ai-deep-grow').hide();
       })
 
-
-
-
-     
-      document.body.onresize = fitToScreen
-
-      fitToScreen()
-
-
-
+    
+    
+    fitToScreen()
     },
     _initAfterCtx(event){
         //this function is also called after the segmentation is loaded but in this case we don't need below code
@@ -3128,9 +2971,16 @@ export default {
 
 <style lang="scss">
   @import 'bootstrap-slider/src/sass/bootstrap-slider.scss';
-
+  .viewPort-slider{
+    width: 15px;
+    max-width: 15px;
+    background-color: #333;
+    right: 0px;
+    padding: 0px;
+    margin: 0;
+  }
   #viewportCol{
-    margin: 0 15px;
+    margin: 0 0 0 15px;
   }
   .leftToolbarCol, .rightToolbarCol{
     width: 300px;
@@ -3138,7 +2988,7 @@ export default {
   }
   #wrapper{
     position:absolute;
-    top:0;
+    top:55px;
     bottom:0;
     //height: calc(100vh - 56px)!important; //not necessary with container element
   }
@@ -3317,8 +3167,6 @@ main{
 
 
 
-
-
 :-webkit-full-screen {
     background-color: rgb(41, 41, 41);
     }
@@ -3435,7 +3283,15 @@ main{
 
 
 
+
+
     .toolbar-slider {
+      // -webkit-appearance: slider-vertical;
+      // width: 15px;
+      // height: 100%;
+      // outline: none;
+      // background: none;
+      // background-color: #9a905d;
         -webkit-appearance: none;
         position: absolute;
         transform: rotate(270deg);
@@ -3447,7 +3303,7 @@ main{
         background: none; /* none; */
         border-radius: 20px 20px 20px 20px;
         opacity: 0.7;
-        transition: opacity .1s;
+        //transition: opacity .1s;
         z-index: 100;
     }
 
@@ -3530,9 +3386,9 @@ main{
 
 
 
-    #myRange{
-        transition: right .3s ease;
-    }
+    // #myRange{
+    //     transition: right .3s ease;
+    // }
 
     #seg-layers-div{
         position: relative;

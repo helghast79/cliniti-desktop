@@ -8,6 +8,10 @@ import router from '@/router'
 //import 'vue-material/dist/vue-material.min.css'
 //import 'vue-material/dist/theme/default.css'
 
+import VueResize from 'vue-resize'
+
+
+
 
 import { BootstrapVue, IconsPlugin } from 'bootstrap-vue'
 import bFormSlider from 'vue-bootstrap-slider';
@@ -49,6 +53,8 @@ Vue.use(PortalVue)
 //bootstrap slider
 Vue.use(bFormSlider)
 
+Vue.use(VueResize)
+
 //Vue.use(VueTabulator);
 
 //vue confirm
@@ -56,8 +62,9 @@ Vue.use(VueConfirmDialog)
 Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
 
 
-
+import 'vue-resize/dist/vue-resize.css'
 import '@/assets/sass/styles.scss'
+
 
 new Vue({
   store,

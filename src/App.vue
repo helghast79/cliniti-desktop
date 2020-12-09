@@ -2,6 +2,8 @@
  
     <div id="app">
       
+      <resize-observer @notify="handleResize" />
+
       <vue-confirm-dialog></vue-confirm-dialog>
 
       <MenuToolBar></MenuToolBar>
@@ -34,7 +36,11 @@
       MenuToolBar,
       Notification
     },
-    methods:{}
+    methods:{
+      handleResize({width, height}){
+        this.$store.dispatch('app/windowResize', {width, height}, { root: true })
+      }
+    }
   }
 </script>
 
