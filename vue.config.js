@@ -1,32 +1,40 @@
-// vue.config.js
+// // vue.config.js
+//const webpack = require('webpack')
+
+
+
 module.exports = {
+  // configureWebpack: {
+  //     plugins: [
+  //           new webpack.IgnorePlugin({
+  //             resourceRegExp: /^\.\/locale$/,
+  //             contextRegExp: /^os/
+  //           })
+  //         ]
+  // },
+
   pluginOptions: {
     electronBuilder: {
       // List native deps here if they don't work
-      externals: ['keytar','os','fs']
+      externals: ['keytar', 'os']
+    },
+    webpackBundleAnalyzer: {
+      openAnalyzer: false
     }
   },
 
     chainWebpack: (config) => {
         console.log('*********************** webpack **********************')
+       // console.log(config)
+        
+        //node: { fs: 'empty' } // or
+        //config.node.fs = 'empty'
         
         // config.plugin("copy").tap(([options]) => {
         //   options[0].ignore.push("ohif/**");
         //   return [options];
         // });
-        config.module
-        .rule('js')
-        .test(/\.jsx?$/)
-            .exclude
-              .add(function() {
-                return [
-                    'node_modules/os'
-                ]
-            })
-            .end()
-            
-
-
+        
         config.module
         .rule('node')
         .test(/\.node$/)

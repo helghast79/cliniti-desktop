@@ -123,7 +123,7 @@ function destroyAuthWin () {
 async function createWindow() {
 
   try {
-    await authService.refreshTokens()
+    //await authService.refreshTokens()
     
     mainWindow = createAppWindow()
   } catch (err) {

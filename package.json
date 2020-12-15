@@ -40,6 +40,7 @@
     "vue": "^2.6.11",
     "vue-bootstrap-slider": "^2.1.8",
     "vue-cli-plugin-electron-builder": "~2.0.0-rc.5",
+    "vue-cli-plugin-webpack-bundle-analyzer": "~4.0.0",
     "vue-confirm-dialog": "^1.0.2",
     "vue-resize": "^0.5.0",
     "vue-router": "^3.4.9",
@@ -68,7 +69,8 @@
     "ts-loader": "^8.0.11",
     "typescript": "^4.1.2",
     "vue-cli-plugin-tauri": "~0.12.1",
-    "vue-template-compiler": "^2.6.11"
+    "vue-template-compiler": "^2.6.11",
+    "webpack-bundle-analyzer": "^3.9.0"
   },
   "eslintConfig": {
     "root": true,

@@ -12,25 +12,25 @@
           <b-navbar-nav class="ml-auto px-2">
               
             
-            <!-- <div v-if="!$auth.loading">
+            <!-- <div v-if="!$auth.loading"> -->
             
-              <b-nav-item right v-if="!$auth.isAuthenticated" @click="login" class="px-2">Login</b-nav-item>
+              <!-- <b-nav-item right v-if="!$auth.isAuthenticated" @click="login" class="px-2">Login</b-nav-item> -->
               
-              <b-nav-item-dropdown right v-if="$auth.isAuthenticated" class="px-2">
+              <!-- <b-nav-item-dropdown right v-if="profile" class="px-2">
                     
-                    <template v-slot:button-content>
-                        <em>
-                        <b-icon icon="person-fill"></b-icon>
-                        </em>
-                    </template>
+                  <template v-slot:button-content>
+                      <em>
+                      <b-icon icon="person-fill"></b-icon>
+                      </em>
+                  </template>
 
-                    <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
-                    <div role="separator" class="dropdown-divider"></div>
-                    <b-dropdown-item @click.prevent="logout">Logout</b-dropdown-item>
-                
-                </b-nav-item-dropdown>
+                  <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
+                  <div role="separator" class="dropdown-divider"></div>
+                  <b-dropdown-item @click.prevent="logout">Logout</b-dropdown-item>
               
-            </div> -->
+              </b-nav-item-dropdown> -->
+              
+            <!-- </div> -->
           
           </b-navbar-nav>
 
@@ -81,9 +81,18 @@
 
 <script>
 //import VueJwtDecode from "vue-jwt-decode"
+// import { authService } from '@/services'
+//   const { remote } = window.require('electron')
+//   const axios = require('axios')
 
 export default {
   name: 'MenuToolBar',
+  async created() {
+  //  let accessToken = remote.getGlobal('accessToken')
+  //  let profile = remote.getGlobal('profile')
+  // console.log(profile)
+
+  },
   methods: {
     // logout(){
     //   this.$store.dispatch('authentication/logout');
@@ -98,9 +107,16 @@ export default {
     //     returnTo: window.location.origin
     //   });
     // }
-
+    // async logout () {
+    //   console.log('logout')
+    //         await authService.logout()
+    //         remote.getCurrentWindow().close()
+    //       },
   },
   computed: {
+    // profile(){ return remote.getGlobal('profile') },
+    // accessToken(){ return remote.getGlobal('accessToken') }
+
     // ...mapState({
     //   user: state => state.authentication.user
     // })

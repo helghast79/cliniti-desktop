@@ -3,17 +3,18 @@
 const axios = require('axios')
 const url = require('url')
 const envVariables = require('../../env')
-const keytar = require('keytar')
-const os = require('os')
+const keytar = __non_webpack_require__('keytar')
+const os = __non_webpack_require__('os') //require here but don't pack it in bundle
 
 const { apiIdentifier, auth0Domain, clientId } = envVariables
 
 const redirectUri = `file:///callback`
 
 const keytarService = 'clinity-app'
+
 const keytarAccount = os.userInfo().username
 
-const jwt_decode = require("jwt-decode");
+import jwt_decode from "jwt-decode";
 
 
 let accessToken = null
@@ -34,7 +35,7 @@ function getAccessToken () {
 
 
 function getProfile () {
-  return profile
+  return profile //profile
 }
 
 
@@ -109,11 +110,12 @@ function refreshTokens () {
     })
     .then(res => {
       accessToken = res.data.access_token
-      profile = jwt_decode(body.id_token)
-      
+      profile = jwt_decode(res.data.id_token)
+  
       global.accessToken = accessToken
+      //global.profile = profile
 
-      resolve()
+      resolve(profile)
     })
     .catch(err => {
       logout()
