@@ -421,48 +421,51 @@
 
         var blob = new Blob(data);
         
+        
+
+
         //get the segmentation map from the layers in the panel
-        let segMap = []
-        $('#seg-layers-div .seg-layers').each( (i, layer) => {
-            let maskNumber = $(layer).data('seg-number')
-            if(!maskNumber) return true
+        // let segMap = []
+        // $('#seg-layers-div .seg-layers').each( (i, layer) => {
+        //     let maskNumber = $(layer).data('seg-number')
+        //     if(!maskNumber) return true
 
-            segMap.push({
-                maskNumber: $(layer).data('seg-number'), //maskNumber
-                maskColor: $(layer).find(`#colorpicker${maskNumber}`).val(), //color
-                segType: $(layer).find(`#type${maskNumber}-value`).val(), //type
-                segSubtype: $(layer).find(`#subtype${maskNumber}-value`).val(), //subtype
-                segModifier: $(layer).find(`#modifier${maskNumber}-value`).val(), //modifier
-            })
-        })
-
-        let formData = new FormData();
-        formData.append('file', blob, 'seg.nii');
-        formData.append('segMap', JSON.stringify(segMap));
-        formData.append('studyPrettyName', studyPrettyName);
-        //overwrite the existing segmentation file
-        if( override) {
-            formData.append('segFileName', segFileName);
-        }
+        //     segMap.push({
+        //         maskNumber: $(layer).data('seg-number'), //maskNumber
+        //         maskColor: $(layer).find(`#colorpicker${maskNumber}`).val(), //color
+        //         segType: $(layer).find(`#type${maskNumber}-value`).val(), //type
+        //         segSubtype: $(layer).find(`#subtype${maskNumber}-value`).val(), //subtype
+        //         segModifier: $(layer).find(`#modifier${maskNumber}-value`).val(), //modifier
+        //     })
+        // })
+       
+        // let formData = new FormData();
+        // formData.append('file', blob, 'seg.nii');
+        // formData.append('segMap', JSON.stringify(segMap));
+        // formData.append('studyPrettyName', studyPrettyName);
+        // //overwrite the existing segmentation file
+        // if( override) {
+        //     formData.append('segFileName', segFileName);
+        // }
         
 
-        let url = `/resources/nifti/upload-seg/${fileId}`;
+        // let url = `/resources/nifti/upload-seg/${fileId}`;
         
-        fetch(url, {
-            method: 'POST',
-            body: formData,
-        }).then( response => {
-            if(!response.ok){
-                console.log(response)
-                $.dialog({title: 'Save segmentation error', content: 'Please, try again later', backgroundDismiss: true});
-            }else{
-                $.dialog({title: 'Segmentation saved', content: '', backgroundDismiss: true})
-            }
+        // fetch(url, {
+        //     method: 'POST',
+        //     body: formData,
+        // }).then( response => {
+        //     if(!response.ok){
+        //         console.log(response)
+        //         $.dialog({title: 'Save segmentation error', content: 'Please, try again later', backgroundDismiss: true});
+        //     }else{
+        //         $.dialog({title: 'Segmentation saved', content: '', backgroundDismiss: true})
+        //     }
            
            
-        }).catch( error => {
-            $.alert('unexpected error occoured');
-        });
+        // }).catch( error => {
+        //     $.alert('unexpected error occoured');
+        // });
 
     }
 

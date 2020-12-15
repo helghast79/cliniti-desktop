@@ -90,7 +90,7 @@
                     </b-card-text>
                     
                     <b-card-footer class="text-right">
-                        <b-button variant="danger" class="py-0"><i class="fas fa-save"></i></b-button>
+                        <b-button variant="danger" class="py-0" @click="saveSegmentationFile"><i class="fas fa-save"></i></b-button>
                     </b-card-footer>
                 </b-tab>
 
@@ -444,6 +444,39 @@ export default {
   methods:{
       toggleToolbar(){
           this.toggleRightToolbar()
+      },
+      saveSegmentationFile(){
+          this.$confirm({
+            message: `Segmentation masks will be saved as nifti file`,
+            button: {
+                no: 'Cancel',
+                yes: 'Continue'
+            },
+            callback: confirm => {
+                if (confirm) {
+                    
+                    
+                    for (var p=0; p<window.thectx.segData.length; p++) {
+                        window.thectx.maskData[p] = window.thectx.segData[p];
+                    }
+                    window.thectx.maskImage = window.thectx.maskData.buffer;
+
+                    const data = [
+                        new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
+                        new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
+                    ];
+
+                    const file = new Blob(data);
+
+                    const element = document.createElement("a");
+                    element.href = URL.createObjectURL(file);
+                    element.download = "Segmentation.nii";
+                    element.click();
+        
+                }
+            }
+          })
+
       }
     //  setNewWindowWidth(windowWidth){
     //     window.windowWidth = windowWidth
