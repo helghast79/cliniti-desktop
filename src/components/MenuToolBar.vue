@@ -2,7 +2,7 @@
  
     <b-navbar toggleable="sm" type="dark" variant="dark" class="top-menu-bar">
         
-        <b-navbar-brand :to="'/'">Clinity</b-navbar-brand>
+        <b-navbar-brand :to="'/'"><b-img thumbnail class="fch-logo" :src="logoSource" alt="Fch"></b-img>Clinity</b-navbar-brand>
        
         <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
         
@@ -114,6 +114,7 @@ export default {
     //       },
   },
   computed: {
+    logoSource(){ return require('../assets/fch-logo.png') }
     // profile(){ return remote.getGlobal('profile') },
     // accessToken(){ return remote.getGlobal('accessToken') }
 
@@ -138,6 +139,13 @@ export default {
 
 
 <style scoped lang="scss">
+    .fch-logo{
+      width: 34px;
+      padding: 2px;
+      margin: 0;
+      border-radius: 12px;
+      margin-right: 10px;
+    }
     .top-menu-bar{
         z-index: 1000;
        // position: absolute;

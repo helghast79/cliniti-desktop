@@ -11,7 +11,7 @@ const { dialog } = require('electron')
 import { authService } from '@/services'
 
 let authWin = null;
-
+let mainWindow = null;
 
 
 // Scheme must be registered before the app is ready
@@ -27,7 +27,7 @@ async function createAppWindow () {
 console.log('create app window')
   // Create the browser window.
   const win = new BrowserWindow({
-    width: 1000,
+    width: 1200,
     height: 600,
     useContentSize: true,
     webPreferences: {
@@ -61,12 +61,12 @@ console.log('create app window')
 
 
 async function createAuthWindow () {
- 
+return;
   destroyAuthWin()
 
   // Create the browser window.
   authWin = new BrowserWindow({
-    width: 1000,
+    width: 600,
     height: 600,
     webPreferences: {
       nodeIntegration: false
@@ -127,6 +127,7 @@ async function createWindow() {
     
     mainWindow = createAppWindow()
   } catch (err) {
+    console.log(err)
     createAuthWindow()
   }
 
