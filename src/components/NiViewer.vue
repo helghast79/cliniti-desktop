@@ -8,9 +8,9 @@
 
     <b-container id="wrapper" fluid>
       <b-row class="h-100">
-        <b-col v-show="true" class="leftToolbarCol">
-          <NiViewerLeftToolbar></NiViewerLeftToolbar>
-        </b-col>
+        
+        <!-- <NiViewerLeftToolbar></NiViewerLeftToolbar> -->
+       
         
         <b-col id="viewportCol" class="p-0 mr-0">
            <b-row class="m-0 h-100">
@@ -21,7 +21,12 @@
                 <canvas id = "UnseenCanvasVis" width="512" height="512"></canvas>
                 <canvas id = "bg_canvas" width="512" height="512"></canvas>
                 <canvas id = "pr_canvas" width="512" height="512"></canvas>
-                <canvas id = "vis_canvas" width="512" height="512" @mouseenter="visCanvasMouseEnter" @mouseleave="visCanvasMouseLeave" @mousedown.prevent="visCanvasMouseDown" @mousemove="visCanvasMouseMove"></canvas>
+                <canvas id = "vis_canvas" width="512" height="512"
+                    @mouseenter="visCanvasMouseEnter"
+                    @mouseleave="visCanvasMouseLeave"
+                    @mousedown.prevent="visCanvasMouseDown"
+                    @mousemove="visCanvasMouseMove">
+                </canvas>
                
               </b-col>
               <b-col class="viewPort-slider">
@@ -31,9 +36,9 @@
             </b-row>
         </b-col>
 
-        <b-col v-show="true" class="rightToolbarCol">
-          <NiViewerRightToolbar></NiViewerRightToolbar>
-        </b-col>
+        
+        <NiViewerRightToolbar :imageLoaded="imageLoaded" :toggleRightToolbar="toggleRightToolbar" :isMinimized="rightToolbarMinimized"></NiViewerRightToolbar>
+       
 
       </b-row>
     </b-container>
@@ -87,7 +92,7 @@
   import { mapState } from 'vuex';
   import $ from 'jquery'
   // import slider from 'bootstrap-slider'
-  
+
 
 
   import segCodes from '@/assets/js/segCodes.js'
@@ -110,7 +115,9 @@ export default {
     return {
      sliderMax: 0,
      sliderMin: 0,
-     sliderValue: 0
+     sliderValue: 0,
+     rightToolbarMinimized:false,
+     imageLoaded: false
     }
   },
   created() {
@@ -143,30 +150,42 @@ export default {
     },
   },
   methods:{
+    toggleRightToolbar(){
+        this.rightToolbarMinimized = !this.rightToolbarMinimized
+        //wait for width change to finished
+        setTimeout(function(){            
+            fitToScreen()
+            if( window.thectx.canvas ){
+                centerImageAndFitToAvailableSpace()
+            }
+        },10)
+    },
     handleResize({ width, height }){
       fitToScreen()
       if( window.thectx.canvas ){
         centerImageAndFitToAvailableSpace()
       }
-
     },
     visCanvasMouseEnter(evt){
-      window.mouse_over_canvas = true;
+        if( evt.buttons === 1 && evt.button === 0){
+                window.drawActivated = true;
+        }
+        window.mouse_over_canvas = true;
     },
     visCanvasMouseLeave(evt){
       window.mouse_over_canvas=false
       
       if ( !MPRActivated){
-        mouse_over_canvas = false
-        drawActivated = false;
-        eraseActivated = false;
-        translateActivated = false;
-        zoomingAct = false;
+        window.mouse_over_canvas = false
+        window.drawActivated = false;
+        window.eraseActivated = false;
+        window.translateActivated = false;
+        window.zoomingAct = false;
       }
      
     },
     visCanvasMouseDown(evt){
-      
+     
       if(window.MPRActivated){
         if (evt.button==0 && !evt.ctrlKey){
             window.drawActivated = true;
@@ -209,7 +228,7 @@ export default {
       }
 
       else if (evt.button == 0 && !evt.ctrlKey){
-          
+         
           window.posx = window.mousePos.x;
           window.posy = window.mousePos.y;
 
@@ -259,7 +278,7 @@ export default {
       }
     },
     visCanvasMouseMove(evt){
-         
+      
       if( !window.MPRActivated){
       
         window.mousePos = getMousePos(window.vis_canvas, evt);
@@ -354,8 +373,8 @@ export default {
       }
     },
     keymonitor(evt){
-      console.log('keymonitor ------')
-      console.log(evt)
+      //console.log('keymonitor ------')
+      //console.log(evt)
     },
     setup(){
       const self = this
@@ -754,6 +773,7 @@ export default {
       // })
 
        window.vis_canvas.addEventListener('mouseup', function(evt){
+            
           if (!window.MPRActivated){
               return
           }
@@ -768,6 +788,7 @@ export default {
       })
 
        window.vis_canvas.addEventListener('wheel', function(evt){
+         
           if (!window.MPRActivated){
               return
           }
@@ -2251,7 +2272,7 @@ export default {
 
       //toggle on/off button with sync to checkbox target
       $('.toolbar-toggle-btn').on('click', function(){
-        
+       
           let value = $(this).data('toggle-value');
           let target = $(this).data('toggle-targetid');
           //hide one and show the other by toggling inactive in both buttons
@@ -2806,15 +2827,16 @@ export default {
     
     fitToScreen()
     },
-    _initAfterCtx(event){
+    __initAfterCtx(event){
         //this function is also called after the segmentation is loaded but in this case we don't need below code
         if(window.segmentationLoaded){
+            
             //seg layers are loaded as they first appear in arraybuffer so they can be wrongly sorted (ex: mask 2 shows on first voxel then mask 1)
             //this function will sort correctly based on the mask numbers
             sortMaskLayerRows()
             return;
         }
-
+ 
         console.log('ctx ready');
         let ctx =  event.detail,
             maxVoxelValue,
@@ -2832,6 +2854,9 @@ export default {
             if(firstVoxel) firstVoxel = !firstVoxel;
 
         });
+
+       
+
         //max/min values as integer
         window.thrSliderMin = Math.floor(minVoxelValue);
         window.thrSliderMax = Math.ceil(maxVoxelValue);
@@ -2942,11 +2967,8 @@ export default {
           if (file.name.includes(".nii")){
               readNiiFile(file);
           }
-          // else {
-          //     readDicom(files, loaded=true);
-          // }
         });
-        
+        this.imageLoaded = true;
       }
        
 
@@ -2981,10 +3003,6 @@ export default {
   }
   #viewportCol{
     margin: 0 0 0 15px;
-  }
-  .leftToolbarCol, .rightToolbarCol{
-    width: 300px;
-    max-width: 300px;
   }
   #wrapper{
     position:absolute;
@@ -3389,19 +3407,28 @@ main{
     // #myRange{
     //     transition: right .3s ease;
     // }
-
+    #seg-layers-control-div{
+        position: relative;
+        overflow-y: auto;
+        padding: 6px 0;
+    }
     #seg-layers-div{
         position: relative;
         overflow-y: auto;
         border-top: 1px solid #9bd0f9;
+        overflow-x: hidden;
+        height: calc(100vh - 440px);
+        margin-right: -5px;
+        margin-left: -5px;
+        align-content: baseline;
     }
     .seg-layers{
         position: relative;
         padding: 5px;
         height: 36px;
         border: 1px solid #00aeee;
-        left: 0px;
-        margin: 5px;
+        margin-top: 5px;
+        width: 100%;
     }
     .seg-layers.selected{
         border: 2px solid #9bd0f9;
@@ -3485,16 +3512,16 @@ main{
         font-size: 17px;
         text-align: center;
     }
-    .segmentation-toolbar-right{
-        position: absolute;
-        top: 4px;
-        right:8px;
-    }
-    .segmentation-toolbar-left{
-        position: absolute;
-        top: 4px;
-        left:8px;
-    }
+    // .segmentation-toolbar-right{
+    //     position: absolute;
+    //     top: 4px;
+    //     right:8px;
+    // }
+    // .segmentation-toolbar-left{
+    //     position: absolute;
+    //     top: 4px;
+    //     left:8px;
+    // }
     .btn-xs {
       padding: 0.05rem .6rem;
       font-size: .8rem;
@@ -3681,7 +3708,7 @@ main{
     }
 
     #wrapper .vtk-view{
-        z-index: 9999999;
+        z-index: 99;
         position: absolute;
         top: 0px;
         left: 0px;

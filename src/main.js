@@ -8,10 +8,27 @@ import router from '@/router'
 //import 'vue-material/dist/vue-material.min.css'
 //import 'vue-material/dist/theme/default.css'
 
+// Import the Auth0 configuration
+//import { domain, clientId } from "../auth_config.json";
+
+// Import the plugin here
+//import { Auth0Plugin } from "./auth";
+
+// Install the authentication plugin here
+// Vue.use(Auth0Plugin, {
+//   domain,
+//   clientId,
+//   onRedirectCallback: appState => {
+//     router.push(
+//       appState && appState.targetUrl
+//         ? appState.targetUrl
+//         : window.location.pathname
+//     );
+//   }
+// });
+
+
 import VueResize from 'vue-resize'
-
-
-
 
 import { BootstrapVue, IconsPlugin } from 'bootstrap-vue'
 import bFormSlider from 'vue-bootstrap-slider';
@@ -23,7 +40,8 @@ import VueConfirmDialog from 'vue-confirm-dialog'
 import { library, dom } from '@fortawesome/fontawesome-svg-core'
 import {  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
           faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faCaretSquareLeft,
-          faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser
+          faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
+          faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -32,7 +50,8 @@ import PortalVue from 'portal-vue' //test if this is required for toasts
 
 library.add(  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
               faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faCaretSquareLeft,
-              faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser
+              faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
+              faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight
 )
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 dom.watch()
@@ -64,7 +83,6 @@ Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
 
 import 'vue-resize/dist/vue-resize.css'
 import '@/assets/sass/styles.scss'
-
 
 new Vue({
   store,

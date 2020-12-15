@@ -51,6 +51,13 @@
             if(firstVoxel) firstVoxel = !firstVoxel;
 
         });
+       
+        if( typeof window.thrSlider !== 'undefined'){
+             //nifti image loaded so don't initiate the sliders again
+             return;
+         }
+
+
         //max/min values as integer
         thrSliderMin = Math.floor(minVoxelValue);
         thrSliderMax = Math.ceil(maxVoxelValue);
@@ -458,8 +465,6 @@
         });
 
     }
-
-
 
 
 

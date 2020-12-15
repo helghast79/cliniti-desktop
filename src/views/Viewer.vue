@@ -1,9 +1,9 @@
 <template>
    <div class="p-3">
    
-
+<h1>nothing</h1>
     <!-- <CornerstoneCanvas></CornerstoneCanvas> -->
-    <OhifViewer></OhifViewer>
+    
 
   </div>
 </template>
@@ -19,12 +19,12 @@
 <script>
 
     //import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
-    import OhifViewer from '@/components/OhifViewer.vue'
+    //import OhifViewer from '@/components/OhifViewer.vue'
 
     export default {
         name: 'Viewer',
         components: {
-            OhifViewer
+            //OhifViewer
             //CornerstoneCanvas
         },
         props:{

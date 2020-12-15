@@ -109,7 +109,9 @@ function readNiiFile(file, knownMask=false) {
             //trigger the ctxReady event so we can do things after the image is loaded ( event handler is in nifti-viewer.js )
             var event = new CustomEvent('ctxReady', { 'detail': thectx });
             document.dispatchEvent(event);
-
+        
+            var event2 = new CustomEvent('image-loaded', { 'isLoaded': true });
+            document.dispatchEvent(event2);
 
         }
     };

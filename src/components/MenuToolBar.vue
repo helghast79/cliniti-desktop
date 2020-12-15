@@ -1,6 +1,6 @@
 <template>
  
-    <b-navbar toggleable="sm" type="dark" variant="dark">
+    <b-navbar toggleable="sm" type="dark" variant="dark" class="top-menu-bar">
         
         <b-navbar-brand :to="'/'">Clinity</b-navbar-brand>
        
@@ -8,8 +8,36 @@
         
         <b-collapse id="nav-collapse" is-nav>
 
+
+          <b-navbar-nav class="ml-auto px-2">
+              
+            
+            <!-- <div v-if="!$auth.loading">
+            
+              <b-nav-item right v-if="!$auth.isAuthenticated" @click="login" class="px-2">Login</b-nav-item>
+              
+              <b-nav-item-dropdown right v-if="$auth.isAuthenticated" class="px-2">
+                    
+                    <template v-slot:button-content>
+                        <em>
+                        <b-icon icon="person-fill"></b-icon>
+                        </em>
+                    </template>
+
+                    <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
+                    <div role="separator" class="dropdown-divider"></div>
+                    <b-dropdown-item @click.prevent="logout">Logout</b-dropdown-item>
+                
+                </b-nav-item-dropdown>
+              
+            </div> -->
+          
+          </b-navbar-nav>
+
+
+
             <!-- Right aligned nav items -->
-            <b-navbar-nav class="ml-auto px-2">
+            <!-- <b-navbar-nav class="ml-auto px-2">
                 
 
 
@@ -20,9 +48,9 @@
                 <b-nav-item :to="'/niftiViewer'" right class="px-2"><i class="fas fa-server"></i></b-nav-item>
 
 
-                <!-- user is logged in -->
+                
                 <b-nav-item-dropdown right v-if="user" class="px-2">
-                    <!-- Using 'button-content' slot -->
+                    
                     <template v-slot:button-content>
                         <em>
                         <b-icon icon="person-fill"></b-icon>
@@ -38,10 +66,10 @@
                 </b-nav-item-dropdown>
 
 
-                <!-- user is logged out -->
+               
                 <b-nav-item :to="'/login'" v-else class="px-2">Login</b-nav-item>
                 
-            </b-navbar-nav>
+            </b-navbar-nav> -->
 
         </b-collapse>
             
@@ -57,25 +85,36 @@
 export default {
   name: 'MenuToolBar',
   methods: {
-    logout(){
-      this.$store.dispatch('authentication/logout');
-    }
+    // logout(){
+    //   this.$store.dispatch('authentication/logout');
+    // }
+
+    // login() {
+    //   this.$auth.loginWithRedirect();
+    // },
+    // // Log the user out
+    // logout() {
+    //   this.$auth.logout({
+    //     returnTo: window.location.origin
+    //   });
+    // }
+
   },
   computed: {
     // ...mapState({
     //   user: state => state.authentication.user
     // })
-    user() {
+    // user() {
        
-        //authentication.user is obj with {user:{}, token:'xxxx'} token is not relevant here
-        if(this.$store.state.authentication.user){
-            console.log(this.$store.state.authentication.user)
-          return this.$store.state.authentication.user
-        }else{
-          return null
-        }
+    //     //authentication.user is obj with {user:{}, token:'xxxx'} token is not relevant here
+    //     if(this.$store.state.authentication.user){
+    //         console.log(this.$store.state.authentication.user)
+    //       return this.$store.state.authentication.user
+    //     }else{
+    //       return null
+    //     }
         
-    }
+    // }
   }
 }
 </script>
@@ -83,8 +122,8 @@ export default {
 
 
 <style scoped lang="scss">
-    nav.navbar{
-        z-index: 100;
+    .top-menu-bar{
+        z-index: 1000;
        // position: absolute;
         width:100%;
         //top:0;

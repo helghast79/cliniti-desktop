@@ -1,0 +1,219 @@
+
+//const request = require('request')
+const axios = require('axios')
+const url = require('url')
+const envVariables = require('../../env')
+const keytar = require('keytar')
+const os = require('os')
+
+const { apiIdentifier, auth0Domain, clientId } = envVariables
+
+const redirectUri = `file:///callback`
+
+const keytarService = 'clinity-app'
+const keytarAccount = os.userInfo().username
+
+const jwt_decode = require("jwt-decode");
+
+
+let accessToken = null
+let profile = null
+let refreshToken = null
+
+
+
+
+
+
+function getAccessToken () {
+  return accessToken
+}
+
+
+
+
+
+function getProfile () {
+  return profile
+}
+
+
+
+
+
+
+function getAuthenticationURL () {
+  return (
+    'https://' +
+    auth0Domain +
+    '/authorize?' +
+    'audience=' +
+    apiIdentifier +
+    '&' +
+    'scope=openid profile offline_access&' +
+    'response_type=code&' +
+    'client_id=' +
+    clientId +
+    '&' +
+    'redirect_uri=' +
+    redirectUri
+  )
+}
+
+
+
+
+
+
+
+
+function refreshTokens () {
+
+  return new Promise(async (resolve, reject) => {
+    const refreshToken = await keytar.getPassword(keytarService, keytarAccount)
+   
+    if (!refreshToken) return reject(new Error('no refresh token available'))
+
+    // const refreshOptions = {
+    //   method: 'POST',
+    //   url: `https://${auth0Domain}/oauth/token`,
+    //   headers: { 'content-type': 'application/json' },
+    //   body: {
+    //     grant_type: 'refresh_token',
+    //     client_id: clientId,
+    //     refresh_token: refreshToken
+    //   },
+    //   json: true
+    // }
+
+    // request(refreshOptions, function (error, response, body) {
+    //   if (error) {
+    //     logout()
+    //     return reject(new Error(error))
+    //   }
+
+    //   accessToken = body.access_token
+    //   profile = jwtDecode(body.id_token)
+
+    //   global.accessToken = accessToken
+
+    //   resolve()
+    // })
+
+    //???  headers: { 'content-type': 'application/json' },
+    axios.post(`https://${auth0Domain}/oauth/token`, {
+      client_id: clientId,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+      //audience: `https://${process.env.CLIENT_DOMAIN}/api/v2/`
+    })
+    .then(res => {
+      accessToken = res.data.access_token
+      profile = jwt_decode(body.id_token)
+      
+      global.accessToken = accessToken
+
+      resolve()
+    })
+    .catch(err => {
+      logout()
+      return reject(new Error(err))
+    });
+
+  })
+}
+
+
+
+
+
+
+
+
+function loadTokens (callbackURL) {
+  return new Promise((resolve, reject) => {
+    const urlParts = url.parse(callbackURL, true)
+    const query = urlParts.query
+ 
+    const exchangeOptions = {
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      code: query.code,
+      redirect_uri: redirectUri
+    }
+    
+    // const options = {
+    //   method: 'POST',
+    //   url: `https://${auth0Domain}/oauth/token`,
+    //   headers: {
+    //     'content-type': 'application/json'
+    //   },
+    //   body: JSON.stringify(exchangeOptions)
+    // }
+
+    // request(options, (error, resp, body) => {
+    //   if (error) {
+    //     logout()
+    //     return reject(error)
+    //   }
+
+    //   const responseBody = JSON.parse(body)
+    //   accessToken = responseBody.access_token
+    //   global.accessToken = accessToken
+    //   profile = jwtDecode(responseBody.id_token)
+    //   refreshToken = responseBody.refresh_token
+
+    //   keytar.setPassword(keytarService, keytarAccount, refreshToken)
+
+    //   resolve()
+    // })
+
+
+    axios.post(`https://${auth0Domain}/oauth/token`, exchangeOptions)
+    .then(res => {
+      
+      const responseBody = res.data
+      accessToken = responseBody.access_token
+      global.accessToken = accessToken
+      
+  
+      profile = jwt_decode(responseBody.id_token)
+      refreshToken = responseBody.refresh_token
+
+      keytar.setPassword(keytarService, keytarAccount, refreshToken)
+
+      resolve()
+    })
+    .catch(err => {
+      logout()
+      return reject(err)
+    });
+
+
+  })
+}
+
+
+
+
+
+
+async function logout () {
+  await keytar.deletePassword(keytarService, keytarAccount)
+  accessToken = null
+  profile = null
+  refreshToken = null
+}
+
+
+
+
+
+export const authService = {
+  getAccessToken,
+  getAuthenticationURL,
+  getProfile,
+  loadTokens,
+  logout,
+  refreshTokens
+}
