@@ -122,12 +122,16 @@ export default {
   },
   created() {
     window.addEventListener('keydown', this.keymonitor);
+   
   },
   destroyed() {
     window.removeEventListener('keydown', this.keymonitor);
   },
   mounted(){
     this.setup()
+     //load default AI model
+    //console.log($('#aiModelSelect').val(), $('#aiModelSelect option:selected').text())
+    window.loadModelFromServer($('#aiModelSelect').val(), $('#aiModelSelect option:selected').text())
   },
   computed: {
     ...mapState({
@@ -1346,6 +1350,8 @@ export default {
           }
           if (evt.key == "p" || evt.key ==" "){
               console.log('replaced by startAIpredictOnCurrentSlice function in nifti-viewer.js');
+              startAIpredictOnCurrentSlice()
+
               // if (selectedModel.name!="none"){
               //     if (window.thectx.memorySeg){
               //         memorizeSlice()
@@ -1359,13 +1365,14 @@ export default {
 
               //predict all slices
               if (selectedModel.name!="none"){
-                  for (var i = 0, p = Promise.resolve(); i<=parseInt(window.thectx.slider.max);i+=1){
-                      var a=parseInt(window.thectx.slider.max)
+                  for (let i = 0, p = Promise.resolve(); i<=parseInt(window.thectx.slider.max);i+=1){
+                      let a=parseInt(window.thectx.slider.max)
+                      const sync =true;
                       p = p.then(_ => new Promise(resolve =>
                           setTimeout(function () {
                               window.thectx.slider.value = a
                               window.upperLeftInfoBar.innerHTML="Segmenting. "+String(a)+ " slices left"
-                              tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting, sync=true)});
+                              tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting, sync)});
                               drawCanvas(window.thectx);
                               a--
                               if (a<0){
@@ -1381,26 +1388,28 @@ export default {
               }
           }
           if (evt.key == "c"){
-              if (selectedModel.name!="none"){
-                  //predict slice below
-                  if (window.thectx.slider.value>0){
-                      window.thectx.slider.value=parseInt(window.thectx.slider.value)-1
-                      drawCanvas(window.thectx);
-                      selectedModel.neighborSlice=1
-                      tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting)});
-                  }
-              }
+              window.predictSliceAbove()
+            //   if (selectedModel.name!="none"){
+            //       //predict slice below
+            //       if (window.thectx.slider.value>0){
+            //         window.thectx.slider.value=parseInt(window.thectx.slider.value)-1
+            //         drawCanvas(window.thectx);
+            //         selectedModel.neighborSlice=1
+            //         tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting)});
+            //       }
+            //   }
           }
           if (evt.key == "x"){
-              if (selectedModel.name!="none"){
-              //predict slice above
-                  if (window.thectx.slider.value<parseInt(window.thectx.slider.max)){
-                      window.thectx.slider.value=parseInt(window.thectx.slider.value)+1
-                      drawCanvas(window.thectx);
-                      selectedModel.neighborSlice=-1
-                      tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting)});
-                  }
-              }
+              window.predictSliceBelow()
+            //   if (selectedModel.name!="none"){
+            //   //predict slice above
+            //       if (window.thectx.slider.value<parseInt(window.thectx.slider.max)){
+            //         window.thectx.slider.value=parseInt(window.thectx.slider.value)+1
+            //         drawCanvas(window.thectx);
+            //         selectedModel.neighborSlice=-1
+            //         tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting)});
+            //       }
+            //   }
           }
           if (evt.key == "g"){
               //replaced by corresponding function toggleDeepgrow
@@ -1547,7 +1556,8 @@ export default {
               }
           }
           if (!evt.shiftKey && (evt.key == "*" || evt.keyCode == 106)){
-
+            console.log('makes no sense using this since we have a button to delete the mask map')
+            return
               memorizeSlice()
               
               var slice = parseInt(window.thectx.slider.value);
@@ -1638,7 +1648,7 @@ export default {
 
               //removes the island pointed on
               
-              var slice = parseInt(window.thectx.slider.value);
+              const slice = parseInt(window.thectx.slider.value);
 
               window.posx = mousePos["x"]
               window.posy = mousePos["y"] 
@@ -1646,16 +1656,17 @@ export default {
               window.posx = window.posx/window.scaleValue - window.translationX;
               window.posy = window.posy/window.scaleValue - window.translationY;
 
-              var island = island3DFunction(window.thectx.segData, window.posx, window.posy, slice, window.thectx.rows, window.thectx.cols)
+              const island = island3DFunction(window.thectx.segData, window.posx, window.posy, slice, window.thectx.rows, window.thectx.cols)
 
-              segmValue=window.thectx.labels.currentLabel
+              const segmValue=window.thectx.labels.currentLabel
+            let segValueOfVoxel, lockedStatus;
 
               //makes sure to not delete locked
-              for (var p=0; p<island.length; p+=1){
+              for (let p=0; p<island.length; p+=1){
                   if (island[p]>0){
-                      var segValueOfVoxel = window.thectx.segData[p]
+                      segValueOfVoxel = window.thectx.segData[p]
                       if (segValueOfVoxel>0){
-                          var lockedStatus = window.thectx.labels[segValueOfVoxel].locked
+                          lockedStatus = window.thectx.labels[segValueOfVoxel].locked
                           if (!lockedStatus){
                               window.thectx.segData[p] = segmValue
                           }
@@ -1667,8 +1678,8 @@ export default {
 
                   //here deletion occurs
                   else if (window.thectx.segData[p]>0){
-                      var segValueOfVoxel = window.thectx.segData[p]
-                      var lockedStatus = window.thectx.labels[segValueOfVoxel].locked
+                      segValueOfVoxel = window.thectx.segData[p]
+                      lockedStatus = window.thectx.labels[segValueOfVoxel].locked
 
                       //if same value as current label and unlocked, then delete
                       if (!lockedStatus && segmValue == segValueOfVoxel){
@@ -1687,10 +1698,10 @@ export default {
 
               memorizeSlice()
 
-              var slice = parseInt(window.thectx.slider.value);
-              var sliceSize = window.thectx.sliceSize;
-              var sliceOffset = sliceSize * slice;
-              var sliceMask = window.thectx.segData.slice(sliceOffset,sliceOffset+sliceSize)
+              const slice = parseInt(window.thectx.slider.value);
+              const sliceSize = window.thectx.sliceSize;
+              const sliceOffset = sliceSize * slice;
+              const sliceMask = window.thectx.segData.slice(sliceOffset,sliceOffset+sliceSize)
 
               window.posx = mousePos["x"]
               window.posy = mousePos["y"] 
@@ -1698,15 +1709,20 @@ export default {
               window.posx = window.posx/window.scaleValue - window.translationX;
               window.posy = window.posy/window.scaleValue - window.translationY;
 
+              const do0 = true;
+              const threshold = true;
+
+              let island;
+
               if (!window.thresholdActivated){
-                  var island = island2DFunction(sliceMask, window.posx, window.posy, window.thectx.rows, window.thectx.cols,do0=true)
+                  island = island2DFunction(sliceMask, window.posx, window.posy, window.thectx.rows, window.thectx.cols, do0)
               }
               else {
-                  let imageData = window.thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
-                  var island = island2DFunction(sliceMask, window.posx, window.posy, window.thectx.rows, window.thectx.cols,do0=true, threshold=true, imageData=imageData)
+                  const imageData = window.thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
+                  island = island2DFunction(sliceMask, window.posx, window.posy, window.thectx.rows, window.thectx.cols, do0, threshold, imageData)
               }
 
-              segmValue=window.thectx.labels.currentLabel
+              const segmValue=window.thectx.labels.currentLabel
 
               for (var p=0; p<island.length; p+=1){
                   if (island[p]>0){
@@ -1768,7 +1784,7 @@ export default {
           let ratioCounter = 1 //initial value for ratio
 
           let th_mm = window.softSlice.thickness
-          let r = window.oftSlice.ratio
+          let r = window.softSlice.ratio
           let type = window.softSlice.type
           let c = window.softSlice.centerPoint
           let lThr = window.softSlice.lThr
@@ -2392,10 +2408,10 @@ export default {
       
       
       $('#seg-layers-div').on('click', '.seg-select-type', function(){
-          const   layerCont = $(this).closest('.seg-layers')
-                  maskNumber = layerCont.data('seg-number')
-                  maskType = layerCont.find(`#type${maskNumber}-value`).val()
-                  maskSubtype = layerCont.find(`#subtype${maskNumber}-value`).val()
+          const   layerCont = $(this).closest('.seg-layers'),
+                  maskNumber = layerCont.data('seg-number'),
+                  maskType = layerCont.find(`#type${maskNumber}-value`).val(),
+                  maskSubtype = layerCont.find(`#subtype${maskNumber}-value`).val(),
                   maskModifier = layerCont.find(`#modifier${maskNumber}-value`).val()
         
           //set the mask number in hidden input of modal so we can get back to the mask being edited after it's closed

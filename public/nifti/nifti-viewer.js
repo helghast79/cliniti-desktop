@@ -1391,33 +1391,80 @@ function progressMeterFinished(){
 
 //load model from server
 function loadModelFromServer(modelName, label){
+    console.log('loading model ', modelName)
    if(!modelName) return;
     showProgressMeter()
     setTimeout( async function(){
         (window[modelName])(modelName, progressMeterFinished); //ex for ct_thorax_lungs model it runs:    ct_thorax_lungs('ct_thorax_lungs', progressMeterFinished); 
     },500);  
 }
+
+function showAndResetBasicAIPanel(){
+    $('.ai-standard').hide();
+    $('.ai-deep-grow').hide();
+    $('.ai-basic').show();
+}
 //turn on standard AI panel
 function showAndResetStandardAIPanel(){
     $('.ai-standard').show();
+    $('.ai-deep-grow').hide();
+    $('.ai-basic').hide();
     //reset min and max slice threshold
     $('#minSliceAiThrText').val( parseInt(thectx.slider.min | 0) );
     $('#maxSliceAiThrText').val( parseInt(thectx.slider.max | 0) );
     //now the slider
-    thrSliderSlice.slider('setValue',[$('#minSliceAiThrText').val(),  $('#maxSliceAiThrText').val()], true, true);
+    thrSliderSlice.slider('setValue',[parseInt( $('#minSliceAiThrText').val() ),  parseInt( $('#maxSliceAiThrText').val() ) ], true, true);
 }
 //turn on AI deepgrow panel
 function showAndResetDeepgrowAIPanel(){
+    $('.ai-standard').hide();
     $('.ai-deep-grow').show();
+    $('.ai-basic').hide();
     //reset button state
     $('#toggleDeepgrow').addClass('btn-outline-info').removeClass('btn-info').text('Turn On');
 }
+
+//predict slice above - same as hitting "c" key
+function predictSliceAbove(){
+    if (selectedModel.name!="none"){
+        //predict slice below
+        if (window.thectx.slider.value>0){
+          window.thectx.slider.value=parseInt(window.thectx.slider.value)-1
+          drawCanvas(window.thectx);
+          selectedModel.neighborSlice=1
+          tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting)});
+        }
+    }
+}
+//predict slice above - same as hitting "c" key
+function predictSliceBelow(){
+    if (selectedModel.name!="none"){
+    //predict slice above
+        if (window.thectx.slider.value<parseInt(window.thectx.slider.max)){
+            window.thectx.slider.value=parseInt(window.thectx.slider.value)+1
+            drawCanvas(window.thectx);
+            selectedModel.neighborSlice=-1
+            tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting)});
+        }
+    }
+}
+
+
 
 
 
 
 
 //model functions
+//CT MRI Slice to Slice ---------
+async function ct_mri_slice2slice(modelName, done){
+    selectedModel = await tf.loadLayersModel(`/keras/${modelName}/model.json`, { onProgress: updateProgressMeter} )
+    selectedModel.name = "CTSlToSlModel";
+    selectedModel.type = "slToSl";
+    showAndResetBasicAIPanel();
+    done();
+}
+
 //CT Thorax ---------------------
 async function ct_thorax_covid19(modelName, done){
     selectedModel = await tf.loadLayersModel(`/keras/${modelName}/model.json`, { onProgress: updateProgressMeter} )

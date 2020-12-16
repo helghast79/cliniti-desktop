@@ -107,7 +107,9 @@
                 
                             <div class="input-group mb-0 ai-input-group">
                                 <select class="custom-select" id="aiModelSelect">
-                                    <option selected disabled>Choose AI model...</option>
+                                    <option disabled>Choose AI model...</option>
+                                    <option disabled>---- General ----</option>
+                                    <option selected value="ct_mri_slice2slice">CT/MRI Slice-to-Slice</option>
                                     <option disabled>---- CT Thorax ----</option>
                                     <option value="ct_thorax_covid19">CT Covid19</option>
                                     <option value="ct_thorax_lungs">CT Lungs</option>
@@ -147,6 +149,36 @@
                                     <div class="ai-progress-meter-value"></div>
                                 </div> 
                             </div>
+
+
+
+
+                            <div class="ai-basic">
+                                 
+                                <div class="my-1 form-inline">
+                                    <label title="Run Model" class="my-3 w-100 text-center">Run Model</label>
+
+                                    <div class="w-100 form-check d-flex align-items-center justify-content-around p-2">
+                                        <b-button variant="primary" class="" @click="predictSliceAbove">
+                                            Predict Slice<br><i class="fas fa-arrow-down mr-2"></i> 
+                                        </b-button>
+
+                                         <b-button variant="primary" class="" @click="predictSliceBelow">
+                                            Predict Slice<br><i class="fas fa-arrow-up mr-2"></i>
+                                        </b-button>
+
+                                    </div>
+
+                                    <label class="w-100 mb-3"><strong>Instructions:</strong></label>
+                                    <label class="w-100 text-left">- Segment one slice</label>
+                                    <label class="w-100 text-left">- Click buttons to predict above/below slice. (only for selected layer mask)</label>
+                                    <label class="w-100 text-left">- Alternatively, press <b-badge class="mx-1 px-2" variant="light">c</b-badge> and <b-badge class="mx-1 px-2" variant="light">x</b-badge> keys</label>
+                                </div>
+                                    
+                            </div>
+
+
+
 
 
 
@@ -442,6 +474,12 @@ export default {
       }
   },
   methods:{
+      predictSliceAbove(){
+          window.predictSliceAbove()
+      },
+      predictSliceBelow(){
+          window.predictSliceBelow()
+      },
       toggleToolbar(){
           this.toggleRightToolbar()
       },
@@ -512,6 +550,12 @@ export default {
 
 
 <style lang="scss">
+    .text-left{
+        justify-content: start!important;
+    }
+    .small-text{
+        font-size: 12px;
+    }
     .help-panel{
         height: calc(100vh - 115px);
         padding: 0 10px;
