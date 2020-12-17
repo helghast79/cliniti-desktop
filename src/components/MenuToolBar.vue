@@ -11,7 +11,8 @@
 
           <b-navbar-nav class="ml-auto px-2">
               
-            
+            <b-dropdown-item variant="light" @click="resetApp">Restart</b-dropdown-item>
+             <b-dropdown-item variant="light" @click="closeApp"><i class="fas fa-power-off"></i></b-dropdown-item>
             <!-- <div v-if="!$auth.loading"> -->
             
               <!-- <b-nav-item right v-if="!$auth.isAuthenticated" @click="login" class="px-2">Login</b-nav-item> -->
@@ -82,7 +83,7 @@
 <script>
 //import VueJwtDecode from "vue-jwt-decode"
 // import { authService } from '@/services'
-//   const { remote } = window.require('electron')
+   const { remote } = window.require('electron')
 //   const axios = require('axios')
 
 export default {
@@ -94,6 +95,34 @@ export default {
 
   },
   methods: {
+    resetApp(){
+      this.$confirm({
+            message: `Are you sure you want to restart?`,
+            button: {
+                no: 'Cancel',
+                yes: 'Continue'
+            },
+            callback: confirm => {
+              if( confirm ) {
+                remote.getCurrentWindow().reload();
+              }
+            }
+      })
+    },
+    closeApp(){
+      this.$confirm({
+            message: `Are you sure you want to close app?`,
+            button: {
+                no: 'Cancel',
+                yes: 'Continue'
+            },
+            callback: confirm => {
+              if( confirm ) {
+                 window.close()
+              }
+            }
+      })
+    }
     // logout(){
     //   this.$store.dispatch('authentication/logout');
     // }

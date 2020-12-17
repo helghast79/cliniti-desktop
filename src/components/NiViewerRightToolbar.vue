@@ -156,7 +156,7 @@
                             <div class="ai-basic">
                                  
                                 <div class="my-1 form-inline">
-                                    <label title="Run Model" class="my-3 w-100 text-center">Run Model</label>
+                                    <label title="Run Model" class="mt-3 mb-2 w-100 text-center">Run Model</label>
 
                                     <div class="w-100 form-check d-flex align-items-center justify-content-around p-2">
                                         <b-button variant="primary" class="" @click="predictSliceAbove">
@@ -169,7 +169,7 @@
 
                                     </div>
 
-                                    <label class="w-100 mb-3"><strong>Instructions:</strong></label>
+                                    <label class="w-100 mb-2 mt-2"><strong>Instructions:</strong></label>
                                     <label class="w-100 text-left">- Segment one slice</label>
                                     <label class="w-100 text-left">- Click buttons to predict above/below slice. (only for selected layer mask)</label>
                                     <label class="w-100 text-left">- Alternatively, press <b-badge class="mx-1 px-2" variant="light">c</b-badge> and <b-badge class="mx-1 px-2" variant="light">x</b-badge> keys</label>
@@ -264,7 +264,51 @@
 
                     <b-card-text class="">
                         <b-col class="tab-content">
-                        
+                            
+                            
+                            <div class="w-100 mb-0 mt-2">
+                                <label title="rotate" class="w-100 text-center mb-0">Rotate</label>
+                            </div>
+
+                            <div class="w-100 form-check d-flex align-items-center justify-content-around p-2">
+                                
+                                 
+                             
+                                <b-button variant="primary" @click="rotateCanvasCCW">
+                                    <i class="fas fa-undo mr-2"></i> 
+                                </b-button>
+
+                                 <b-button variant="primary" @click="rotateCanvasReset">
+                                    Reset
+                                </b-button>
+
+                                   
+                                <b-button variant="primary" @click="rotateCanvasCW">
+                                    <i class="fas fa-redo mr-2"></i> 
+                                </b-button>
+
+                            </div>
+
+
+
+                            <div class="w-100 mb-0 mt-2">
+                                <label title="mirror" class="w-100 text-center mb-0">Mirror</label>
+                            </div>
+
+                            <div class="w-100 form-check d-flex align-items-center justify-content-around p-2">
+                                
+                                <b-button variant="primary" @click="mirrorCanvasVertical">
+                                    <i class="fas fa-grip-vertical mr-2"></i>Vertically
+                                </b-button>
+                                   
+                                <!-- <b-button variant="primary" @click="mirrorCanvasHorizontal">
+                                   <i class="fas fa-grip-horizontal mr-2"></i>Horizontally
+                                </b-button> -->
+
+                            </div>
+
+                           
+                            
                         </b-col>
                     </b-card-text>
                 </b-tab>
@@ -474,6 +518,36 @@ export default {
       }
   },
   methods:{
+      mirrorCanvasVertical(){
+           mirrorCSS()
+      },
+    //   mirrorCanvasHorizontal(){
+     //not done yet      
+    //   },
+      rotateCanvasCCW(){
+            window.rotationCSS-= 90
+            if (window.rotationCSS===-90){
+                window.rotationCSS = 270
+            }
+            window.changeCSSTransform()
+            window.fitToScreen()
+            window.centerImageAndFitToAvailableSpace()
+      },
+      rotateCanvasReset(){
+        window.rotationCSS = 0
+        window.changeCSSTransform()
+        window.fitToScreen()
+        window.centerImageAndFitToAvailableSpace()
+      },
+      rotateCanvasCW(){
+        window.rotationCSS+= 90
+        if (window.rotationCSS===360){
+            window.rotationCSS = 0
+        }
+        window.changeCSSTransform()
+        window.fitToScreen()
+        window.centerImageAndFitToAvailableSpace()
+      },
       predictSliceAbove(){
           window.predictSliceAbove()
       },
@@ -492,7 +566,7 @@ export default {
             },
             callback: confirm => {
                 if (confirm) {
-                    
+              
                     
                     for (var p=0; p<window.thectx.segData.length; p++) {
                         window.thectx.maskData[p] = window.thectx.segData[p];

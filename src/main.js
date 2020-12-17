@@ -39,9 +39,10 @@ import VueConfirmDialog from 'vue-confirm-dialog'
 //font awesome
 import { library, dom } from '@fortawesome/fontawesome-svg-core'
 import {  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
-          faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faCaretSquareLeft,
+          faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faUndo, faCaretSquareLeft,
           faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
-          faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight
+          faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight,
+          faGripHorizontal, faGripVertical, faPowerOff
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -49,9 +50,10 @@ import PortalVue from 'portal-vue' //test if this is required for toasts
 
 
 library.add(  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
-              faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faCaretSquareLeft,
+              faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faUndo, faCaretSquareLeft,
               faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
-              faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight
+              faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight,
+              faGripHorizontal, faGripVertical, faPowerOff
 )
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 dom.watch()

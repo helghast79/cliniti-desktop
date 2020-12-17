@@ -142,6 +142,15 @@
         } 
 
 
+        const slice = thectx.slider.value;
+        const sliceSize = thectx.sliceSize;
+        const sliceOffset = sliceSize * slice;
+        const thisslice = thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
+
+        initIntensityOnFirstLoad(thisslice);
+
+
+
         //because canvas ocupies fullscreen we need to adjust initialy the zoom and position of the image so that it dosen't overscale behond screen limits
         centerImageAndFitToAvailableSpace();
     }
@@ -1008,18 +1017,33 @@ function toggleDeepgrow(){
 
 
 function centerImageAndFitToAvailableSpace(){
-    
+   
     //find correct scale to not crop the image
     const viewportCol = document.getElementById("viewport");
     const maxWidth = viewportCol.clientWidth 
     const maxHeight = viewportCol.clientHeight
 
-    const H = window.thectx.canvasHeight;
-    const W = window.thectx.canvasWidth;
-
-    const scaleX = maxWidth / W
-    const scaleY = maxHeight / H
+    let H, W, scaleX, scaleY;
+   
+    if (rotationCSS==90 || rotationCSS==270){
+        W = window.thectx.canvasHeight;
+        H = window.thectx.canvasWidth;
+       
+    }else{
+        H = window.thectx.canvasHeight;
+        W = window.thectx.canvasWidth;
+       
+    }
     
+    scaleX = maxWidth / W
+    scaleY = maxHeight / H
+    // const scaleX = maxWidth / W
+    // const scaleY = maxHeight / H
+    
+console.log('maxWidth/maxHeight  ', maxWidth, ' / ', maxHeight)
+console.log('W/H  ', W, ' / ', H)
+console.log('scaleX/scaleY  ', scaleX, ' / ', scaleY)
+
     window.translationX = 0;
     window.translationY = 0;
     window.scaleValue = Math.min(scaleX, scaleY);

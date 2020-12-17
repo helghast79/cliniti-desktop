@@ -141,6 +141,7 @@ export default {
   },
   watch: {
     windowWidth(newValue, oldValue) {
+       
       this.handleResize({
         width: newValue,
         height: this.windowHeight
@@ -1206,16 +1207,16 @@ export default {
           if (evt.key == window.thectx.keyCodes.resetTransform){
               if (!evt.ctrlKey){
 
-                  var slice = window.thectx.slider.value;
-                  var sliceSize = window.thectx.sliceSize;
-                  var sliceOffset = sliceSize * slice;
-                  var thisslice = window.thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
+                const slice = window.thectx.slider.value;
+                const sliceSize = window.thectx.sliceSize;
+                const sliceOffset = sliceSize * slice;
+                const thisslice = window.thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
 
-                  initIntensityOnFirstLoad(thisslice);
+                window.initIntensityOnFirstLoad(thisslice);
 
-                  mirrorActivated = false
-                  window.rotationCSS = 0
-                  changeCSSTransform()
+                window.mirrorActivated = false
+                window.rotationCSS = 0
+                window.changeCSSTransform()
               }
 
               

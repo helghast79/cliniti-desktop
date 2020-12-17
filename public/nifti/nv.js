@@ -2641,39 +2641,105 @@ function initIntensityOnFirstLoad(imageData){
 // const sliderWidth = 13;
 
 function resizeCanvas(heightInPixels, widthInPixels){
-    
-    let thectx = window.thectx
+
+
+    // //change when shape x and y not even
+    let ratioColsRows = (thectx.rows/thectx.cols)
+    if (thectx.niftiHeader){
+        let pixDim1 = thectx.niftiHeader.pixDims[1]
+        let pixDim2 = thectx.niftiHeader.pixDims[2]
+        if (pixDim1!=pixDim2){
+            console.log("uneven pixdims")
+            let ratioPixDims = pixDim1/pixDim2
+            console.log(ratioPixDims)
+            ratioColsRows/=ratioPixDims
+        }
+    }
+
 
     //find the viewportCol size
     const viewportCol = document.getElementById("viewport");
-    let maxWidth = viewportCol.clientWidth 
-    let maxHeight = viewportCol.clientHeight
+    let maxWidth, maxHeight, H, W
+ 
 
-    // const wrapperWidth = widthInPixels;// - (2*gapSize) - (2*toolbarWidth) - sliderWidth;
+    if( thectx.rows != thectx.cols && (rotationCSS==90 || rotationCSS==270) ){
+        maxWidth = viewportCol.clientHeight 
+        maxHeight = viewportCol.clientWidth - 30
 
-    // //change when shape x and y not even
-     var ratioColsRows = (thectx.rows/thectx.cols)
+        H = maxHeight; //window.innerHeight-wrapperTopPosition-5
+        W = Math.floor(H / ratioColsRows); //min 
 
-    // let H = heightInPixels; //window.innerHeight-wrapperTopPosition-5
-    // let W = Math.floor(H * ratioColsRows); //min 
-    
-    // if(W < wrapperWidth){
-    //     W = wrapperWidth;
-    //     H = Math.floor(W / ratioColsRows);
-    // }
+        if(W < maxWidth){
+            W = maxWidth;
+            H = Math.floor(W * ratioColsRows);
+        }
 
-    let H = maxHeight; //window.innerHeight-wrapperTopPosition-5
-    let W = Math.floor(H * ratioColsRows); //min 
-    
-    if(W < maxWidth){
-        W = maxWidth;
-        H = Math.floor(W / ratioColsRows);
+        thectx.canvasHeight = H;
+        thectx.canvasWidth = W;
+
+
+    }else{
+        maxWidth = viewportCol.clientWidth - 30 
+        maxHeight = viewportCol.clientHeight 
+        
+        H = maxHeight; //window.innerHeight-wrapperTopPosition-5
+        W = Math.floor(H / ratioColsRows); //min 
+
+        if(W < maxWidth){
+            W = maxWidth;
+            H = Math.floor(W * ratioColsRows);
+        }
+
+        thectx.canvasHeight = H;
+        thectx.canvasWidth = W;
     }
 
-    thectx.canvasHeight = H;
-    thectx.canvasWidth = W;
-   
+    
+    // if (rotationCSS==90 || rotationCSS==270){
+    //     H = maxWidth; //window.innerHeight-wrapperTopPosition-5
+    //     W = Math.floor(H / ratioColsRows); //min 
+
+    //     if(W < maxWidth){
+    //         W = maxWidth;
+    //         H = Math.floor(W * ratioColsRows);
+    //     }
+
+    // }else{
+    //     H = maxHeight; //window.innerHeight-wrapperTopPosition-5
+    //     W = Math.floor(H / ratioColsRows); //min 
+
+    //     if(W < maxWidth){
+    //         W = maxWidth;
+    //         H = Math.floor(W * ratioColsRows);
+    //     }
+    // }
+
+       
+    
+
+    // const wrapperWidth = widthInPixels;// - (2*gapSize) - (2*toolbarWidth) - sliderWidth;
+    console.log(thectx.canvasHeight, thectx.canvasWidth)
+
+    let xAdjust = 0
+    let yAdjust = 0
+    if( thectx.rows != thectx.cols){
+        xAdjust = 55
+    }
+
     let wrapperLeft = 0;//parseInt( (widthInPixels/2) - (W/2) );
+    let wrapperTop = 0;
+    if (rotationCSS==90 ){
+        wrapperLeft = viewportCol.clientWidth - thectx.canvasWidth - xAdjust
+        wrapperTop = -xAdjust
+
+    }else if(rotationCSS==180){
+        wrapperLeft = viewportCol.clientWidth - thectx.canvasWidth + 5
+        wrapperTop = viewportCol.clientWidth - thectx.canvasWidth + 5
+
+    }else if(rotationCSS==270){
+        wrapperLeft = xAdjust
+        wrapperTop = viewportCol.clientWidth - thectx.canvasWidth + 5
+    }
 
     //grab elements needed to change
     var wrapper = document.getElementById("wrapper");
@@ -2707,32 +2773,37 @@ function resizeCanvas(heightInPixels, widthInPixels){
     slider.style.right = String(-parseInt(heightInPixels/2) + sliderWidth - (2*gapSize) -(0*15))+"px"; //String(-parseInt(heightInPixels/2) + rightToolbarMargin + sliderWidth - (2*gapSize))+"px";
     slider.style.top = String(parseInt(heightInPixels/2)-7)+"px";
 
-
+   
     bg_canvas.style.height = String(thectx.canvasHeight)+"px";
     bg_canvas.style.width = String(thectx.canvasWidth)+"px";
     bg_canvas.style.left = String(wrapperLeft)+"px";
+    bg_canvas.style.top = String(wrapperTop)+"px";
     
     pr_canvas.style.height = String(thectx.canvasHeight)+"px";
     pr_canvas.style.width = String(thectx.canvasWidth)+"px";
     pr_canvas.style.left = String(wrapperLeft)+"px";
+    pr_canvas.style.top = String(wrapperTop)+"px";
         
     vis_canvas.style.height = String(thectx.canvasHeight)+"px";
     vis_canvas.style.width = String(thectx.canvasWidth)+"px";
     vis_canvas.style.left = String(wrapperLeft)+"px";
+    vis_canvas.style.top = String(wrapperTop)+"px";
+
+    
     
 
-    if (thectx.canvasHeight !==thectx.canvasWidth){
+    //if (thectx.canvasHeight !==thectx.canvasWidth){
        
-        if (rotationCSS==90 || rotationCSS==270){
-            wrapper.style.top = String(Math.round((thectx.canvasWidth-thectx.canvasHeight)/2)+wrapperTopPosition)+"px"
-            wrapper.style.left = String(Math.round((thectx.canvasHeight-thectx.canvasWidth)/2)+gapSize)+"px"
+        // if (rotationCSS==90 || rotationCSS==270){
+        //     wrapper.style.top = String(Math.round((thectx.canvasWidth-thectx.canvasHeight)/2)+wrapperTopPosition)+"px"
+        //     wrapper.style.left = String(Math.round((thectx.canvasHeight-thectx.canvasWidth)/2)+gapSize)+"px"
 
-        }else{
-            wrapper.style.top = wrapperTopPosition + "px"
-            wrapper.style.left = gapSize + "px"
+        // }else{
+        //     wrapper.style.top = wrapperTopPosition + "px"
+        //     wrapper.style.left = gapSize + "px"
 
-        }
-    }
+        // }
+    //}
 
 }
 
