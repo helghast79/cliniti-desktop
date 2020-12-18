@@ -1040,9 +1040,9 @@ function centerImageAndFitToAvailableSpace(){
     // const scaleX = maxWidth / W
     // const scaleY = maxHeight / H
     
-console.log('maxWidth/maxHeight  ', maxWidth, ' / ', maxHeight)
-console.log('W/H  ', W, ' / ', H)
-console.log('scaleX/scaleY  ', scaleX, ' / ', scaleY)
+//console.log('maxWidth/maxHeight  ', maxWidth, ' / ', maxHeight)
+//console.log('W/H  ', W, ' / ', H)
+//console.log('scaleX/scaleY  ', scaleX, ' / ', scaleY)
 
     window.translationX = 0;
     window.translationY = 0;
@@ -1083,7 +1083,7 @@ console.log('scaleX/scaleY  ', scaleX, ' / ', scaleY)
     translationX = 0;
     translationY = 0;
     
-    console.log(availableWidth, canvasWidth, scaleValue, scaledImageWidth, thectx.canvas.width, dx, dy)
+    //console.log(availableWidth, canvasWidth, scaleValue, scaledImageWidth, thectx.canvas.width, dx, dy)
     drawCanvas(thectx); 
 }
 
@@ -1253,7 +1253,7 @@ function startAIpredictOnSliceRange(){
         
         for (var i = fromSlice; i <= toSlice; i++){
             changeSlice(i);
-            console.log(`predicting slice ${i}`);
+            //console.log(`predicting slice ${i}`);
             tf.tidy(() => {predictCurrentSlice(selectedModel, windowedImageDataPredicting, sync=true)});
         }
 

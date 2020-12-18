@@ -2718,7 +2718,7 @@ function resizeCanvas(heightInPixels, widthInPixels){
     
 
     // const wrapperWidth = widthInPixels;// - (2*gapSize) - (2*toolbarWidth) - sliderWidth;
-    console.log(thectx.canvasHeight, thectx.canvasWidth)
+    //console.log(thectx.canvasHeight, thectx.canvasWidth)
 
     let xAdjust = 0
     let yAdjust = 0

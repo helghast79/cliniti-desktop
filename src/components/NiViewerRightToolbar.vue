@@ -159,12 +159,13 @@
                                     <label title="Run Model" class="mt-3 mb-2 w-100 text-center">Run Model</label>
 
                                     <div class="w-100 form-check d-flex align-items-center justify-content-around p-2">
-                                        <b-button variant="primary" class="" @click="predictSliceAbove">
-                                            Predict Slice<br><i class="fas fa-arrow-down mr-2"></i> 
-                                        </b-button>
 
                                          <b-button variant="primary" class="" @click="predictSliceBelow">
-                                            Predict Slice<br><i class="fas fa-arrow-up mr-2"></i>
+                                            Predict Slice <br><i class="fas fa-arrow-up mr-2"></i> ( <b-badge class="mx-1 px-2" variant="light">x</b-badge> )
+                                        </b-button>
+
+                                        <b-button variant="primary" class="" @click="predictSliceAbove">
+                                            Predict Slice <br><i class="fas fa-arrow-down mr-2"></i> (<b-badge class="mx-1 px-2" variant="light">c</b-badge>)
                                         </b-button>
 
                                     </div>
@@ -172,7 +173,7 @@
                                     <label class="w-100 mb-2 mt-2"><strong>Instructions:</strong></label>
                                     <label class="w-100 text-left">- Segment one slice</label>
                                     <label class="w-100 text-left">- Click buttons to predict above/below slice. (only for selected layer mask)</label>
-                                    <label class="w-100 text-left">- Alternatively, press <b-badge class="mx-1 px-2" variant="light">c</b-badge> and <b-badge class="mx-1 px-2" variant="light">x</b-badge> keys</label>
+                                    <label class="w-100 text-left">- Alternatively, press <b-badge class="mx-1 px-2" variant="light">x</b-badge> and <b-badge class="mx-1 px-2" variant="light">c</b-badge> keys</label>
                                 </div>
                                     
                             </div>
@@ -500,7 +501,10 @@
 
 <script>
 
- 
+const {remote} = require('electron'),
+dialog = remote.dialog,
+WIN = remote.getCurrentWindow(),
+fs = require('fs');
 
 export default {
   name:'NiViewerRightToolbar',
@@ -557,39 +561,70 @@ export default {
       toggleToolbar(){
           this.toggleRightToolbar()
       },
-      saveSegmentationFile(){
-          this.$confirm({
-            message: `Segmentation masks will be saved as nifti file`,
-            button: {
-                no: 'Cancel',
-                yes: 'Continue'
-            },
-            callback: confirm => {
-                if (confirm) {
-              
-                    
-                    for (var p=0; p<window.thectx.segData.length; p++) {
-                        window.thectx.maskData[p] = window.thectx.segData[p];
-                    }
-                    window.thectx.maskImage = window.thectx.maskData.buffer;
-
-                    const data = [
-                        new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
-                        new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
-                    ];
-
-                    const file = new Blob(data);
-
-                    const element = document.createElement("a");
-                    element.href = URL.createObjectURL(file);
-                    element.download = "Segmentation.nii";
-                    element.click();
-        
-                }
+      async saveSegmentationFile(){
+            //set default file path for a new segmentation file to be saved in same location as source
+            let defaultPath = `${thectx.filePath}${thectx.fileName}_segmentation.nii`
+            //if segmentation file was opened add the same name so it can be overwriten
+            if(thectx.fileIsSeg){
+                defaultPath = `${thectx.filePath}${thectx.fileFullName}`
             }
-          })
 
-      }
+            for (var p=0; p<window.thectx.segData.length; p++) {
+                window.thectx.maskData[p] = window.thectx.segData[p];
+            }
+            window.thectx.maskImage = window.thectx.maskData.buffer;
+
+            const data = [
+                new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
+                new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
+            ];
+
+            const file = new Blob(data);
+
+            //show native save dialog
+            let {canceled, filePath} = await dialog.showSaveDialog(WIN,{title: 'Save segmentation', defaultPath: defaultPath }) 
+            
+            if( !canceled && filePath !== "" ){
+                
+                var reader = new FileReader()
+
+                reader.onload = function(){
+                    var buffer = new Buffer.from(reader.result)
+                    
+                    fs.writeFile(filePath, buffer, {}, (err, res) => {
+                        if(err){
+                            console.error(err)
+                            return
+                        }
+                        console.log('nifti saved')
+                    })
+                }
+
+                reader.readAsArrayBuffer(file)
+            
+            }
+
+            return;
+            
+            // for (var p=0; p<window.thectx.segData.length; p++) {
+            //     window.thectx.maskData[p] = window.thectx.segData[p];
+            // }
+            // window.thectx.maskImage = window.thectx.maskData.buffer;
+
+            // const data = [
+            //     new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
+            //     new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
+            // ];
+
+            // const file = new Blob(data);
+
+            // const element = document.createElement("a");
+            // element.href = URL.createObjectURL(file);
+            // element.download = "Segmentation.nii";
+            // element.click();
+
+
+        }
     //  setNewWindowWidth(windowWidth){
     //     window.windowWidth = windowWidth
     //     window.intensDiv = windowWidth/255;

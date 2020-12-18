@@ -32,8 +32,19 @@ function readNiiFile(file, knownMask=false) {
     reader.onloadend = function (evt) {
         if (evt.target.readyState === FileReader.DONE) {
 
-            try{thectx.fileName = file.name.split('.nii')[0]}
-            catch{thectx.fileName = file.name}
+            try{
+                //if this is a segmentation file then thectx.fileName is already defined
+                thectx.fileIsSeg = typeof thectx.fileName !== 'undefined'
+                thectx.fileName = file.name.split('.nii')[0]
+                thectx.fileFullName = file.name
+                thectx.filePath = file.path.split(file.name)[0]
+            }
+            catch{
+                thectx.fileIsSeg = typeof thectx.fileName !== 'undefined'
+                thectx.fileName = file.name
+                thectx.fileFullName = file.name
+                thectx.filePath = file.path.split(file.name)[0]
+            }
 
             // let inputFileName = document.getElementById("inputFileName")
             // inputFileName.value = thectx.fileName

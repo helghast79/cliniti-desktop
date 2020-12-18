@@ -178,10 +178,10 @@ export default {
         window.mouse_over_canvas = true;
     },
     visCanvasMouseLeave(evt){
-      window.mouse_over_canvas=false
+        window.mouse_over_canvas=false
       
       if ( !MPRActivated){
-        window.mouse_over_canvas = false
+        //window.mouse_over_canvas = false
         window.drawActivated = false;
         window.eraseActivated = false;
         window.translateActivated = false;
@@ -232,7 +232,7 @@ export default {
           window.historyposy = window.mousePos.y;
       }
 
-      else if (evt.button == 0 && !evt.ctrlKey){
+        if (evt.button == 0 && !evt.ctrlKey){
          
           window.posx = window.mousePos.x;
           window.posy = window.mousePos.y;
@@ -248,7 +248,7 @@ export default {
           draw(window.vis_canvas, window.posx, window.posy);
       }
       
-      else if (evt.button == 1){
+       if (evt.button == 1){
           window.vis_canvas.requestPointerLock()
           window.windowingActivated = true;
           
@@ -256,7 +256,7 @@ export default {
           window.historyposy = window.mousePos.rY;
       }
 
-      else if (evt.button == 2 && evt.ctrlKey){
+       if (evt.button == 2 && evt.ctrlKey){
           window.vis_canvas.requestPointerLock()
           window.zoomingAct = true;
           
@@ -266,7 +266,7 @@ export default {
           window.origMousePos["y"] = window.mousePos.rY;
       }
 
-      else if (evt.button == 2 && !evt.ctrlKey){
+       if (evt.button == 2 && !evt.ctrlKey){
 
           window.posx = window.mousePos.x;
           window.posy = window.mousePos.y;
@@ -1076,7 +1076,7 @@ export default {
               draw(window.vis_canvas, window.posx, window.posy);
           }
           if (evt.key == "Enter"){
-              console.log("If only Halldor could make it save correct for all types of niftis");
+              //console.log("If only Halldor could make it save correct for all types of niftis");
           }
 
           if ((evt.key == "w" || evt.key == "w".toUpperCase()) && ((!window.DGInitialized) || (deepGrowModel.type == "DGV2"))){
@@ -1350,7 +1350,7 @@ export default {
 
           }
           if (evt.key == "p" || evt.key ==" "){
-              console.log('replaced by startAIpredictOnCurrentSlice function in nifti-viewer.js');
+              //console.log('replaced by startAIpredictOnCurrentSlice function in nifti-viewer.js');
               startAIpredictOnCurrentSlice()
 
               // if (selectedModel.name!="none"){
@@ -2834,6 +2834,8 @@ export default {
       $('#aiModelSelect').on('change', function(){
           //reset model progress
           resetProgressMeter();
+          //hide ai basic panel
+          $('.ai-basic').hide();
           //hide ai standard panel
           $('.ai-standard').hide();
           //hide ai deepgrow panel
