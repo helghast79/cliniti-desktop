@@ -16,7 +16,7 @@ let mainWindow = null;
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'app', privileges: { secure: true, standard: true } }
+  { scheme: 'app', privileges: { secure: true, supportFetchAPI: true, standard: true } }
 ])
 
 
