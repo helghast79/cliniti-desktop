@@ -2040,50 +2040,50 @@ function hideShowMask(){
 //     }
 // })
 
-function mouseWheel(evt){
-    evt.preventDefault()
-    if (MPRActivated){
-        return
-    }
-    if (!evt.ctrlKey){
-        var x = parseInt(evt.deltaY);
-        var slice = parseInt(thectx.slider.value);
-        if (!DLRunning){
-            if (x<0){
-                slice += 1;
-            }
-            else{
-                slice -= 1;
-            }
-            if ((slice >= 0) && (slice <= thectx.slider.max)) {
-                thectx.slider.value = parseInt(slice);
-                drawCanvas(thectx);
-            }
-        }
-    }
+// function mouseWheel(evt){
+//     evt.preventDefault()
+//     if (MPRActivated){
+//         return
+//     }
+//     if (!evt.ctrlKey){
+//         var x = parseInt(evt.deltaY);
+//         var slice = parseInt(thectx.slider.value);
+//         if (!DLRunning){
+//             if (x<0){
+//                 slice += 1;
+//             }
+//             else{
+//                 slice -= 1;
+//             }
+//             if ((slice >= 0) && (slice <= thectx.slider.max)) {
+//                 thectx.slider.value = parseInt(slice);
+//                 drawCanvas(thectx);
+//             }
+//         }
+//     }
 
-    if (evt.ctrlKey){
-        var x = parseInt(evt.deltaY);
-        var scaleValueOld = scaleValue;
+//     if (evt.ctrlKey){
+//         var x = parseInt(evt.deltaY);
+//         var scaleValueOld = scaleValue;
 
-        if (x<0){
-            scaleValue*=1.2;
-            if (scaleValue>1000){scaleValue = 1000}
-        }
-        else{
-            scaleValue/=1.2;
-            if (scaleValue<0.1){scaleValue = 0.1}
-        }
+//         if (x<0){
+//             scaleValue*=1.2;
+//             if (scaleValue>1000){scaleValue = 1000}
+//         }
+//         else{
+//             scaleValue/=1.2;
+//             if (scaleValue<0.1){scaleValue = 0.1}
+//         }
         
-        var mousePos = getMousePos(vis_canvas, evt);
-        posx = mousePos.x;
-        posy = mousePos.y;
-        translationX -= posx * (1/scaleValueOld-1/scaleValue);
-        translationY -= posy * (1/scaleValueOld-1/scaleValue);
-        drawCanvas(thectx); 
-    }
+//         var mousePos = getMousePos(vis_canvas, evt);
+//         posx = mousePos.x;
+//         posy = mousePos.y;
+//         translationX -= posx * (1/scaleValueOld-1/scaleValue);
+//         translationY -= posy * (1/scaleValueOld-1/scaleValue);
+//         drawCanvas(thectx); 
+//     }
 
-}
+// }
 
 function exportMask(ctx){
     for (var p=0; p<thectx.segData.length; p++) {
@@ -2531,7 +2531,7 @@ function drawCanvas(myctx) {
         return
     }
     
-    var a = Date.now()
+    //var a = Date.now()
     
     pr_ctx.imageSmoothingEnabled = false;
     vis_ctx.imageSmoothingEnabled = false;
@@ -2593,13 +2593,8 @@ function drawCanvas(myctx) {
     ctx.scale(scaleValue, scaleValue);
     ctx.drawImage(uns_canvas, translationX, translationY);
 
-    //shortShowMPR()
-
     visualizeMaskData();
     draw(vis_canvas, posx, posy);
-
-    //console.log(Date.now()-a)
-
 }
 
 function initIntensityOnFirstLoad(imageData){

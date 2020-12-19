@@ -1,5 +1,5 @@
 <template>
-  <div class="niviewer" @dragover="dragover" @dragleave="dragleave" @drop="drop">
+  <div class="niviewer" @dragover="dragover" @dragleave="dragleave" @drop="drop" >
     
 
     <div id="upperLeftInfoBar"></div>
@@ -14,7 +14,7 @@
         
         <b-col id="viewportCol" class="p-0 mr-0">
            <b-row class="m-0 h-100">
-              <b-col class="viewPort" id="viewport">
+              <b-col class="viewPort" id="viewport" @mousewheel.prevent="visCanvasMouseWheel">
                 <canvas id = "UnseenCanvasThr" width="512" height="512"></canvas>
                 <canvas id = "UnseenCanvas" width="512" height="512"></canvas>
                 <canvas id = "UnseenCanvasMask" width="512" height="512"></canvas>
@@ -22,6 +22,8 @@
                 <canvas id = "bg_canvas" width="512" height="512"></canvas>
                 <canvas id = "pr_canvas" width="512" height="512"></canvas>
                 <canvas id = "vis_canvas" width="512" height="512"
+                    
+                    @mouseup="visCanvasMouseUp"
                     @mouseenter="visCanvasMouseEnter"
                     @mouseleave="visCanvasMouseLeave"
                     @mousedown.prevent="visCanvasMouseDown"
@@ -171,26 +173,119 @@ export default {
         centerImageAndFitToAvailableSpace()
       }
     },
-    visCanvasMouseEnter(evt){
-        if( evt.buttons === 1 && evt.button === 0){
-                window.drawActivated = true;
+    visCanvasDragEnter(evt){
+        console.log(evt)
+    },
+    visCanvasMouseWheel(evt){
+      
+        if (window.MPRActivated){
+            return
         }
+        if (!evt.ctrlKey){
+            let x = parseInt(evt.deltaY);
+            let slice = parseInt(window.thectx.slider.value);
+            if (!window.DLRunning){
+                if (x<0){
+                    slice += 1;
+                }
+                else{
+                    slice -= 1;
+                }
+                if ((slice >= 0) && (slice <= window.thectx.slider.max)) {
+                    window.thectx.slider.value = parseInt(slice);
+                    drawCanvas(window.thectx);
+                }
+            }
+        }else if (evt.ctrlKey){
+            let x = parseInt(evt.deltaY);
+            let scaleValueOld = scaleValue;
+
+            if (x<0){
+                scaleValue*=1.2;
+                if (scaleValue>1000){scaleValue = 1000}
+            }
+            else{
+                scaleValue/=1.2;
+                if (scaleValue<0.1){scaleValue = 0.1}
+            }
+            
+            const mousePos = getMousePos(window.vis_canvas, evt);
+            window.posx = mousePos.x;
+            window.posy = mousePos.y;
+            window.translationX -= window.posx * (1/scaleValueOld-1/scaleValue);
+            window.translationY -= window.posy * (1/scaleValueOld-1/scaleValue);
+            drawCanvas(window.thectx); 
+        }
+    },
+    visCanvasMouseEnter(evt){
+        let mp = getMousePos(window.vis_canvas, evt);
+        //this is to prevent a line to be drawed from last mouse leave 
+        //position to the reenter point 
+        window.drawingLine.fromX = mp.x
+        window.drawingLine.fromY = mp.y
+
+        if( !window.thectx.canvas ){
+            console.log('no canvas')
+            return;
+        }
+       
+        //mouse buttons 1 and 2 (draw and erase)
         window.mouse_over_canvas = true;
+        window.drawActivated = (evt.buttons === 1 || evt.buttons === 2);
+        window.eraseActivated = evt.buttons === 2;  
+ 
     },
     visCanvasMouseLeave(evt){
-        window.mouse_over_canvas=false
+    
+        if( !window.thectx.canvas ){
+           return;
+        }
+    
+        if ( !window.MPRActivated){
+            window.mouse_over_canvas = false
+            window.drawActivated = false;
+            window.eraseActivated = false;
+            window.translateActivated = false;
+            window.zoomingAct = false;
+        }
       
-      if ( !MPRActivated){
-        //window.mouse_over_canvas = false
-        window.drawActivated = false;
-        window.eraseActivated = false;
-        window.translateActivated = false;
-        window.zoomingAct = false;
-      }
-     
+    },
+    visCanvasMouseUp(evt){
+
+          document.exitPointerLock()
+
+          window.drawActivated = false;
+          window.eraseActivated = false;
+          window.windowingActivated = false;
+          window.translateActivated = false;
+          window.zoomingAct = false;
+
+          if ((window.DGInitialized && !evt.ctrlKey) && (window.mouse_over_canvas && evt.button!=1)){
+              if (window.deepGrowModel.type == "DGV2") {
+                  setTimeout(function(){
+                      window.deepGrowModel.status = "first"
+                  },0)
+              }
+
+              setTimeout(function(){
+                  window.DGActivated = false
+                  const slice = window.thectx.slider.value;
+                  const sliceSize = window.thectx.sliceSize;
+                  const sliceOffset = sliceSize * slice;
+                  for (var p=0; p<sliceSize; p++){
+                      window.thectx.DG.full[sliceOffset+p] = window.thectx.DG.temp[p]
+                  }
+                  window.thectx.DG.positive=true
+
+              },0)
+
+          }
     },
     visCanvasMouseDown(evt){
-     
+      if( !window.thectx.canvas){
+           return;
+        }
+
       if(window.MPRActivated){
         if (evt.button==0 && !evt.ctrlKey){
             window.drawActivated = true;
@@ -292,8 +387,8 @@ export default {
 
         if (window.translateActivated) {
 
-            var changeX = window.mousePos.x-window.historyposx;
-            var changeY = window.mousePos.y-window.historyposy;
+            const changeX = window.mousePos.x-window.historyposx;
+            const changeY = window.mousePos.y-window.historyposy;
 
             window.translationX += changeX/window.scaleValue;
             window.translationY += changeY/window.scaleValue;
@@ -305,8 +400,8 @@ export default {
 
         else if (window.windowingActivated) {
 
-            var changeX = evt.movementX;
-            var changeY = evt.movementY;
+            const changeX = evt.movementX;
+            const changeY = evt.movementY;
 
             let windowWidth = window.intensDiv*255
             let windowLevel = window.intensBaseline+(windowWidth/2)
@@ -320,7 +415,7 @@ export default {
             requestAnimationFrame(simpleDrawCanvas)
 
         }else if(window.zoomingAct) {
-            var changeY = evt.movementY/3;
+            const changeY = evt.movementY/3;
 
             window.scaleValueOld = window.scaleValue;
             
@@ -339,8 +434,8 @@ export default {
       
       }else{
 
-        var changeX = evt.movementX;
-        var changeY = evt.movementY;
+        const changeX = evt.movementX;
+        const changeY = evt.movementY;
 
         if (!window.MPRRotating){
 
@@ -354,8 +449,8 @@ export default {
             
             /* window.matrixGlobal = rotateMatrix(window.matrixGlobal, 1, (Math.PI/180)*changeX*0.1)
             window.matrixGlobal = rotateMatrix(window.matrixGlobal, 2, (Math.PI/180)*changeY*0.1) */
-              window.yPRGlobal[1]+=(Math.PI/180)* window.changeY*0.1
-              window.yPRGlobal[2]-=(Math.PI/180)* window.changeX*0.1
+              window.yPRGlobal[1]+=(Math.PI/180)* changeY*0.1
+              window.yPRGlobal[2]-=(Math.PI/180)* changeX*0.1
 
             if ( window.yPRGlobal[1]>Math.PI/2){
                   window.yPRGlobal[1]=Math.PI/2
@@ -494,6 +589,7 @@ export default {
       window.thresholdActivated = document.getElementById("threshChBox").checked
       window.interpolActive = document.getElementById("interpolChBox").checked
       window.fluidPointActive = document.getElementById("fluidPointChBox").checked
+      window.justEnteredCanvas = true //tell fluidpointer 
       window.pixelValShowAct = document.getElementById("pixelValChBox").checked
       window.segVolumeShowAct = document.getElementById("segVolumeChBox").checked
 
@@ -984,41 +1080,41 @@ export default {
           }
       })
 
-      window.vis_canvas.addEventListener('wheel', mouseWheel);
+      //window.vis_canvas.addEventListener('wheel', mouseWheel);
 
 
-      window.addEventListener('mouseup', function(evt){
+    //   window.addEventListener('mouseup', function(evt){
 
-          document.exitPointerLock()
+    //       document.exitPointerLock()
 
-          window.drawActivated = false;
-          window.eraseActivated = false;
-          window.windowingActivated = false;
-          window.translateActivated = false;
-          window.zoomingAct = false;
+    //       window.drawActivated = false;
+    //       window.eraseActivated = false;
+    //       window.windowingActivated = false;
+    //       window.translateActivated = false;
+    //       window.zoomingAct = false;
 
-          if ((window.DGInitialized && !evt.ctrlKey) && (window.mouse_over_canvas && evt.button!=1)){
-              if (deepGrowModel.type == "DGV2") {
-                  setTimeout(function(){
-                      deepGrowModel.status = "first"
-                  },0)
-              }
+    //       if ((window.DGInitialized && !evt.ctrlKey) && (window.mouse_over_canvas && evt.button!=1)){
+    //           if (deepGrowModel.type == "DGV2") {
+    //               setTimeout(function(){
+    //                   deepGrowModel.status = "first"
+    //               },0)
+    //           }
 
-              setTimeout(function(){
-                  window.DGActivated = false
-                  var slice = window.thectx.slider.value;
-                  var sliceSize = window.thectx.sliceSize;
-                  var sliceOffset = sliceSize * slice;
-                  for (var p=0; p<sliceSize; p++){
-                      window.thectx.DG.full[sliceOffset+p] = window.thectx.DG.temp[p]
-                  }
-                  window.thectx.DG.positive=true
+    //           setTimeout(function(){
+    //               window.DGActivated = false
+    //               var slice = window.thectx.slider.value;
+    //               var sliceSize = window.thectx.sliceSize;
+    //               var sliceOffset = sliceSize * slice;
+    //               for (var p=0; p<sliceSize; p++){
+    //                   window.thectx.DG.full[sliceOffset+p] = window.thectx.DG.temp[p]
+    //               }
+    //               window.thectx.DG.positive=true
 
-              },0)
+    //           },0)
 
-          }
+    //       }
 
-      })
+    //   })
 
      // window.addEventListener('mouseleave', mouseLeaves);
 
@@ -2965,6 +3061,11 @@ export default {
     },
     dragover(event) {
       event.preventDefault();
+        
+        //prevent drawing stuff while dragging file to canvas
+        window.drawActivated = false;
+        window.eraseActivated = false;
+
       // Add some visual fluff to show the user can drop its files
       // if (!event.currentTarget.classList.contains('bg-green-300')) {
       //   event.currentTarget.classList.remove('bg-gray-100');
@@ -3037,7 +3138,7 @@ export default {
   }
  
   #bg_canvas, #pr_canvas, #vis_canvas{
-      cursor: none;
+      cursor: url('/paintCursor.png') 16 16, auto;
       position: absolute;
       top: 0;
       //left: 0px;
