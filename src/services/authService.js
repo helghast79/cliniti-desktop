@@ -11,10 +11,12 @@ const { apiIdentifier, auth0Domain, clientId } = envVariables
 const redirectUri = `file:///callback`
 
 const keytarService = 'clinity-app'
+const keytarOfflineService = 'clinity-desktop'
 
 const keytarAccount = os.userInfo().username
 
-import jwt_decode from "jwt-decode";
+const jwt = require('jwt-simple');
+const jwtSecret = 'clinity-desktop'
 
 
 let accessToken = null
@@ -23,6 +25,7 @@ let refreshToken = null
 
 
 
+//import store from '../store'
 
 
 
@@ -31,11 +34,45 @@ function getAccessToken () {
 }
 
 
+// {
+//   account: 'helghast',
+//   password: 'Xr4nCa8pFh3uWbfR2Su7lNLFyAlDmT-E_j6GC9ByFee2v'
+// }
+
+async function offlineLogin () {
+
+  const encodedProfile = await keytar.getPassword(keytarService, keytarAccount)
+  
+  if( encodedProfile){
+    console.log('got encoded profile ok ')
+    const profile = jwt.decode(encodedProfile, jwtSecret) 
+    
+    const timeStampNow = Math.floor((+(new Date())/1000))
+    if( profile.exp > timeStampNow){
+      //auth refresh token still valid
+      //store.dispatch('authentication/loginSuccess', profile)
+      global.userProfile = profile
+      return true
+    }
+    //token expired, logout to force authentication to be renewed
+    await logout()
+  }
+  //no profile or expired
+  return false
+}
 
 
 
-function getProfile () {
-  return profile //profile
+async function getProfile () {
+
+  const encodedProfile = await keytar.getPassword(keytarService, keytarAccount)
+  
+  if( encodedProfile){
+    console.log('got encoded profile ok ', jwt.decode(encodedProfile, jwtSecret))
+    return jwt.decode(encodedProfile, jwtSecret) 
+  }
+
+  return encodedProfile //null
 }
 
 
@@ -63,7 +100,35 @@ function getAuthenticationURL () {
 
 
 
+function regenerateToken(refreshToken){
 
+  return new Promise(async (resolve, reject) => {
+    axios.post(`https://${auth0Domain}/oauth/token`, {
+      client_id: clientId,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+      //audience: `https://${process.env.CLIENT_DOMAIN}/api/v2/`
+    })
+    .then( res => {
+      console.log('----...---')
+      console.log(res.data)
+      accessToken = res.data.access_token
+      profile = jwt.decode(res.data.id_token, null, true, null)
+      console.log(profile)
+      //profile.refreshToken = 
+      global.accessToken = accessToken
+      global.profile = profile
+
+      resolve(profile)
+    })
+    .catch(err => {
+      logout()
+      return reject(new Error(err))
+    });
+
+  })
+
+}
 
 
 
@@ -72,7 +137,7 @@ function refreshTokens () {
 
   return new Promise(async (resolve, reject) => {
     const refreshToken = await keytar.getPassword(keytarService, keytarAccount)
-   
+  
     if (!refreshToken) return reject(new Error('no refresh token available'))
 
     // const refreshOptions = {
@@ -108,12 +173,12 @@ function refreshTokens () {
       grant_type: 'refresh_token',
       //audience: `https://${process.env.CLIENT_DOMAIN}/api/v2/`
     })
-    .then(res => {
+    .then( res => {
       accessToken = res.data.access_token
-      profile = jwt_decode(res.data.id_token)
+      profile = jwt.decode(res.data.id_token, null, true, null)
   
       global.accessToken = accessToken
-      //global.profile = profile
+      global.profile = profile
 
       resolve(profile)
     })
@@ -133,6 +198,7 @@ function refreshTokens () {
 
 
 function loadTokens (callbackURL) {
+
   return new Promise((resolve, reject) => {
     const urlParts = url.parse(callbackURL, true)
     const query = urlParts.query
@@ -172,19 +238,24 @@ function loadTokens (callbackURL) {
 
 
     axios.post(`https://${auth0Domain}/oauth/token`, exchangeOptions)
-    .then(res => {
-      
+    .then(async res => {
+     
       const responseBody = res.data
+     
       accessToken = responseBody.access_token
       global.accessToken = accessToken
       
-  
-      profile = jwt_decode(responseBody.id_token)
+      //
+      profile = jwt.decode(responseBody.id_token, null, true, null)
       refreshToken = responseBody.refresh_token
 
-      keytar.setPassword(keytarService, keytarAccount, refreshToken)
+      profile.refreshToken = refreshToken
+      global.userProfile = profile
+      const jwtPayload = jwt.encode(profile, jwtSecret);
+      console.log('got new refresh token ', profile.refreshToken)
+      await keytar.setPassword(keytarService, keytarAccount, jwtPayload)
 
-      resolve()
+      resolve('ok')
     })
     .catch(err => {
       logout()
@@ -201,10 +272,20 @@ function loadTokens (callbackURL) {
 
 
 async function logout () {
-  await keytar.deletePassword(keytarService, keytarAccount)
-  accessToken = null
-  profile = null
-  refreshToken = null
+  console.log('logging out')
+  const deleted = await keytar.deletePassword(keytarService, keytarAccount)
+  console.log('deleted: ', deleted)
+  const p = await keytar.getPassword(keytarService, keytarAccount)
+  console.log('prof', p)
+  if(deleted){
+    accessToken = null
+    profile = null
+    refreshToken = null
+    //store.dispatch('authentication/logout')
+    global.userProfile = null
+    console.log(global.userProfile)
+  }
+ return global.userProfile
 }
 
 
@@ -215,7 +296,9 @@ export const authService = {
   getAccessToken,
   getAuthenticationURL,
   getProfile,
+  regenerateToken,
   loadTokens,
   logout,
-  refreshTokens
+  refreshTokens,
+  offlineLogin
 }

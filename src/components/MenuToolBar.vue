@@ -15,13 +15,13 @@
              <b-dropdown-item variant="light" @click="closeApp"><i class="fas fa-power-off"></i></b-dropdown-item>
             <!-- <div v-if="!$auth.loading"> -->
             
-              <!-- <b-nav-item right v-if="!$auth.isAuthenticated" @click="login" class="px-2">Login</b-nav-item> -->
+              <!-- <b-nav-item right v-if="!profile" @click="login" class="px-2">Login</b-nav-item> -->
               
-              <!-- <b-nav-item-dropdown right v-if="profile" class="px-2">
-                    
+              <b-nav-item-dropdown right v-if="profile" class="p-0">
+            
                   <template v-slot:button-content>
                       <em>
-                      <b-icon icon="person-fill"></b-icon>
+                      <img class="profile-picture" :src="profile.picture">
                       </em>
                   </template>
 
@@ -29,19 +29,16 @@
                   <div role="separator" class="dropdown-divider"></div>
                   <b-dropdown-item @click.prevent="logout">Logout</b-dropdown-item>
               
-              </b-nav-item-dropdown> -->
+              </b-nav-item-dropdown>
               
+  
             <!-- </div> -->
           
           </b-navbar-nav>
 
-
-
             <!-- Right aligned nav items -->
             <!-- <b-navbar-nav class="ml-auto px-2">
-                
-
-
+              
 
                 <b-nav-item :to="'/local'" right v-if="user" class="px-2"><i class="fas fa-x-ray"></i></b-nav-item>
 
@@ -81,18 +78,16 @@
 
 
 <script>
-//import VueJwtDecode from "vue-jwt-decode"
-// import { authService } from '@/services'
-   const { remote } = window.require('electron')
-//   const axios = require('axios')
+  //import VueJwtDecode from "vue-jwt-decode"
+  //import { mapState } from 'vuex';
+  import { authService } from '@/services'
+  const { remote, ipcRenderer } = window.require('electron')
+
 
 export default {
   name: 'MenuToolBar',
-  async created() {
-  //  let accessToken = remote.getGlobal('accessToken')
-  //  let profile = remote.getGlobal('profile')
-  // console.log(profile)
-
+  created() {
+   
   },
   methods: {
     resetApp(){
@@ -122,10 +117,12 @@ export default {
               }
             }
       })
+    },
+    async logout(){
+      let prof = await authService.logout()
+      console.log(prof)
+      this.profile = prof
     }
-    // logout(){
-    //   this.$store.dispatch('authentication/logout');
-    // }
 
     // login() {
     //   this.$auth.loginWithRedirect();
@@ -143,8 +140,21 @@ export default {
     //       },
   },
   computed: {
-    logoSource(){ return require('../assets/fch-logo.png') }
-    // profile(){ return remote.getGlobal('profile') },
+    logoSource(){ return require('../assets/fch-logo.png') },
+    // ...mapState({
+    //   profile: state => state.authentication.profile
+    // })
+  
+    profile: {
+       get(){
+          return remote.getGlobal('userProfile')
+        },
+        set(newProfile){
+          return ipcRenderer.send('setUserProfile', newProfile)
+        } 
+     
+      //return this.$store.state.authentication.profile
+    },
     // accessToken(){ return remote.getGlobal('accessToken') }
 
     // ...mapState({
@@ -161,6 +171,12 @@ export default {
     //     }
         
     // }
+  },
+  watch: {
+    profile(newValue, oldValue) {
+      console.log('new profile', newValue) 
+     
+    },
   }
 }
 </script>
@@ -168,18 +184,24 @@ export default {
 
 
 <style scoped lang="scss">
-    .fch-logo{
-      width: 34px;
-      padding: 2px;
-      margin: 0;
-      border-radius: 12px;
-      margin-right: 10px;
-    }
-    .top-menu-bar{
-        z-index: 1000;
-       // position: absolute;
-        width:100%;
-        //top:0;
-    }
+  .profile-picture{
+    width: 35px;
+    height: 35px;
+    border-radius: 24px;
+    border: 2px solid gray;
+  }
+  .fch-logo{
+    width: 34px;
+    padding: 2px;
+    margin: 0;
+    border-radius: 12px;
+    margin-right: 10px;
+  }
+  .top-menu-bar{
+      z-index: 1000;
+      // position: absolute;
+      width:100%;
+      //top:0;
+  }
 
 </style>

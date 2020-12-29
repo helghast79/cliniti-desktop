@@ -1,13 +1,13 @@
 <template>
   <div>
     <div>
-      <img :src="$auth.user.picture">
-      <h2>{{ $auth.user.name }}</h2>
-      <p>{{ $auth.user.email }}</p>
+      <img :src="profile.picture">
+      <h2>{{ profile.name }}</h2>
+      <p>{{ profile.email }}</p>
     </div>
 
     <div>
-      <pre>{{ JSON.stringify($auth.user, null, 2) }}</pre>
+      <pre>{{ JSON.stringify(profile) }}</pre>
     </div>
   </div>
 </template>
@@ -17,6 +17,10 @@
 
 
 <script>
+
+ const { remote } = window.require('electron')
+
+
 export default {
   data() {
     return {
@@ -24,7 +28,7 @@ export default {
     };
   },
   computed: {
-    
+    profile(){ return remote.getGlobal('profile') || null },
   },
   created() {
     

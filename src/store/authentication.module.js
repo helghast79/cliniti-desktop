@@ -1,67 +1,31 @@
-import { userService } from '@/services'
-import router from '@/router'
-//import VueJwtDecode from 'vue-jwt-decode'
-
-
-const   user = JSON.parse(localStorage.getItem("user")),
-        initialState = user
-            ? { status: { loggedIn: true }, user }
-            : { status: {}, user: null }
-            
 export const authentication = {
     namespaced: true,
-    state: initialState,
+    state: {
+        profile: null
+    },
     actions: {
-        login({ dispatch, commit }, { email, password }) {
-            commit('loginRequest')
-
-            userService.login(email, password)
-                .then(
-                    res => { 
-                        if(res.err){
-                            commit('loginFailure', res.err)
-                            dispatch('alert/error', 'wrong username/password', { root: true })
-                        
-                        }else{
-                            commit('loginSuccess', res)
-                            dispatch('alert/success', `Welcome ${res.profile.name}`, { root: true })
-                            router.push("/")
-                        }
-                       
-                    }
-                );
-           
-        },
-        logout( { dispatch, commit } ) {
-            
-            userService.logout()
+        logout( { dispatch, commit } ) { 
             commit('logout')
-            dispatch('alert/warning', `User logged out`, { root: true });
-            
-            // //if logout happens in root 
-            // if( router.history.current["path"] === '/'){
-            //     router.push("/login")
-            // }else{
-            //     router.push("/")
-            // }
-           
-        }
+        },
+        loginSuccess( { dispatch, commit }, profile ) { 
+            console.log('---KK -- ', profile)
+            dispatch('alert/success', `Welcome ${profile.name}`, { root: true })
+            commit('loginSuccess', profile)
+        },
+        loginFailure( { dispatch, commit }, err ) {
+            dispatch('alert/error', err, { root: true }) 
+            commit('loginFailure')
+        },
     },
     mutations: {
-        loginRequest(state) {
-            state.status = { loggingIn: true }
-        },
-        loginSuccess(state, user) {
-            state.status = { loggedIn: true }
-            state.user = user
+        loginSuccess(state, profile) {
+            state.profile = profile
         },
         loginFailure(state) {
-            state.status = {}
-            state.user = null
+            state.profile = null
         },
         logout(state) {
-            state.status = {}
-            state.user = null
+            state.profile = null
         }
     }
 }

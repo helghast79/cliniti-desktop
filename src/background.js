@@ -1,17 +1,21 @@
 'use strict'
 
-import { app, protocol, BrowserWindow } from 'electron'
+import { app, protocol, BrowserWindow, ipcMain } from 'electron'
 import { createProtocol } from 'vue-cli-plugin-electron-builder/lib'
 import installExtension, { VUEJS_DEVTOOLS } from 'electron-devtools-installer'
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 
+//google credentials
+//google app API key: AIzaSyDkaPGYJUM_nkQU-8wULe3I_9N9coQpWRw
+//ID: 928322545521-qfej4l500lil2t37ro00edoeva687r5d.apps.googleusercontent.com
+//key: UX-Pl1faEvKdAwNPjgL1s_lu
+
 const { dialog } = require('electron')
+var authWin = null
+var authReloadAvailable = false
 
 import { authService } from '@/services'
-
-let authWin = null;
-let mainWindow = null;
 
 
 // Scheme must be registered before the app is ready
@@ -20,11 +24,13 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 
-
+ipcMain.on( "setUserProfile", ( event, userProfileValue ) => {
+  global.userProfile = userProfileValue;
+} );
 
 
 async function createAppWindow () {
-console.log('create app window')
+  console.log('create app window')
   // Create the browser window.
   const win = new BrowserWindow({
     width: 1200,
@@ -35,7 +41,8 @@ console.log('create app window')
       // See nklayman.github.io/vue-cli-plugin-electron-builder/guide/security.html#node-integration for more info
       //nodeIntegration: process.env.ELECTRON_NODE_INTEGRATION
       nodeIntegration: true, // <--- flag
-      nodeIntegrationInWorker: true // <---  for web workers
+      nodeIntegrationInWorker: true, // <---  for web workers
+      enableRemoteModule: true
     }
   })
 
@@ -61,7 +68,7 @@ console.log('create app window')
 
 
 async function createAuthWindow () {
-return;
+
   destroyAuthWin()
 
   // Create the browser window.
@@ -69,37 +76,81 @@ return;
     width: 600,
     height: 600,
     webPreferences: {
-      nodeIntegration: false
+      nodeIntegration: false,
+      enableRemoteModule: false
     }
   })
-  
+ 
   authWin.loadURL(authService.getAuthenticationURL())
   
-  const {
-    session: { webRequest }
-  } = authWin.webContents
- 
+  // const {
+  //   session: { webRequest }
+  // } = authWin.webContents
+
   const filter = {
     urls: ['file:///callback*']
   }
 
-  webRequest.onBeforeRequest(filter, async ({ url }) => {
-   
-    await authService.loadTokens(url)
-    console.log( url)
-    createAppWindow()
-    return destroyAuthWin()
+ authWin.webContents.session.webRequest.onBeforeRequest(filter, async ({ url }) => {
+    console.log(')))))))')
+    console.log('before request ', url)
+    
+    const result = await authService.loadTokens(url).catch((e) => {
+      console.error('got error: ', e.message)
+    })
+    
+    if(result === 'ok'){
+      createAppWindow()
+      return destroyAuthWin() 
+    }
+    //const thisWindow = BrowserWindow.getFocusedWindow()
+    //thisWindow.reload()
+    authWin.reload()
+    //authWin.loadURL(authService.getAuthenticationURL())
   })
 
+  // authWin.webContents.on('did-fail-load', () => {
+  //   authWin.
+  //   authWin.loadURL(authService.getAuthenticationURL())
+  // });
+
+  // webRequest.onBeforeRequest(filter, async (details, callback) => {
+    
+  //   const { url } = details;
+      
+  //   const result = await authService.loadTokens(url).catch((e) => {
+  //       console.error('got error: ', e.message)
+  //   })
+
+  //   if(result === 'ok'){
+  //     console.log('result ok')
+  //     createAppWindow()
+  //     return destroyAuthWin() 
+  //   }
+    
+  //   authWin.reload()
+  // });
+    
+  // webRequest.onErrorOccurred((details) => {
+  //   console.log('error occurred on request');
+  // })
+
+
   authWin.on('authenticated', () => {
+    console.log('---__Authenticated __----')
+    createAppWindow()
     destroyAuthWin()
   })
 
-  authWin.on('closed', () => {
-    authWin = null
-  })
-}
 
+
+  authWin.on('closed', () => {
+    console.log('auth window closed')
+    authWin = null
+   // app.quit()
+  })
+
+}
 
 
 
@@ -108,6 +159,7 @@ return;
 
 
 function destroyAuthWin () {
+  
   if (!authWin) return
   authWin.close()
   authWin = null
@@ -115,19 +167,43 @@ function destroyAuthWin () {
 
 
 
-
+function timestampToDate(timestamp){
+  return new Date(timestamp * 1000).toISOString().slice(0, 19).replace('T', ' ');
+}
 
 
 
 
 async function createWindow() {
-
+ 
   try {
-    //await authService.refreshTokens()
-    
-    mainWindow = createAppWindow()
+    //let profile = await authService.getProfile()//await authService.refreshTokens()
+
+console.log('---__----')
+console.log(global.userProfile)
+//console.log(profile)
+    //const timeStampNow = Math.floor((+(new Date())/1000))
+    const offlineLoginSuccess = await authService.offlineLogin()
+console.log('offline login ', offlineLoginSuccess)
+
+    if( offlineLoginSuccess ){
+      createAppWindow()
+    }else{
+      createAuthWindow()
+    }
+
+    return
+    //console.log('profile ->', profile)
+    //console.log('isued at ', timestampToDate(profile.iat))
+    //console.log('valid until ', timestampToDate(profile.exp))
+    //let timeStampNow = Math.floor((+(new Date())/1000))
+    //let timeLeft = profile.exp - timeStampNow;
+    //const daysLeft = Math.floor(timeLeft/(3600*24))
+    //console.log(daysLeft, daysLeft>0?' days to go':' from expiry date')
+
+    // mainWindow = createAppWindow()
   } catch (err) {
-    console.log(err)
+    console.log('ohohoh', err)
     createAuthWindow()
   }
 
@@ -168,6 +244,7 @@ app.on('window-all-closed', () => {
 app.on('activate', () => {
   // On macOS it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
+  console.log('recreating window')
   if (BrowserWindow.getAllWindows().length === 0) createWindow()
 })
 
