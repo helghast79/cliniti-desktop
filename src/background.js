@@ -43,7 +43,6 @@ protocol.registerSchemesAsPrivileged([
 ipcMain.on( "logoutUser", async ( event ) => {
   createLogoutWindow()
   destroyAppWin()
-  //createWindow()
 });
 
 
@@ -217,19 +216,18 @@ function timestampToDate(timestamp){
 
 
 async function createWindow() {
+ 
   try {
     //let profile = await authService.getProfile()//await authService.refreshTokens()
-    console.log('---__----')
-
-    
+   
     //attempt offline authentication with keytar stored credentials, will set global.userProfile
     await authService.offlineLogin()
-    console.log('offline login ', global.userProfile.get() )
+    const userProfile = global.userProfile.get()
 
-    if(  global.userProfile.get() ){
+    if( userProfile ){
       createAppWindow()
     }else{
-      createAuthWindow()
+      createLogoutWindow(true) //authWin is opened after logout completed
     }
   
   } catch (err) {
@@ -246,7 +244,7 @@ async function createWindow() {
 
 
 
-function createLogoutWindow() {
+function createLogoutWindow(openAuthWin = false) {
   const logoutWindow = new BrowserWindow({
     show: false,
   });
@@ -254,8 +252,12 @@ function createLogoutWindow() {
   logoutWindow.loadURL(authService.getLogOutUrl());
 
   logoutWindow.on('ready-to-show', async () => {
-    logoutWindow.close();
+    
     await authService.logout();
+    if(openAuthWin){
+      createAuthWindow()
+    }
+    logoutWindow.close();
   });
 }
 
