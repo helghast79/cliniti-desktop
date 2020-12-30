@@ -19,7 +19,7 @@ const jwt = require('jwt-simple');
 const jwtSecret = 'clinity-desktop'
 
 
-let accessToken = null
+//let accessToken = null
 let profile = null
 let refreshToken = null
 
@@ -29,9 +29,9 @@ let refreshToken = null
 
 
 
-function getAccessToken () {
-  return accessToken
-}
+// function getAccessToken () {
+//   return accessToken
+// }
 
 
 // {
@@ -42,23 +42,22 @@ function getAccessToken () {
 async function offlineLogin () {
 
   const encodedProfile = await keytar.getPassword(keytarService, keytarAccount)
-  
+  console.log('encoded is ', encodedProfile)
+  let profile = null
+
   if( encodedProfile){
     console.log('got encoded profile ok ')
-    const profile = jwt.decode(encodedProfile, jwtSecret) 
-    
+    profile = jwt.decode(encodedProfile, jwtSecret) 
+    console.log(profile)
     const timeStampNow = Math.floor((+(new Date())/1000))
-    if( profile.exp > timeStampNow){
-      //auth refresh token still valid
-      //store.dispatch('authentication/loginSuccess', profile)
-      global.userProfile = profile
-      return true
+    if( profile.exp < timeStampNow){
+      console.log('logging out inside offlineLogin function')
+      await logout() //userProfile is set null in logout
+      console.log('logging out inside offlineLogin done', )
     }
-    //token expired, logout to force authentication to be renewed
-    await logout()
   }
-  //no profile or expired
-  return false
+  console.log(global.userProfile)
+  global.userProfile.set(profile)
 }
 
 
@@ -112,14 +111,14 @@ function regenerateToken(refreshToken){
     .then( res => {
       console.log('----...---')
       console.log(res.data)
-      accessToken = res.data.access_token
+      //accessToken = res.data.access_token
       profile = jwt.decode(res.data.id_token, null, true, null)
       console.log(profile)
       //profile.refreshToken = 
-      global.accessToken = accessToken
-      global.profile = profile
+      //global.accessToken = accessToken
+      global.userProfile.set(profile)
 
-      resolve(profile)
+      resolve()
     })
     .catch(err => {
       logout()
@@ -174,13 +173,13 @@ function refreshTokens () {
       //audience: `https://${process.env.CLIENT_DOMAIN}/api/v2/`
     })
     .then( res => {
-      accessToken = res.data.access_token
+      //accessToken = res.data.access_token
       profile = jwt.decode(res.data.id_token, null, true, null)
   
-      global.accessToken = accessToken
-      global.profile = profile
+      //global.accessToken = accessToken
+      global.userProfile.set(profile)
 
-      resolve(profile)
+      resolve()
     })
     .catch(err => {
       logout()
@@ -242,15 +241,15 @@ function loadTokens (callbackURL) {
      
       const responseBody = res.data
      
-      accessToken = responseBody.access_token
-      global.accessToken = accessToken
+      //accessToken = responseBody.access_token
+      //global.accessToken = accessToken
       
       //
       profile = jwt.decode(responseBody.id_token, null, true, null)
       refreshToken = responseBody.refresh_token
 
       profile.refreshToken = refreshToken
-      global.userProfile = profile
+      global.userProfile.set(profile)
       const jwtPayload = jwt.encode(profile, jwtSecret);
       console.log('got new refresh token ', profile.refreshToken)
       await keytar.setPassword(keytarService, keytarAccount, jwtPayload)
@@ -276,29 +275,36 @@ async function logout () {
   const deleted = await keytar.deletePassword(keytarService, keytarAccount)
   console.log('deleted: ', deleted)
   const p = await keytar.getPassword(keytarService, keytarAccount)
-  console.log('prof', p)
+  console.log('prof that it is logged out', p)
   if(deleted){
-    accessToken = null
+    //accessToken = null
     profile = null
     refreshToken = null
     //store.dispatch('authentication/logout')
-    global.userProfile = null
-    console.log(global.userProfile)
+    global.userProfile.set(null)
+    //console.log(global.userProfile)
   }
- return global.userProfile
+ return deleted
 }
 
 
 
 
 
+function getLogOutUrl() {
+  return `https://${auth0Domain}/v2/logout`;
+}
+
+
+
 export const authService = {
-  getAccessToken,
+  //getAccessToken,
   getAuthenticationURL,
   getProfile,
   regenerateToken,
   loadTokens,
   logout,
   refreshTokens,
-  offlineLogin
+  offlineLogin,
+  getLogOutUrl
 }

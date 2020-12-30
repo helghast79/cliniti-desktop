@@ -1,6 +1,6 @@
 'use strict'
 
-import { app, protocol, BrowserWindow, ipcMain } from 'electron'
+import { app, protocol, BrowserWindow, ipcMain, webContents } from 'electron'
 import { createProtocol } from 'vue-cli-plugin-electron-builder/lib'
 import installExtension, { VUEJS_DEVTOOLS } from 'electron-devtools-installer'
 const isDevelopment = process.env.NODE_ENV !== 'production'
@@ -13,9 +13,21 @@ const isDevelopment = process.env.NODE_ENV !== 'production'
 
 const { dialog } = require('electron')
 var authWin = null
+var appWin = null
 var authReloadAvailable = false
 
 import { authService } from '@/services'
+
+var _profile = null
+
+
+
+global.userProfile = {
+  get() { return _profile },
+  set(value) { _profile = value }
+}
+
+
 
 
 // Scheme must be registered before the app is ready
@@ -24,15 +36,27 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 
-ipcMain.on( "setUserProfile", ( event, userProfileValue ) => {
-  global.userProfile = userProfileValue;
-} );
+
+
+
+
+ipcMain.on( "logoutUser", async ( event ) => {
+  createLogoutWindow()
+  destroyAppWin()
+  //createWindow()
+});
+
+
+
+
+
+
 
 
 async function createAppWindow () {
   console.log('create app window')
   // Create the browser window.
-  const win = new BrowserWindow({
+  appWin = new BrowserWindow({
     width: 1200,
     height: 600,
     useContentSize: true,
@@ -48,14 +72,20 @@ async function createAppWindow () {
 
   if (process.env.WEBPACK_DEV_SERVER_URL) {
     // Load the url of the dev server if in development mode
-    await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
-    if (!process.env.IS_TEST) win.webContents.openDevTools()
+    await appWin.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
+    if (!process.env.IS_TEST) appWin.webContents.openDevTools()
   } else {
     createProtocol('app')
     // Load the index.html when not in development
-    win.loadURL('app://./index.html')
+    appWin.loadURL('app://./index.html')
   }
 
+
+
+  appWin.on('closed', () => {
+    console.log('app window closed')
+    appWin = null
+  })
 
 }
 
@@ -73,14 +103,19 @@ async function createAuthWindow () {
 
   // Create the browser window.
   authWin = new BrowserWindow({
-    width: 600,
+    width: 350,
+    minWidth:300,
+    maxWidth: 400,
     height: 600,
+    minHeight:550,
+    maxHeight: 650,
     webPreferences: {
       nodeIntegration: false,
       enableRemoteModule: false
     }
   })
- 
+  
+  authWin.setBackgroundColor('#000')
   authWin.loadURL(authService.getAuthenticationURL())
   
   // const {
@@ -90,11 +125,10 @@ async function createAuthWindow () {
   const filter = {
     urls: ['file:///callback*']
   }
-
- authWin.webContents.session.webRequest.onBeforeRequest(filter, async ({ url }) => {
-    console.log(')))))))')
-    console.log('before request ', url)
-    
+ 
+  authWin.webContents.session.webRequest.onBeforeRequest(filter, async ({ url }) => {
+    authWin.restore()
+   
     const result = await authService.loadTokens(url).catch((e) => {
       console.error('got error: ', e.message)
     })
@@ -102,39 +136,38 @@ async function createAuthWindow () {
     if(result === 'ok'){
       createAppWindow()
       return destroyAuthWin() 
-    }
-    //const thisWindow = BrowserWindow.getFocusedWindow()
-    //thisWindow.reload()
+    } 
     authWin.reload()
-    //authWin.loadURL(authService.getAuthenticationURL())
   })
 
-  // authWin.webContents.on('did-fail-load', () => {
-  //   authWin.
-  //   authWin.loadURL(authService.getAuthenticationURL())
-  // });
-
-  // webRequest.onBeforeRequest(filter, async (details, callback) => {
+  authWin.webContents.on("did-fail-load", function() {
     
-  //   const { url } = details;
+    authWin.minimize()
+    
+    dialog.showMessageBox(null,
+      {
+        type:'error',
+        title: 'Error Authentication',
+        message:  'Seems internet connection is not available',
+        buttons: ['Quit Application', 'Retry connect'],
+        defaultId: 1, // bound to buttons array
+        cancelId: 1
+      })
+    .then(result => {
+      if (result.response === 0) {
+        destroyAuthWin()
+      }else{
+        authWin.reload()
+      }
       
-  //   const result = await authService.loadTokens(url).catch((e) => {
-  //       console.error('got error: ', e.message)
-  //   })
+    });
 
-  //   if(result === 'ok'){
-  //     console.log('result ok')
-  //     createAppWindow()
-  //     return destroyAuthWin() 
-  //   }
-    
-  //   authWin.reload()
-  // });
-    
-  // webRequest.onErrorOccurred((details) => {
-  //   console.log('error occurred on request');
-  // })
+  });
 
+
+  authWin.webContents.on("did-stop-loading", function() { //or dom-ready
+    authWin.restore()
+  });
 
   authWin.on('authenticated', () => {
     console.log('---__Authenticated __----')
@@ -142,12 +175,8 @@ async function createAuthWindow () {
     destroyAuthWin()
   })
 
-
-
   authWin.on('closed', () => {
-    console.log('auth window closed')
     authWin = null
-   // app.quit()
   })
 
 }
@@ -159,10 +188,17 @@ async function createAuthWindow () {
 
 
 function destroyAuthWin () {
-  
   if (!authWin) return
   authWin.close()
   authWin = null
+}
+
+
+
+function destroyAppWin () {
+  if (!appWin) return
+  appWin.close()
+  appWin = null
 }
 
 
@@ -174,63 +210,55 @@ function timestampToDate(timestamp){
 
 
 
+
+
+
+
+
+
 async function createWindow() {
- 
   try {
     //let profile = await authService.getProfile()//await authService.refreshTokens()
+    console.log('---__----')
 
-console.log('---__----')
-console.log(global.userProfile)
-//console.log(profile)
-    //const timeStampNow = Math.floor((+(new Date())/1000))
-    const offlineLoginSuccess = await authService.offlineLogin()
-console.log('offline login ', offlineLoginSuccess)
+    
+    //attempt offline authentication with keytar stored credentials, will set global.userProfile
+    await authService.offlineLogin()
+    console.log('offline login ', global.userProfile.get() )
 
-    if( offlineLoginSuccess ){
+    if(  global.userProfile.get() ){
       createAppWindow()
     }else{
       createAuthWindow()
     }
-
-    return
-    //console.log('profile ->', profile)
-    //console.log('isued at ', timestampToDate(profile.iat))
-    //console.log('valid until ', timestampToDate(profile.exp))
-    //let timeStampNow = Math.floor((+(new Date())/1000))
-    //let timeLeft = profile.exp - timeStampNow;
-    //const daysLeft = Math.floor(timeLeft/(3600*24))
-    //console.log(daysLeft, daysLeft>0?' days to go':' from expiry date')
-
-    // mainWindow = createAppWindow()
+  
   } catch (err) {
     console.log('ohohoh', err)
     createAuthWindow()
   }
-
-  
-  // // Create the browser window.
-  // const win = new BrowserWindow({
-  //   width: 800,
-  //   height: 600,
-  //   webPreferences: {
-  //     // Use pluginOptions.nodeIntegration, leave this alone
-  //     // See nklayman.github.io/vue-cli-plugin-electron-builder/guide/security.html#node-integration for more info
-  //     //nodeIntegration: process.env.ELECTRON_NODE_INTEGRATION
-  //     nodeIntegration: true, // <--- flag
-  //     nodeIntegrationInWorker: true // <---  for web workers
-  //   }
-  // })
-
-  // if (process.env.WEBPACK_DEV_SERVER_URL) {
-  //   // Load the url of the dev server if in development mode
-  //   await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
-  //   if (!process.env.IS_TEST) win.webContents.openDevTools()
-  // } else {
-  //   createProtocol('app')
-  //   // Load the index.html when not in development
-  //   win.loadURL('app://./index.html')
-  // }
 }
+
+
+
+
+
+
+
+
+
+function createLogoutWindow() {
+  const logoutWindow = new BrowserWindow({
+    show: false,
+  });
+
+  logoutWindow.loadURL(authService.getLogOutUrl());
+
+  logoutWindow.on('ready-to-show', async () => {
+    logoutWindow.close();
+    await authService.logout();
+  });
+}
+
 
 // Quit when all windows are closed.
 app.on('window-all-closed', () => {

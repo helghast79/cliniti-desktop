@@ -80,7 +80,7 @@
 <script>
   //import VueJwtDecode from "vue-jwt-decode"
   //import { mapState } from 'vuex';
-  import { authService } from '@/services'
+  //import { authService } from '@/services'
   const { remote, ipcRenderer } = window.require('electron')
 
 
@@ -119,9 +119,24 @@ export default {
       })
     },
     async logout(){
-      let prof = await authService.logout()
-      console.log(prof)
-      this.profile = prof
+      this.$confirm({
+            message: `Are you sure you want to logout?`,
+            button: {
+                no: 'Cancel',
+                yes: 'Continue'
+            },
+            callback: confirm => {
+              if( confirm ) {
+                const { id } = remote.getCurrentWebContents()
+                ipcRenderer.send('logoutUser', id)
+
+              }
+            }
+      })
+
+      // let prof = await authService.logout()
+      // console.log(prof)
+      // this.profile = prof
     }
 
     // login() {
@@ -147,10 +162,11 @@ export default {
   
     profile: {
        get(){
-          return remote.getGlobal('userProfile')
+          return remote.getGlobal('userProfile').get()
         },
         set(newProfile){
-          return ipcRenderer.send('setUserProfile', newProfile)
+          return remote.getGlobal('userProfile').set(newProfile)
+          //return ipcRenderer.send('setUserProfile', newProfile)
         } 
      
       //return this.$store.state.authentication.profile
