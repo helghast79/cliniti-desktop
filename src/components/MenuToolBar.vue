@@ -9,14 +9,28 @@
         <b-collapse id="nav-collapse" is-nav>
 
 
-          <b-navbar-nav class="ml-auto px-2">
+          <b-navbar-nav class="ml-auto">
               
-            <b-dropdown-item variant="light" @click="resetApp">Restart</b-dropdown-item>
-            
-            <b-dropdown-item variant="light" @click="closeApp"><i class="fas fa-power-off"></i></b-dropdown-item>
+
+            <div v-if="currentRouteName === 'NiftiViewer'">
+
+              <b-dropdown-item>Toolbar</b-dropdown-item>
+
+            </div>
+
+            <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop">
+             <template v-slot:button-content>
+                <em>
+                  <b-avatar v-if="profile" variant="primary" :text="initials" :src="profile.picture"></b-avatar>
+                </em>
+              </template>
+              <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
+              <div role="separator" class="dropdown-divider"></div>
+              <b-dropdown-item @click="resetApp">Restart</b-dropdown-item>
+              <b-dropdown-item @click="closeApp">Exit</b-dropdown-item>
+            </b-nav-item-dropdown>
+
            
-            <b-avatar :to="'/profile'" variant="primary" :text="initials" :src="profile.picture"></b-avatar>
-              
           </b-navbar-nav>
 
         </b-collapse>
@@ -69,10 +83,13 @@ export default {
 
   },
   computed: {
+    currentRouteName() {
+        return this.$route.name;
+    },
     logoSource(){ return require('../assets/fch-logo.png') },
     profile: {
        get(){
-          return remote.getGlobal('userProfile').get()
+          return remote.getGlobal('userProfile').get() || null
         },
         set(newProfile){
           // not needed since logout calls main logoutUser function from 
@@ -129,5 +146,17 @@ export default {
     height: 32px;
     width: 32px;
     border-radius: 20px;
+  }
+  .dropdown-menu{
+    border: 1px solid #555;
+    border-radius: 5px;
+    box-shadow: 0px 2px 7px 1px #999;
+    padding: 8px 0px;
+  }
+  .dropdown-menu:focus{
+     outline: none;
+  }
+  .no-caret-drop .dropdown-toggle::after{
+    display: none;
   }
 </style>
