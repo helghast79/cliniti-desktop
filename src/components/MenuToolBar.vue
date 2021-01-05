@@ -12,11 +12,13 @@
           <b-navbar-nav class="ml-auto">
               
 
-            <div v-if="currentRouteName === 'NiftiViewer'">
+              <NavDropdownSegmentation v-if="currentRouteName"></NavDropdownSegmentation>
+              <NavDropdownAI v-if="currentRouteName"></NavDropdownAI>
+              <NavDropdownTools v-if="currentRouteName"></NavDropdownTools>
+              <NavDropdownOptions v-if="currentRouteName"></NavDropdownOptions>
+              <NavDropdownHelp v-if="currentRouteName"></NavDropdownHelp>
 
-              <b-dropdown-item>Toolbar</b-dropdown-item>
-
-            </div>
+          
 
             <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop">
              <template v-slot:button-content>
@@ -42,11 +44,25 @@
 
 
 <script>
+  import NavDropdownSegmentation from '@/components/NavDropdownSegmentation.vue'
+  import NavDropdownAI from '@/components/NavDropdownAI.vue'
+  import NavDropdownTools from '@/components/NavDropdownTools.vue'
+  import NavDropdownOptions from '@/components/NavDropdownOptions.vue'
+  import NavDropdownHelp from '@/components/NavDropdownHelp.vue'
+  
+
   const { remote, ipcRenderer } = window.require('electron')
 
 
 export default {
   name: 'MenuToolBar',
+  components:{
+    NavDropdownSegmentation,
+    NavDropdownAI,
+    NavDropdownTools,
+    NavDropdownOptions,
+    NavDropdownHelp
+  },
   created() {
    
   },
@@ -153,10 +169,27 @@ export default {
     box-shadow: 0px 2px 7px 1px #999;
     padding: 8px 0px;
   }
-  .dropdown-menu:focus{
+  .dropdown-menu:focus, .dropdown-toggle:focus, .navbar-toggler:focus{
      outline: none;
   }
   .no-caret-drop .dropdown-toggle::after{
     display: none;
+  }
+  .modal-dialog{
+    max-width: 1000px!important;
+  }
+  .modal-dialog .modal-header{
+    padding: 0 12px;
+  }
+  .modal-dialog .modal-footer{
+    padding: 0 12px;
+  }
+  .modal-dialog .modal-header .title{
+    margin: auto 0;
+  }
+  .modal-dialog .modal-content{
+    padding:0;
+    border: 1px solid lightgray;
+    border-radius: 6px;
   }
 </style>
