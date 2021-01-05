@@ -41,7 +41,7 @@ async function offlineLogin () {
 
   const timeStampNow = Math.floor((+(new Date())/1000))
   
-  if( profile.exp > timeStampNow){
+  if( profile.exp < timeStampNow){
     
     //use refreshToken to renew authentication
     let resolved = await refreshTokens(profile.refreshToken)
