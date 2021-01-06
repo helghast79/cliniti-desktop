@@ -19,7 +19,7 @@
         :body-text-variant="'light'"
         :footer-bg-variant="'dark'"
         :footer-text-variant="'light'"
-        hide-footer="true"
+        :hide-footer="true"
         size="xl"
         >
         <template #modal-header="{ close }">
@@ -36,7 +36,7 @@
             <b-badge variant="light">Left mouse button</b-badge> Segment<br>
             <b-badge variant="light">Right mouse button</b-badge> Erase<br>
             <!-- <b-badge variant="light">Mouse wheel press or Right arrow</b-badge> Windowing<br> -->
-            <b-badge variant="light">Mouse wheel scroll</b-badge> <b-badge variant="light"><i class="fas fa-arrow-up"></i></b-badge> <b-badge variant="light"><i class="fas fa-arrow-down"></i></b-badge>Change slices<br>
+            <b-badge variant="light">Mouse wheel scroll</b-badge> <b-badge variant="light"><i class="fas fa-arrow-up"></i></b-badge> <b-badge variant="light"><i class="fas fa-arrow-down"></i></b-badge> Change slices<br>
             <b-badge variant="light">w</b-badge> <b-badge variant="light">s</b-badge> Change pointer size<br>
             <b-badge variant="light">Delete</b-badge> Delete segmentation of current slice<br><br>
             
@@ -112,9 +112,12 @@ export default {
 
 
 <style scoped lang="scss">
-  
+  .content{
+    font-weight: 200;
+  }
   .subtitle{
       text-decoration: underline;
+      font-weight: bold;
   }
   .item-title{
     font-size: 16px;

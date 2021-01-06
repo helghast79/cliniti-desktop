@@ -40,7 +40,7 @@
 
 <style scoped lang="scss">
     .container-nifti{
-        position: absolute;
+        // position: absolute;
         width: 100%;
         top: 0;
         // margin-top: 56px;
