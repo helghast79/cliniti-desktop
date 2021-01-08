@@ -52,9 +52,6 @@
       overflow-x: hidden;
       max-width: 110px;
     }
-    .menu-item-with-text{
-      line-height: 19px;
-    }
     .item-title{
       font-size: 13px;
       margin-left: 0;

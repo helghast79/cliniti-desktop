@@ -1,8 +1,8 @@
 <template>
  
-    <b-navbar toggleable="sm" type="dark" variant="dark" class="top-menu-bar">
+    <b-navbar :toggleable="false" type="dark" variant="dark" class="top-menu-bar">
         
-        <b-navbar-brand :to="'/'"><b-img thumbnail class="fch-logo" :src="logoSource" alt="Fch"></b-img>Clinity</b-navbar-brand>
+        <b-navbar-brand :to="'/'"><b-img thumbnail class="fch-logo" :src="logoSource" alt="Fch"></b-img><span class="logo-title">Clinity</span></b-navbar-brand>
        
         <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
         
@@ -142,6 +142,7 @@ export default {
     border: 2px solid gray;
   }
   .fch-logo{
+    min-width: 34px;
     width: 34px;
     padding: 2px;
     margin: 0;
@@ -196,5 +197,13 @@ export default {
   }
   .navbar-nav .active > .nav-link{
     color: rgb(54, 133, 255);
+  }
+   .logo-title{
+      display:none;
+    }
+  @media (min-width: 576px){
+    .logo-title{
+      display:inline-block;
+    }
   }
 </style>

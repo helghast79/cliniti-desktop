@@ -4084,7 +4084,11 @@ main{
   .item-title{
     font-size: 16px;
     margin-left: 15px;
+    display:none;
   }
+   .menu-item-with-text{
+      line-height: 37px;
+    }
   .collapse-gone{
     display:none;
   }
@@ -4114,6 +4118,7 @@ main{
     .item-title{
       font-size: 13px;
       margin-left: 0;
+       display:block;
     }
     .collapse-gone{
       display: block;
