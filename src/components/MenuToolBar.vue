@@ -26,7 +26,7 @@
                   <b-avatar v-if="profile" variant="primary" :text="initials" :src="profile.picture"></b-avatar>
                 </em>
               </template>
-              <b-dropdown-item :to="'/profile'">Profile</b-dropdown-item>
+              <b-dropdown-item v-b-modal.ProfileModal>Profile</b-dropdown-item>
               <div role="separator" class="dropdown-divider"></div>
               <b-dropdown-item @click="resetApp">Restart</b-dropdown-item>
               <b-dropdown-item @click="closeApp">Exit</b-dropdown-item>
@@ -36,6 +36,8 @@
           </b-navbar-nav>
 
         </b-collapse>
+
+        <ProfileModal></ProfileModal>
             
     </b-navbar>
        
@@ -49,6 +51,7 @@
   import NavDropdownTools from '@/components/NavDropdownTools.vue'
   import NavDropdownOptions from '@/components/NavDropdownOptions.vue'
   import NavDropdownHelp from '@/components/NavDropdownHelp.vue'
+  import ProfileModal from '@/components/ProfileModal.vue'
   
 
   const { remote, ipcRenderer } = window.require('electron')
@@ -61,7 +64,8 @@ export default {
     NavDropdownAI,
     NavDropdownTools,
     NavDropdownOptions,
-    NavDropdownHelp
+    NavDropdownHelp,
+    ProfileModal
   },
   methods: {
     resetApp(){
