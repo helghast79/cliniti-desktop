@@ -1,45 +1,37 @@
 <template>
  
-
-  <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
-    <template v-slot:button-content>
-      <em>
-        <i class="fas fa-brain"></i>
-       <br class="collapse-gone">
-      </em>
+  <b-nav-item :disabled="!imageLoaded" class="p-0 mr-0 ml-2 menu-item-with-text" @click="showAiPanel">
+      <i class="fas fa-brain"></i>
+      <br class="collapse-gone">
       <span class="item-title">AI</span>
-    </template>
-    <b-dropdown-item >Aaaaa</b-dropdown-item>
-    <div role="separator" class="dropdown-divider"></div>
-    <b-dropdown-item>Bbbbbb</b-dropdown-item>
-   
-  </b-nav-item-dropdown>
+  </b-nav-item>
 
-           
-       
 </template>
 
 
 
 <script>
   
-
-export default {
-  name: 'NavDropdownAI',
-  components:{
-    
-  },
-  created() {
-   
-  },
-  methods: {
-   
-  },
-  computed: {
-    
+  export default {
+    name: 'NavDropdownAI',
+    methods: {
+      showAiPanel(){
+        this.$store.dispatch('app/toggleAiPanel', { root: true })
+      },
+    },
+    computed: {
+      imageLoaded() {
+          return this.$store.state.app.imageLoaded;
+      }
+    }
   }
-}
 </script>
+
+
+
+
+
+
 
 
 

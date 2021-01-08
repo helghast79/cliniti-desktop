@@ -895,8 +895,8 @@ function resetMaskOpacity(){
 
 
 
-function changeInterpolationAct(){
-    interpolActive = document.getElementById("interpolChBox").checked;
+function changeInterpolationAct(newValue){
+    interpolActive = newValue; //document.getElementById("interpolChBox").checked;
     if (interpolActive){
         bg_canvas.style.imageRendering = "auto"
     }
@@ -905,18 +905,18 @@ function changeInterpolationAct(){
     }
     drawCanvas(thectx)
 }
-function changeFluidPointerAct(){
-    fluidPointActive = document.getElementById("fluidPointChBox").checked;
+function changeFluidPointerAct(newValue){
+    fluidPointActive = newValue; //document.getElementById("fluidPointChBox").checked;
     draw(vis_canvas, posx, posy);
 }
-function changePixValAct(){
-    pixelValShowAct = document.getElementById("pixelValChBox").checked;
+function changePixValAct(newValue){
+    pixelValShowAct = newValue; //pixelValShowAct = document.getElementById("pixelValChBox").checked;
     if (!pixelValShowAct) upperLeftInfoBar.innerHTML = " ";
     draw(vis_canvas, posx, posy)
 }
-function changeSegVolumeShow(){
+function changeSegVolumeShow(newValue){
     //pretty ugly...
-    segVolumeShowAct = document.getElementById("segVolumeChBox").checked;
+    segVolumeShowAct = newValue; //document.getElementById("segVolumeChBox").checked;
     if (segVolumeShowAct) {
         var upperLeftInfoBar = document.getElementById("upperLeftInfoBar");
         var volumeOneVoxel=thectx.niftiHeader["pixDims"][1]*thectx.niftiHeader["pixDims"][2]*thectx.niftiHeader["pixDims"][3]

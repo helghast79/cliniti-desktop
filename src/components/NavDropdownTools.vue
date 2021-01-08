@@ -1,7 +1,6 @@
 <template>
- 
 
-  <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
+  <b-nav-item-dropdown :disabled="!imageLoaded" right class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
     <template v-slot:button-content>
       <em>
         <i class="fas fa-toolbox"></i>
@@ -9,9 +8,55 @@
       </em>
       <span class="item-title">Tools</span>
     </template>
-    <b-dropdown-item >Aaaaa</b-dropdown-item>
+   
+    <b-dropdown-item  @click.native.capture.stop="rotateCanvasCW">
+            <div class="mb-1">
+                <div  class="form-inline">
+                    <span class="on-state d-flex align-items-center">
+                        <div><i class="fas fa-redo"></i></div>
+                        <label title="Rotate 90º right" class="ml-3">Rotate CW</label>
+                    </span>
+                </div>
+            </div>
+      </b-dropdown-item>
+
+       <b-dropdown-item  @click.native.capture.stop="rotateCanvasCCW">
+            <div class="mb-1">
+                <div  class="form-inline">
+                    <span class="on-state d-flex align-items-center">
+                        <div><i class="fas fa-undo"></i></div>
+                        <label title="Rotate 90º left" class="ml-3">Rotate CCW</label>
+                    </span>
+                </div>
+            </div>
+      </b-dropdown-item>
+
+       <b-dropdown-item @click.native.capture.stop="rotateCanvasReset">
+            <div class="mb-1">
+                <div  class="form-inline">
+                    <span class="on-state d-flex align-items-center">
+                        <div><i class="fas fa-circle-notch"></i></div>
+                        <label title="Reset Rotation" class="ml-3">Reset Rotation</label>
+                    </span>
+                </div>
+            </div>
+      </b-dropdown-item>
+
+   
     <div role="separator" class="dropdown-divider"></div>
-    <b-dropdown-item>Bbbbbb</b-dropdown-item>
+
+
+    <b-dropdown-item  @click.native.capture.stop="mirrorCanvasVertical">
+          <div class="mb-1">
+              <div  class="form-inline">
+                  <span class="on-state d-flex align-items-center">
+                      <div><i class="fas fa-grip-vertical mr-2"></i></div>
+                      <label title="Mirror vertically" class="ml-3">Mirror Vertically</label>
+                  </span>
+              </div>
+          </div>
+    </b-dropdown-item>
+     
    
   </b-nav-item-dropdown>
 
@@ -24,28 +69,48 @@
 <script>
   
 
-export default {
-  name: 'NavDropdownTools',
-  components:{
-    
-  },
-  created() {
-   
-  },
-  methods: {
-   
-  },
-  computed: {
-    
+  export default {
+    name: 'NavDropdownTools',
+    methods: {
+      rotateCanvasCCW(){
+            window.rotationCSS-= 90
+            if (window.rotationCSS===-90){
+                window.rotationCSS = 270
+            }
+            window.changeCSSTransform()
+            window.fitToScreen()
+            window.centerImageAndFitToAvailableSpace()
+      },
+      rotateCanvasCW(){
+        window.rotationCSS+= 90
+        if (window.rotationCSS===360){
+            window.rotationCSS = 0
+        }
+        window.changeCSSTransform()
+        window.fitToScreen()
+        window.centerImageAndFitToAvailableSpace()
+      },
+      rotateCanvasReset(){
+        window.rotationCSS = 0
+        window.changeCSSTransform()
+        window.fitToScreen()
+        window.centerImageAndFitToAvailableSpace()
+      },
+      mirrorCanvasVertical(){
+        window.mirrorCSS()
+      },
+    },
+    computed: {
+      imageLoaded() {
+            return this.$store.state.app.imageLoaded;
+        }
+    }
   }
-}
 </script>
 
 
 
 <style scoped lang="scss">
-  
-  
   .item-title{
     font-size: 16px;
     margin-left: 15px;

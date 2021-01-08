@@ -12,11 +12,11 @@
           <b-navbar-nav class="ml-auto">
               
 
-              <NavDropdownSegmentation v-if="currentRouteName"></NavDropdownSegmentation>
-              <NavDropdownAI v-if="currentRouteName"></NavDropdownAI>
-              <NavDropdownTools v-if="currentRouteName"></NavDropdownTools>
-              <NavDropdownOptions v-if="currentRouteName"></NavDropdownOptions>
-              <NavDropdownHelp v-if="currentRouteName"></NavDropdownHelp>
+              <NavDropdownSegmentation v-if="currentRouteName === 'NiftiViewer'"></NavDropdownSegmentation>
+              <NavDropdownAI v-if="currentRouteName === 'NiftiViewer'"></NavDropdownAI>
+              <NavDropdownTools v-if="currentRouteName === 'NiftiViewer'"></NavDropdownTools>
+              <NavDropdownOptions v-if="currentRouteName === 'NiftiViewer'"></NavDropdownOptions>
+              <NavDropdownHelp v-if="currentRouteName === 'NiftiViewer'"></NavDropdownHelp>
 
           
 
@@ -62,9 +62,6 @@ export default {
     NavDropdownTools,
     NavDropdownOptions,
     NavDropdownHelp
-  },
-  created() {
-   
   },
   methods: {
     resetApp(){
@@ -150,6 +147,7 @@ export default {
   .top-menu-bar{
     z-index: 1000;
     width:100%;
+    padding: 0 1rem!important;
   }
   .b-avatar {
     width: 32px;
@@ -191,5 +189,8 @@ export default {
     padding:0;
     border: 1px solid lightgray;
     border-radius: 6px;
+  }
+  .navbar-nav .active > .nav-link{
+    color: rgb(54, 133, 255);
   }
 </style>

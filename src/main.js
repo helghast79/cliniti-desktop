@@ -42,7 +42,7 @@ import {  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
           faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faUndo, faCaretSquareLeft,
           faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
           faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight,
-          faGripHorizontal, faGripVertical, faPowerOff
+          faGripHorizontal, faGripVertical, faPowerOff, faCircleNotch
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -53,7 +53,7 @@ library.add(  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
               faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faUndo, faCaretSquareLeft,
               faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
               faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight,
-              faGripHorizontal, faGripVertical, faPowerOff
+              faGripHorizontal, faGripVertical, faPowerOff, faCircleNotch
 )
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 dom.watch()
