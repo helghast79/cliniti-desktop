@@ -233,8 +233,8 @@
     data: () => ({
         convertProgress: 0,
         convertProgressVisible: false,
-        sourceFolder: '',
-        destinationFolder: '',
+        sourceFolder: '/Users/helghast/Pictures/Medical Samples/Dr. Celso/TARDE__FCA__CASO_10__',
+        destinationFolder: '/Users/helghast/Pictures/Medical Samples/niftis/test',
         ignoreLocalizer: false,
         gzCompress: false,
     }),

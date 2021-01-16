@@ -20,7 +20,9 @@ var authReloadAvailable = false
 import { authService } from '@/services'
 const fs = require('fs');
 
-var {execFile, spawn} = require("child_process")
+//var {execFile, spawn} = require("child_process")
+const MedImgReader = require('med-img-reader')
+const dicomParser = require('dicom-parser')
 
 var _profile = null
 
@@ -52,118 +54,169 @@ ipcMain.on( "logoutUser", async ( event ) => {
 
 
 
+function getSeriesInstanceUIDFromFile(filePath){
+  
+  const dicomFileAsBuffer = fs.readFileSync(filePath)
+  const dataSet = dicomParser.parseDicom( dicomFileAsBuffer)
+   
+}
+
+function parseByteArray(byteArray){
+       try{
+            var dataSet = dicomParser.parseDicom(byteArray);
+
+            var sopInstanceUid = dataSet.string('x0020000d');
+            var patientId = dataSet.string('x00100020'); 
+            var otherPatientIds = dataSet.string('x00101002');
+            var rows = dataSet.uint16('x00280010');
+
+            var referencedImageSequence = dataSet.elements.x00081140;
+            if(referencedImageSequence !== undefined)
+            {
+                // sequence items can be empty so we need to check that first
+                if(referencedImageSequence.items.length > 0)
+                {
+                    // get the first sequence item dataSet
+                    var firstItem= referencedImageSequence.items[0];
+                    var firstItemDataSet = firstItem.dataSet;
+
+                    // now we can access the elements in the sequence data set just like
+                    // we did above.  In this case we will access the ReferencedSOPClassUID
+                    // (0008,1150):
+                    var referencedSOPClassUID = firstItemDataSet.string('x00081150');
+                   
+                }
+            }
+
+            if(dataSet.elements.x00200032 !== undefined) {
+                var imagePositionPatientX = dataSet.floatString('x00200032',0);
+                var imagePositionPatientY = dataSet.floatString('x00200032',1);
+                var imagePositionPatientZ = dataSet.floatString('x00200032',2);
+                
+            }
+
+            if(dataSet.elements.x00200032 !== undefined) {
+                var numValues = dataSet.numStringValues('x00200032');
+                var text = numValues + " (";
+                for(var i=0; i < numValues; i++) {
+                    var value = dataSet.floatString('x00200032',i);
+                    text += value + " "
+                }
+                text += ")";
+               // console.log('image position patient ', text)
+            }
+        }
+        catch(err)
+        {
+          console.log('error parsing')
+        }
+}
+
+
+
+
+
+
+
+
+
 ipcMain.handle('convertFolderToNifti', async (event, source, destination, options)=>{
-    console.log(options)
-    let dmc2niixArgs = [];
+    
+  console.log(path.join(source))
+ 
+  fs.readdirSync( path.join(source)).forEach(file => {
+    console.log(file);
+    //getSeriesInstanceUIDFromFile()
+  });
+return;
 
-    if(options.gzCompress){
-        dmc2niixArgs.push('-z', 'y')
-    }
+  //with med-img-reader ------------------------
+  const medImgReader = new MedImgReader();
+  
+  medImgReader.SetDirectory(source);
+  medImgReader.ReadDICOMDirectory();
 
-    if(options.ignoreLocalizer){
-      dmc2niixArgs.push('-i', 'y')
-    }
+  var image = medImgReader.GetOutput();
+  console.log('image:',image)
+
+
+const medImgWriter = new MedImgReader();
+
+medImgWriter.SetInput(image);
+medImgWriter.SetFilename( path.join(destination, 'testmedimgreader.nii'));
+medImgWriter.WriteImage();
+
+
+  //---------------------------------------------
+    // let dmc2niixArgs = [];
+
+    // if(options.gzCompress){
+    //     dmc2niixArgs.push('-z', 'y')
+    // }
+
+    // if(options.ignoreLocalizer){
+    //   dmc2niixArgs.push('-i', 'y')
+    // }
 
    
-    //const sysApp = app.getAppPath()
-    //const sysTemp = app.getPath('temp')
-    //const sysHome = app.getPath('home') //user's personal folder
-    //const sysUserData = app.getPath('userData') //current user's this application folder (right place to store application data ) 
-    //const sysAppData = app.getPath('appData') //current user applications folder
-
-    // let temp;
     
     // try {
-
-    //   let t = 0;
-    //   while (t<3) {
-    //     //generate a temporary folder to store files to convert
-    //     let temporaryFolder = Math.random().toString(36).substr(2, 9)
-    //     temp = path.join(sysTemp, temporaryFolder)
-        
-    //     if (!fs.existsSync(temp)){
-    //       fs.mkdirSync(temp)
-    //       break;
-    //     }
-
-    //     t++;
+    //   if (!fs.existsSync(source)){
+    //     fs.mkdirSync(source)
     //   }
     // } catch (error) {
-    //   //create folder in user's home folder
-    //   temp = path.join(sysTemp, Math.random().toString(36).substr(2, 9))
-    //   if (!fs.existsSync(temp)){
-    //     fs.mkdirSync(temp)
-    //   }
+    //   //warn user that convertion failed
+    //   return error
     // }
     
-    try {
-      if (!fs.existsSync(source)){
-        fs.mkdirSync(source)
-      }
-    } catch (error) {
-      //warn user that convertion failed
-      return error
-    }
-    
-    try {
-      if (!fs.existsSync(destination)){
-        fs.mkdirSync(destination)
-      }
-    } catch (error) {
-      //warn user that convertion failed
-      return error
-    }
+    // try {
+    //   if (!fs.existsSync(destination)){
+    //     fs.mkdirSync(destination)
+    //   }
+    // } catch (error) {
+    //   //warn user that convertion failed
+    //   return error
+    // }
       
 
+    // let dcm2niixLib = ''
 
-    let dcm2niixLib = ''
+    // //check which system we are runnimg this so we can choose the right script of dcm2niix
+    // if (/^win/i.test(process.platform)) {
+    //   //windows should always return "win32" but in future might return something diferent like win64, winARP, etc.
+    //   dcm2niixLib = 'dcm2nii_win_batch.exe'
+    // } else if ( process.platform === 'darwin') {
+    //   // macos
+    //   dcm2niixLib = 'dcm2niix_mac'
+    // }else{
+    //   //linux and other systems
+    //   dcm2niixLib = 'dcm2niix_lnx'
+    // }
+    
+    // let scriptFullPAth;
+    // if (isDevelopment) {
+    //   scriptFullPAth =  path.join(__dirname, '..', 'extraResources', dcm2niixLib)
+    // }else{
+    //   scriptFullPAth =  path.join(process.resourcesPath, 'extraResources', dcm2niixLib)
+    // }
 
-    //check which system we are runnimg this so we can choose the right script of dcm2niix
-    if (/^win/i.test(process.platform)) {
-      //windows should always return "win32" but in future might return something diferent like win64, winARP, etc.
-      dcm2niixLib = 'dcm2nii_win_batch.exe'
-    } else if ( process.platform === 'darwin') {
-      // macos
-      dcm2niixLib = 'dcm2niix_mac'
-    }else{
-      //linux and other systems
-      dcm2niixLib = 'dcm2niix_lnx'
-    }
-    
-    let scriptFullPAth;
-    if (isDevelopment) {
-      scriptFullPAth =  path.join(__dirname, '..', 'extraResources', dcm2niixLib)
-    }else{
-      scriptFullPAth =  path.join(process.resourcesPath, 'extraResources', dcm2niixLib)
-    }
+    // //add aditional parameters
+    // dmc2niixArgs.push('-y','y', '--progress', 'y', '-o', `${destination}`, `${source}`)
 
-    
-    
-    // execFile( scriptFullPAth, ['-z', 'y', '-o', `${temp}`, `${sourceFolderArray}`],  (error, stdout, stderr) =>{
-    //   console.log(error)
-    //   console.log(stderr)
-    //   console.log(stdout)
+    // const dcm2niix = spawn(scriptFullPAth, dmc2niixArgs);
+
+    // dcm2niix.stdout.on('data', (data) => {
+    //   console.log(`${data}`);
+    //   event.sender.send('convertProgress', `${data}`)
     // });
-  
-    //add aditional parameters
-    dmc2niixArgs.push('-y','y', '--progress', 'y', '-o', `${destination}`, `${source}`)
-
-    const dcm2niix = spawn(scriptFullPAth, dmc2niixArgs);
-
-    dcm2niix.stdout.on('data', (data) => {
-      console.log(`${data}`);
-      event.sender.send('convertProgress', `${data}`)
-    });
     
-    dcm2niix.stderr.on('data', (data) => {
-      console.error(`stderr: ${data}`);
-    });
+    // dcm2niix.stderr.on('data', (data) => {
+    //   console.error(`stderr: ${data}`);
+    // });
     
-    dcm2niix.on('close', (code) => {
-      console.log(`child process exited with code ${code}`);
-    });
-
-
+    // dcm2niix.on('close', (code) => {
+    //   console.log(`child process exited with code ${code}`);
+    // });
 
   return null
 })
