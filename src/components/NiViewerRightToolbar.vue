@@ -78,9 +78,9 @@
 
 
 
-                <b-card-footer class="text-right">
+                <!-- <b-card-footer class="text-right">
                     <b-button variant="danger" class="py-0" @click="saveSegmentationFile"><i class="fas fa-save"></i></b-button>
-                </b-card-footer>
+                </b-card-footer> -->
             
             </div>
         
@@ -266,11 +266,6 @@
 
 <script>
 
-const {remote} = require('electron'),
-dialog = remote.dialog,
-WIN = remote.getCurrentWindow(),
-fs = require('fs');
-
 export default {
   name:'NiViewerRightToolbar',
   computed:{
@@ -315,62 +310,62 @@ export default {
       predictSliceBelow(){
           window.predictSliceBelow()
       },
-      async saveSegmentationFile(){
-            //set default file path for a new segmentation file to be saved in same location as source
-            let defaultPath = `${thectx.filePath}${thectx.fileName}_segmentation.nii`
-            //if segmentation file was opened add the same name so it can be overwriten
-            if(thectx.fileIsSeg){
-                defaultPath = `${thectx.filePath}${thectx.fileFullName}`
-            }
+    //   async saveSegmentationFile(){
+    //         //set default file path for a new segmentation file to be saved in same location as source
+    //         let defaultPath = `${thectx.filePath}${thectx.fileName}_segmentation.nii`
+    //         //if segmentation file was opened add the same name so it can be overwriten
+    //         if(thectx.fileIsSeg){
+    //             defaultPath = `${thectx.filePath}${thectx.fileFullName}`
+    //         }
 
-            for (var p=0; p<window.thectx.segData.length; p++) {
-                window.thectx.maskData[p] = window.thectx.segData[p];
-            }
-            window.thectx.maskImage = window.thectx.maskData.buffer;
+    //         for (var p=0; p<window.thectx.segData.length; p++) {
+    //             window.thectx.maskData[p] = window.thectx.segData[p];
+    //         }
+    //         window.thectx.maskImage = window.thectx.maskData.buffer;
 
-            const data = [
-                new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
-                new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
-            ];
+    //         const data = [
+    //             new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
+    //             new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
+    //         ];
 
-            const file = new Blob(data);
+    //         const file = new Blob(data);
 
-            //show native save dialog
-            let {canceled, filePath} = await dialog.showSaveDialog(WIN,{title: 'Save segmentation', defaultPath: defaultPath }) 
+    //         //show native save dialog
+    //         let {canceled, filePath} = await dialog.showSaveDialog(WIN,{title: 'Save segmentation', defaultPath: defaultPath }) 
             
-            if( !canceled && filePath !== "" ){
+    //         if( !canceled && filePath !== "" ){
                 
-                var reader = new FileReader()
+    //             var reader = new FileReader()
 
-                reader.onload = function(){
-                    var buffer = new Buffer.from(reader.result)
+    //             reader.onload = function(){
+    //                 var buffer = new Buffer.from(reader.result)
                     
-                    fs.writeFile(filePath, buffer, {}, (err, res) => {
-                        if(err){
-                            console.error(err)
-                            return
-                        }
-                        console.log('nifti saved')
-                    })
-                }
+    //                 fs.writeFile(filePath, buffer, {}, (err, res) => {
+    //                     if(err){
+    //                         console.error(err)
+    //                         return
+    //                     }
+    //                     console.log('nifti saved')
+    //                 })
+    //             }
 
-                reader.readAsArrayBuffer(file)
+    //             reader.readAsArrayBuffer(file)
             
-            }
+    //         }
 
-            return;
+    //         return;
             
            
 
-            // const file = new Blob(data);
+    //         // const file = new Blob(data);
 
-            // const element = document.createElement("a");
-            // element.href = URL.createObjectURL(file);
-            // element.download = "Segmentation.nii";
-            // element.click();
+    //         // const element = document.createElement("a");
+    //         // element.href = URL.createObjectURL(file);
+    //         // element.download = "Segmentation.nii";
+    //         // element.click();
 
 
-        }
+    //     }
 
   }
  

@@ -10,6 +10,7 @@ const isDevelopment = process.env.NODE_ENV !== 'production'
 //google app API key: AIzaSyDkaPGYJUM_nkQU-8wULe3I_9N9coQpWRw
 //ID: 928322545521-qfej4l500lil2t37ro00edoeva687r5d.apps.googleusercontent.com
 //key: UX-Pl1faEvKdAwNPjgL1s_lu
+const path = require('path')
 
 const { dialog } = require('electron')
 var authWin = null
@@ -17,6 +18,9 @@ var appWin = null
 var authReloadAvailable = false
 
 import { authService } from '@/services'
+const fs = require('fs');
+
+var {execFile, spawn} = require("child_process")
 
 var _profile = null
 
@@ -48,7 +52,128 @@ ipcMain.on( "logoutUser", async ( event ) => {
 
 
 
+ipcMain.handle('convertFolderToNifti', async (event, source, destination, options)=>{
+    console.log(options)
+    let dmc2niixArgs = [];
 
+    if(options.gzCompress){
+        dmc2niixArgs.push('-z', 'y')
+    }
+
+    if(options.ignoreLocalizer){
+      dmc2niixArgs.push('-i', 'y')
+    }
+
+   
+    //const sysApp = app.getAppPath()
+    //const sysTemp = app.getPath('temp')
+    //const sysHome = app.getPath('home') //user's personal folder
+    //const sysUserData = app.getPath('userData') //current user's this application folder (right place to store application data ) 
+    //const sysAppData = app.getPath('appData') //current user applications folder
+
+    // let temp;
+    
+    // try {
+
+    //   let t = 0;
+    //   while (t<3) {
+    //     //generate a temporary folder to store files to convert
+    //     let temporaryFolder = Math.random().toString(36).substr(2, 9)
+    //     temp = path.join(sysTemp, temporaryFolder)
+        
+    //     if (!fs.existsSync(temp)){
+    //       fs.mkdirSync(temp)
+    //       break;
+    //     }
+
+    //     t++;
+    //   }
+    // } catch (error) {
+    //   //create folder in user's home folder
+    //   temp = path.join(sysTemp, Math.random().toString(36).substr(2, 9))
+    //   if (!fs.existsSync(temp)){
+    //     fs.mkdirSync(temp)
+    //   }
+    // }
+    
+    try {
+      if (!fs.existsSync(source)){
+        fs.mkdirSync(source)
+      }
+    } catch (error) {
+      //warn user that convertion failed
+      return error
+    }
+    
+    try {
+      if (!fs.existsSync(destination)){
+        fs.mkdirSync(destination)
+      }
+    } catch (error) {
+      //warn user that convertion failed
+      return error
+    }
+      
+
+
+    let dcm2niixLib = ''
+
+    //check which system we are runnimg this so we can choose the right script of dcm2niix
+    if (/^win/i.test(process.platform)) {
+      //windows should always return "win32" but in future might return something diferent like win64, winARP, etc.
+      dcm2niixLib = 'dcm2nii_win_batch.exe'
+    } else if ( process.platform === 'darwin') {
+      // macos
+      dcm2niixLib = 'dcm2niix_mac'
+    }else{
+      //linux and other systems
+      dcm2niixLib = 'dcm2niix_lnx'
+    }
+    
+    let scriptFullPAth;
+    if (isDevelopment) {
+      scriptFullPAth =  path.join(__dirname, '..', 'extraResources', dcm2niixLib)
+    }else{
+      scriptFullPAth =  path.join(process.resourcesPath, 'extraResources', dcm2niixLib)
+    }
+
+    
+    
+    // execFile( scriptFullPAth, ['-z', 'y', '-o', `${temp}`, `${sourceFolderArray}`],  (error, stdout, stderr) =>{
+    //   console.log(error)
+    //   console.log(stderr)
+    //   console.log(stdout)
+    // });
+  
+    //add aditional parameters
+    dmc2niixArgs.push('-y','y', '--progress', 'y', '-o', `${destination}`, `${source}`)
+
+    const dcm2niix = spawn(scriptFullPAth, dmc2niixArgs);
+
+    dcm2niix.stdout.on('data', (data) => {
+      console.log(`${data}`);
+      event.sender.send('convertProgress', `${data}`)
+    });
+    
+    dcm2niix.stderr.on('data', (data) => {
+      console.error(`stderr: ${data}`);
+    });
+    
+    dcm2niix.on('close', (code) => {
+      console.log(`child process exited with code ${code}`);
+    });
+
+
+
+  return null
+})
+
+
+ipcMain.handle('convertFilesToNifti', async (event, sourceFilesArray)=>{
+  const files = sourceFilesArray
+  const temp = app.getAppPath()
+  return sourceFilesArray
+})
 
 
 

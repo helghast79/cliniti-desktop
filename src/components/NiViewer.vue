@@ -3527,10 +3527,12 @@ main{
         overflow-y: auto;
         border-top: 1px solid #9bd0f9;
         overflow-x: hidden;
-        height: calc(100vh - 440px);
+        height: calc(100vh - 320px);
         margin-right: -5px;
         margin-left: -5px;
         align-content: baseline;
+        border: 1px solid darkgray;
+        padding: 6px;
     }
     .seg-layers{
         position: relative;

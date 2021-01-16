@@ -11,7 +11,7 @@
 
           <b-navbar-nav class="ml-auto">
               
-
+              <NavDropdownFile v-if="currentRouteName === 'NiftiViewer'"></NavDropdownFile>
               <NavDropdownSegmentation v-if="currentRouteName === 'NiftiViewer'"></NavDropdownSegmentation>
               <NavDropdownAI v-if="currentRouteName === 'NiftiViewer'"></NavDropdownAI>
               <NavDropdownTools v-if="currentRouteName === 'NiftiViewer'"></NavDropdownTools>
@@ -46,12 +46,14 @@
 
 
 <script>
+  import NavDropdownFile from '@/components/NavDropdownFile.vue'
   import NavDropdownSegmentation from '@/components/NavDropdownSegmentation.vue'
   import NavDropdownAI from '@/components/NavDropdownAI.vue'
   import NavDropdownTools from '@/components/NavDropdownTools.vue'
   import NavDropdownOptions from '@/components/NavDropdownOptions.vue'
   import NavDropdownHelp from '@/components/NavDropdownHelp.vue'
   import ProfileModal from '@/components/ProfileModal.vue'
+  
   
 
   const { remote, ipcRenderer } = window.require('electron')
@@ -60,6 +62,7 @@
 export default {
   name: 'MenuToolBar',
   components:{
+    NavDropdownFile,
     NavDropdownSegmentation,
     NavDropdownAI,
     NavDropdownTools,

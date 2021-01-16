@@ -4,6 +4,13 @@
 
 
 module.exports = {
+  // devServer: {
+  //     disableHostCheck: true,
+  //     port: 8080,
+  //     public: '0.0.0.0:8080'
+  // },
+  publicPath: process.env.NODE_ENV === 'production' ? './' : '/',
+  // publicPath: "/",
   // configureWebpack: {
   //     plugins: [
   //           new webpack.IgnorePlugin({
@@ -12,12 +19,23 @@ module.exports = {
   //           })
   //         ]
   // },
-
   pluginOptions: {
     electronBuilder: {
       // List native deps here if they don't work
       externals: ['keytar', 'os'],
-      nodeIntegration: true //to allow fs and other node_modules
+      nodeIntegration: true, //to allow fs and other node_modules
+      builderOptions: {
+        productName: 'Clinity',
+        extraResources: [
+          {
+            from: "./extraResources/",
+            to: "extraResources",
+            filter: [
+              "**/*"
+            ]
+          }
+        ]
+      },
     },
     webpackBundleAnalyzer: {
       openAnalyzer: false
