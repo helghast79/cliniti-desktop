@@ -124,8 +124,25 @@ ipcMain.handle('convertFolderToNifti', async (event, source, destination, option
     
   console.log(path.join(source))
  
+  //organize all files found under study -> series -> instance in an object with the file paths to each instance
+  let i = 0;
   fs.readdirSync( path.join(source)).forEach(file => {
-    console.log(file);
+    
+    const dicomFileAsBuffer = fs.readFileSync(path.join(source, file))
+
+    try {
+      const dataSet = dicomParser.parseDicom( dicomFileAsBuffer)
+      
+      const instance = dataSet.string('x00080018')
+      const series = dataSet.string('x0020000d')
+      const study = dataSet.string('x0020000e')
+
+      if(i<2) console.log(study, series, instance);
+      i++
+    } catch (error) {
+      //console.log(file, ' is not a dicom', error)
+    }
+    
     //getSeriesInstanceUIDFromFile()
   });
 return;
