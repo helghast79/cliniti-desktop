@@ -16,7 +16,7 @@
 
 <script>
     
-    import NiViewer from '@/components/NiViewer.vue'
+    import NiViewer from '@/components/NiViewer_2.vue'
     //import { dataService } from "@/services"
     //import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
     //import OhifViewer from '@/components/OhifViewer.vue'

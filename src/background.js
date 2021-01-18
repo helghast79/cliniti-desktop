@@ -121,48 +121,105 @@ function parseByteArray(byteArray){
 
 
 ipcMain.handle('convertFolderToNifti', async (event, source, destination, options)=>{
-    
-  console.log(path.join(source))
- 
+  const {performance} = require('perf_hooks');
+  var t0 = performance.now()
+
   //organize all files found under study -> series -> instance in an object with the file paths to each instance
-  let i = 0;
+  const imageIds = {}
+  //let i = 0;
   fs.readdirSync( path.join(source)).forEach(file => {
     
     const dicomFileAsBuffer = fs.readFileSync(path.join(source, file))
 
     try {
-      const dataSet = dicomParser.parseDicom( dicomFileAsBuffer)
+      const dataSet = dicomParser.parseDicom( dicomFileAsBuffer, {untilTag: 'x0020000e'})
       
-      const instance = dataSet.string('x00080018')
-      const series = dataSet.string('x0020000d')
-      const study = dataSet.string('x0020000e')
+      const instanceID = dataSet.string('x00080018')
+      const seriesID = dataSet.string('x0020000d')
+      const studyID = dataSet.string('x0020000e')
+      
+      if(!studyID || !seriesID) return 
 
-      if(i<2) console.log(study, series, instance);
-      i++
+      if( !imageIds[studyID]){
+        imageIds[studyID] = {}
+      }
+      
+      const thisStudy = imageIds[studyID]
+
+      if( !thisStudy[seriesID]){
+        thisStudy[seriesID] = {}
+      }
+
+      const thisSeries = thisStudy[seriesID]
+
+      if( !thisSeries[instanceID]){
+        thisSeries[instanceID] = {
+          filePath: path.join(source, file),
+          originalName: file.substr(0, file.lastIndexOf('.')) || file
+          //add more meaningful properties if needed
+        }
+      }
     } catch (error) {
       //console.log(file, ' is not a dicom', error)
     }
     
-    //getSeriesInstanceUIDFromFile()
   });
-return;
 
-  //with med-img-reader ------------------------
-  const medImgReader = new MedImgReader();
+  for( const studyId of Object.keys(imageIds) ){
+    const study = imageIds[studyId]
+    
+    for( const seriesId of Object.keys(study) ){
+      const series =  study[seriesId]
+
+
+      const tempFolder = path.join(app.getPath("temp"), `_clinity_${Math.random().toString(36).substr(2, 9)}`);
+     
+      fs.mkdirSync(tempFolder)
+
+      const firstImage = series[ Object.keys(series)[0] ]
+
+      Object.keys(series).forEach( instanceId => {
+        fs.copyFileSync( series[instanceId].filePath, path.join(tempFolder, `${instanceId}.dcm` ) )
+      })
+
+      
+
+      //copy images to temp folder
+      // let allCopies = []
+      // Object.keys(series).forEach(
+      //   instanceId => {
+      //     allCopies.push(
+      //       copyFilePromise( series[instanceId].filePath, path.join(tempFolder, `${instanceId}.dcm` ) )
+      //     )
+      //   }
+      // )
+
+      // //wait till all files are copied
+      // await Promise.all(allCopies)
+
+        const medImgReader = new MedImgReader();
+
+        medImgReader.SetDirectory(tempFolder);
+        medImgReader.ReadDICOMDirectory();
+
+        const medImgWriter = new MedImgReader();
+        
+        medImgWriter.SetInput(medImgReader.GetOutput());
+        medImgWriter.SetFilename( path.join(destination, `${firstImage.originalName}.nii.gz`));
+        medImgWriter.WriteImage();
+        
+        fs.rmdirSync(tempFolder, {recursive: true})
+    
+      
+    }
+  }
+
+  var t1 = performance.now()
+
+  console.log('time to execute: ', (t1 - t0), "milliseconds.")
+
   
-  medImgReader.SetDirectory(source);
-  medImgReader.ReadDICOMDirectory();
-
-  var image = medImgReader.GetOutput();
-  console.log('image:',image)
-
-
-const medImgWriter = new MedImgReader();
-
-medImgWriter.SetInput(image);
-medImgWriter.SetFilename( path.join(destination, 'testmedimgreader.nii'));
-medImgWriter.WriteImage();
-
+return;
 
   //---------------------------------------------
     // let dmc2niixArgs = [];
@@ -235,7 +292,7 @@ medImgWriter.WriteImage();
     //   console.log(`child process exited with code ${code}`);
     // });
 
-  return null
+  //return null
 })
 
 
