@@ -212,7 +212,8 @@ export default {
                      
                     try {
                         cornerstone.loadAndCacheImage(imageIdObject.url).then(function(image) {
-
+window.imageIdObject = imageIdObject
+window.cornerstone = cornerstone
                             const numberOfSlices = cornerstone.metaData.get('multiFrameModule', imageIdObject.url).numberOfFrames;
                             
                             const stack = {
