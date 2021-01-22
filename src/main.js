@@ -86,7 +86,7 @@ Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
 import 'vue-resize/dist/vue-resize.css'
 import '@/assets/sass/styles.scss'
 
-new Vue({
+window.Vue = new Vue({
   store,
   router,
   render: h => h(App),

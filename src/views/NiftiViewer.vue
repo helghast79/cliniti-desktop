@@ -1,5 +1,5 @@
 <template>
-   <div class="container-nifti">
+   <div ref="containerNifti" class="container-nifti">
    
         <NiViewer></NiViewer>
 

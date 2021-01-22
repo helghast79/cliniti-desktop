@@ -103,8 +103,8 @@ export default {
     // Enable Canvas
     this.canvas = this.$refs.canvas;
     cornerstone.enable(this.canvas)//, {
-    //  renderer: "webgl"
-    //});
+    // //  renderer: "webgl"
+    // //});
 
     //cornerstoneTools.init()
 

@@ -119,30 +119,19 @@ function arrayTransformAuto(data, rows, cols, reverse=false){
 
 
 
-// function rot90CSS(){
+function rot90CSS(){
+    rotationCSS+= 90
+    if (rotationCSS==360){rotationCSS = 0}
+    changeCSSTransform()
     
-//     rotationCSS+= 90
-//     if (rotationCSS==360){rotationCSS = 0}
-//     changeCSSTransform()
-    // if (thectx.canvasHeight!=thectx.canvasWidth){
-    //     if (rotationCSS==90 || rotationCSS==270){
-    //         var wrapper = document.getElementById("wrapper")
-    //         wrapper.style.top = String(Math.round((thectx.canvasWidth-thectx.canvasHeight)/2)+8)+"px"
-    //         wrapper.style.left = String(Math.round((thectx.canvasHeight-thectx.canvasWidth)/2)+8)+"px"
-    //     }
-    //     else{
-    //         var wrapper = document.getElementById("wrapper")
-    //         wrapper.style.top = "8px"
-    //         wrapper.style.left = "8px"
-    //     }
-    // }
-//     fitToScreen()
-//  }
+    fitToScreen()
+    requestAnimationFrame(simpleDraw)
+ }
 
 function mirrorCSS(){
-
     mirrorActivated=!mirrorActivated
     changeCSSTransform()
+    requestAnimationFrame(simpleDraw)
 }
 
 function changeCSSTransform(mirrorX = null, mirrorY = null){
@@ -766,4 +755,64 @@ function resizingPointerAnimationShrink() {
     if (resizingAct){
         requestAnimationFrame(resizingPointerAnimationShrink);
     }
+}
+
+
+
+
+function changeWindowing(min, max, radiological=false, changeInputs=true){
+    
+    if (radiological){
+        //means min = windowWidth and max = windowLevel
+        intensBaseline = max-(min/2)
+        intensDiv = min/255
+    }
+    
+    else{
+        intensBaseline = min;
+        intensDiv = (max-min)/255;
+    }
+
+    if (changeInputs){
+
+        if (radiological){
+            //then need to get the real min and max values
+            min = intensBaseline
+            max = (intensDiv*255)+min
+        }
+    }
+    requestAnimationFrame(simpleDrawCanvas)
+}
+
+
+
+//Miguel: added this to check if webgl is available to use
+function webgl_detect(return_context)
+{
+    if (!!window.WebGLRenderingContext) {
+        var canvas = document.createElement("canvas"),
+             names = ["webgl2", "webgl", "experimental-webgl", "moz-webgl", "webkit-3d"],
+           context = false;
+
+        for(var i=0;i< names.length;i++) {
+            try {
+                context = canvas.getContext(names[i]);
+                if (context && typeof context.getParameter == "function") {
+                    // WebGL is enabled
+                    if (return_context) {
+                        // return WebGL object if the function's argument is present
+                        return {name:names[i], gl:context};
+                    }
+                    // else, return just true
+                    return true;
+                }
+            } catch(e) {}
+        }
+
+        // WebGL is supported, but disabled
+        return false;
+    }
+
+    // WebGL not supported
+    return false;
 }

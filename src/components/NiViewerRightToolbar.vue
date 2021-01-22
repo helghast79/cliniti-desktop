@@ -277,33 +277,6 @@ export default {
     }
   },
   methods:{
-      mirrorCanvasVertical(){
-           mirrorCSS()
-      },
-      rotateCanvasCCW(){
-            window.rotationCSS-= 90
-            if (window.rotationCSS===-90){
-                window.rotationCSS = 270
-            }
-            window.changeCSSTransform()
-            window.fitToScreen()
-            window.centerImageAndFitToAvailableSpace()
-      },
-      rotateCanvasReset(){
-        window.rotationCSS = 0
-        window.changeCSSTransform()
-        window.fitToScreen()
-        window.centerImageAndFitToAvailableSpace()
-      },
-      rotateCanvasCW(){
-        window.rotationCSS+= 90
-        if (window.rotationCSS===360){
-            window.rotationCSS = 0
-        }
-        window.changeCSSTransform()
-        window.fitToScreen()
-        window.centerImageAndFitToAvailableSpace()
-      },
       predictSliceAbove(){
           window.predictSliceAbove()
       },

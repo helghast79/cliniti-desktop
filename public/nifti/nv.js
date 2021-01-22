@@ -2519,10 +2519,9 @@ function draw(vis_canvas, posx, posy){
 
 
 function adjustWindowning(value) {
-    var x = (value-intensBaseline)/intensDiv;
     //if (x > 255) { x = 255 }
     //if (x < 0) { x = 0 }
-    return x
+    return (value-intensBaseline)/intensDiv
 }
 
 function drawCanvas(myctx) {
@@ -2532,31 +2531,32 @@ function drawCanvas(myctx) {
     }
     
     //var a = Date.now()
-    
-    pr_ctx.imageSmoothingEnabled = false;
-    vis_ctx.imageSmoothingEnabled = false;
 
-    var canvas = myctx.canvas;
-    var slice = myctx.slider.value;
-    var typedData = myctx.typedData;
+    let slice = myctx.slider.value;
+    let typedData = myctx.typedData;
     // get nifti dimensions
-    var cols = thectx.cols;
-    var rows = thectx.rows;
+    let cols = thectx.cols;
+    let rows = thectx.rows;
+
+    let canvasWidth = bg_canvas.width
+    let canvasHeight = bg_canvas.height
+
     // set canvas dimensions to nifti slice dimensions
-    canvas.width = cols;
-    canvas.height = rows;
+    // canvas.width = cols;
+    // canvas.height = rows;
 
     // make canvas image data
-    var ctx = canvas.getContext("2d");
-    var canvasImageData = new ImageData(thectx.cols, thectx.rows)
+    let canvasImageData = new ImageData(cols, rows)
     //ctx.createImageData(cols, rows);
 
     // offset to specified slice
-    var sliceSize = cols * rows;
-    var sliceOffset = sliceSize * slice;
+    let sliceSize = cols * rows;
+    let sliceOffset = sliceSize * slice;
     // draw pixels
 
-    var canvasImageData2 = canvasImageData.data
+    let canvasImageData2 = canvasImageData.data
+
+    let rowOffset, offset, value, intensityValue, offsetMult4
 
     if (softSlice.draw){
         typedData = softSlice.createOneSlice()
@@ -2564,13 +2564,13 @@ function drawCanvas(myctx) {
     }
 
     for (let row = 0; row < rows; row++) {
-        let rowOffset = row * cols;
+        rowOffset = row * cols;
         for (let col = 0; col < cols; col++) {
-            let offset = sliceOffset + rowOffset + col;
-            let value = typedData[offset];
+            offset = sliceOffset + rowOffset + col;
+            value = typedData[offset];
 
-            let intensityValue = adjustWindowning(value);
-            let offsetMult4 = (rowOffset + col) * 4
+            intensityValue = adjustWindowning(value);
+            offsetMult4 = (rowOffset + col) * 4
             canvasImageData2[offsetMult4] = intensityValue;
             canvasImageData2[offsetMult4 + 1] = intensityValue;
             canvasImageData2[offsetMult4 + 2] = intensityValue;
@@ -2584,17 +2584,31 @@ function drawCanvas(myctx) {
     
 
     if (interpolActive){
-        ctx.imageSmoothingQuality = "high" //baseline is "low". High looks better
+        bg_ctx.imageSmoothingEnabled       = true;
+        bg_ctx.imageSmoothingQuality = 'medium' //baseline is "low". High looks better
     }
     else{
-        ctx.imageSmoothingEnabled= false;
+        bg_ctx.imageSmoothingEnabled       = false;
     }
+    bg_ctx.webkitImageSmoothingEnabled =  bg_ctx.imageSmoothingEnabled;
+    bg_ctx.mozImageSmoothingEnabled    =  bg_ctx.imageSmoothingEnabled;
+    bg_ctx.msImageSmoothingEnabled     =  bg_ctx.imageSmoothingEnabled;
+    bg_ctx.oImageSmoothingEnabled      =  bg_ctx.imageSmoothingEnabled;
 
-    ctx.scale(scaleValue, scaleValue);
-    ctx.drawImage(uns_canvas, translationX, translationY);
+    bg_ctx.clearRect(0, 0, canvasWidth, canvasHeight)
+    bg_ctx.scale(scaleValue, scaleValue);
+    bg_ctx.drawImage(uns_canvas, translationX, translationY);
+    bg_ctx.setTransform(1, 0, 0, 1, 0, 0)
+   
+    
+   
+
+    //shortShowMPR()
 
     visualizeMaskData();
     draw(vis_canvas, posx, posy);
+
+
 }
 
 function initIntensityOnFirstLoad(imageData){
@@ -2611,8 +2625,10 @@ function initIntensityOnFirstLoad(imageData){
     if (min<-1024){
         min = -1024
     }
-    intensBaseline = min;
-    intensDiv = (max-min)/255;
+
+    changeWindowing(min, max)
+    //intensBaseline = min;
+    //intensDiv = (max-min)/255;
 
     if (startUpConditions.intensBaseline){
         intensBaseline = startUpConditions.intensBaseline
@@ -2623,6 +2639,40 @@ function initIntensityOnFirstLoad(imageData){
             startUpConditions.intensDiv = false
         }
     }
+
+    if (startUpConditions.rot180){
+        rot90CSS()
+        rot90CSS()
+    }
+    if (startUpConditions.mirror){
+        mirrorCSS()
+    }
+    
+    // var max = 0;
+    // var min = 0;
+    // for (var i = 0; i<imageData.length;i++){ 
+    //     if (imageData[i]>max){ 
+    //         max = imageData[i];
+    //     }
+    //     if (imageData[i]<min){ 
+    //         min = imageData[i];
+    //     }
+    // }
+    // if (min<-1024){
+    //     min = -1024
+    // }
+    // intensBaseline = min;
+    // intensDiv = (max-min)/255;
+
+    // if (startUpConditions.intensBaseline){
+    //     intensBaseline = startUpConditions.intensBaseline
+    //     startUpConditions.intensBaseline = false
+
+    //     if (startUpConditions.intensDiv){
+    //         intensDiv = startUpConditions.intensDiv
+    //         startUpConditions.intensDiv = false
+    //     }
+    // }
 }
 
 
@@ -2644,9 +2694,9 @@ function resizeCanvas(heightInPixels, widthInPixels){
         let pixDim1 = thectx.niftiHeader.pixDims[1]
         let pixDim2 = thectx.niftiHeader.pixDims[2]
         if (pixDim1!=pixDim2){
-            console.log("uneven pixdims")
+            //console.log("uneven pixdims")
             let ratioPixDims = pixDim1/pixDim2
-            console.log(ratioPixDims)
+            //console.log(ratioPixDims)
             ratioColsRows/=ratioPixDims
         }
     }
@@ -2669,10 +2719,6 @@ function resizeCanvas(heightInPixels, widthInPixels){
             H = Math.floor(W * ratioColsRows);
         }
 
-        thectx.canvasHeight = H;
-        thectx.canvasWidth = W;
-
-
     }else{
         maxWidth = viewportCol.clientWidth - 30 
         maxHeight = viewportCol.clientHeight 
@@ -2684,12 +2730,12 @@ function resizeCanvas(heightInPixels, widthInPixels){
             W = maxWidth;
             H = Math.floor(W * ratioColsRows);
         }
-
-        thectx.canvasHeight = H;
-        thectx.canvasWidth = W;
     }
 
+    thectx.canvasHeight = H*zoom;
+    thectx.canvasWidth = W*zoom;
     
+
     // if (rotationCSS==90 || rotationCSS==270){
     //     H = maxWidth; //window.innerHeight-wrapperTopPosition-5
     //     W = Math.floor(H / ratioColsRows); //min 
@@ -2771,18 +2817,18 @@ function resizeCanvas(heightInPixels, widthInPixels){
    
     bg_canvas.style.height = String(thectx.canvasHeight)+"px";
     bg_canvas.style.width = String(thectx.canvasWidth)+"px";
-    bg_canvas.style.left = String(wrapperLeft)+"px";
-    bg_canvas.style.top = String(wrapperTop)+"px";
+    //bg_canvas.style.left = String(wrapperLeft)+"px";
+    //bg_canvas.style.top = String(wrapperTop)+"px";
     
     pr_canvas.style.height = String(thectx.canvasHeight)+"px";
     pr_canvas.style.width = String(thectx.canvasWidth)+"px";
-    pr_canvas.style.left = String(wrapperLeft)+"px";
-    pr_canvas.style.top = String(wrapperTop)+"px";
+    //pr_canvas.style.left = String(wrapperLeft)+"px";
+    //pr_canvas.style.top = String(wrapperTop)+"px";
         
     vis_canvas.style.height = String(thectx.canvasHeight)+"px";
     vis_canvas.style.width = String(thectx.canvasWidth)+"px";
-    vis_canvas.style.left = String(wrapperLeft)+"px";
-    vis_canvas.style.top = String(wrapperTop)+"px";
+    //vis_canvas.style.left = String(wrapperLeft)+"px";
+    //vis_canvas.style.top = String(wrapperTop)+"px";
 
     
     

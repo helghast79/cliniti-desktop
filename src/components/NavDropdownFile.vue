@@ -18,7 +18,7 @@
                 <div  class="form-inline">
                     <span class="on-state d-flex align-items-center">
                         <div><i class="fas fa-save"></i></div>
-                        <label title="Rotate 90º right" class="ml-3">Save Segmentation</label>
+                        <label title="Save Segmentation" class="ml-3">Save Segmentation</label>
                     </span>
                 </div>
             </div>

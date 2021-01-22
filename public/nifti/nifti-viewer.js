@@ -1017,7 +1017,7 @@ function toggleDeepgrow(){
 
 
 function centerImageAndFitToAvailableSpace(){
-   
+    return;
     //find correct scale to not crop the image
     const viewportCol = document.getElementById("viewport");
     const maxWidth = viewportCol.clientWidth 
