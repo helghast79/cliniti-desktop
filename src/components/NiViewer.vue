@@ -254,65 +254,66 @@ export default {
             let x = parseInt(evt.deltaY);
             let scaleValueOld = scaleValue;
             
-           
+           let prevZoom = window.zoom
+
             if (x<0){
-                // scaleValue*=1.15;
-                // if (scaleValue>1000){scaleValue = 1000}
-                window.zoom *= 1.15;
+                window.zoom *= 1.15
+                
                 if (window.zoom > 1000){
                     window.zoom = 1000
                 }
-
-                // window.thectx.canvas.height = window.thectx.canvas.height*1.1
-                // window.thectx.canvas.width = window.thectx.canvas.width*1.1
             }
             else{
-                // scaleValue/=1.15;
-                // if (scaleValue<0.1){scaleValue = 0.1}
-                
-                window.zoom /= 1.15;
+                window.zoom /= 1.15
+
                 if (window.zoom < 0.1){
                     window.zoom = 0.1
                 }
-
-                // window.thectx.canvas.height = window.thectx.canvas.height/1.1
-                // window.thectx.canvas.width = window.thectx.canvas.width/1.1
             }
 
+            const zoomDif = window.zoom / prevZoom
             
-            
+            //abort when zoom is at max or min values
+            if (zoomDif === 1){
+                return 
+            }
+
+            //scaleValue was used to scale the image, this was droped because of image resampling problems
+            //for this reason, I'm forcing it to always be = 1
             scaleValue = 1;
             scaleValueOld = 1;
             
-            
-            const mousePos = window.getMousePos(window.vis_canvas, evt);
             const rect = window.vis_canvas.getBoundingClientRect();
 
-            let canvasX = evt.x - rect.left
-            let canvasY = evt.y - rect.top
-
-            let dx = canvasX * window.zoom
-            let dy = canvasY * window.zoom
+            //if zoom increases -> x<0 -> the correction will be to translate the canvas to the negative direction
+            const sig = x/Math.abs(x)
             
-            const sig = x/Math.abs(x) //if zoom increases -> x<0 -> the correction will be to translate the canvas to the negative direction
+            //canvas element (it holds the real canvas, has a absolute position but 0 width and height ??)
+            let dg = document.getElementById('draggableCanvas')
+
+            let zoomCenterX, zoomCenterY
             
-           
+            //consider image center when cursor is not over the image
+            if( !window.mouse_over_canvas ){
+                zoomCenterX = rect.width/2
+                zoomCenterY = rect.height/2
+            }else{
+                //or the actual cursor location 
+                zoomCenterX = evt.x - dg.offsetLeft
+                zoomCenterY = evt.y - dg.offsetTop
+            }
 
-            let draggableCanvas = document.getElementById('draggableCanvas')
+            //the diference between the zoom center before and after zoom applied minus a constant correction (prob. padding related)
+            const corrX = zoomCenterX - (zoomDif * zoomCenterX ) - (2 * sig) //why 2 and 8 ??
+            const corrY = zoomCenterY - (zoomDif * zoomCenterY ) - (8 * sig) //why 2 and 8 ??
 
-            //draggableCanvas.style.top = String(draggableCanvas.offsetTop + sig*dy) + "px"
-            //draggableCanvas.style.left = String(draggableCanvas.offsetLeft + sig*dx) + "px"
-
-
-            //console.log(evt.clientX, evt.clientY, rect.left, rect.top, `x: ${evt.clientX - rect.left} y: ${evt.clientY - rect.top}`)
-
-
-            // window.posx = mousePos.x;
-            // window.posy = mousePos.y;
-            // window.translationX -= window.posx * (1/scaleValueOld-1/scaleValue);
-            // window.translationY -= window.posy * (1/scaleValueOld-1/scaleValue);
+            //actually zoom the cnavas
             fitToScreen()
             drawCanvas(window.thectx); 
+
+            //now correct the canvas position to maintain as much as possible the cursor center image pixel in place
+            dg.style.top = String(dg.offsetTop + corrY) + "px"
+            dg.style.left = String(dg.offsetLeft + corrX) + "px"
         }
     },
     visCanvasMouseEnter(evt){
@@ -395,7 +396,7 @@ export default {
         }
     },
     visCanvasMouseDown(evt){
-        console.log(evt.button)
+        console.log(evt.x, evt.y)
       if( !this.imageLoaded){
            return;
         }
@@ -493,6 +494,12 @@ export default {
     },
     visCanvasMouseMove(evt){
       if(!this.imageLoaded) return
+
+        const draggableCanvas = document.getElementById('draggableCanvas')
+        const rect = draggableCanvas.getBoundingClientRect();
+
+        //console.log(evt.clientX, evt.clientY, rect.left, rect.top, `x: ${evt.clientX - rect.left} y: ${evt.clientY - rect.top}`)
+
 
       if( !window.MPRActivated){
       

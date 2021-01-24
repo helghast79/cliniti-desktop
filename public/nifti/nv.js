@@ -2735,6 +2735,8 @@ function resizeCanvas(heightInPixels, widthInPixels){
     thectx.canvasHeight = H*zoom;
     thectx.canvasWidth = W*zoom;
     
+    let draggableCanvas = document.getElementById('draggableCanvas')
+         
 
     // if (rotationCSS==90 || rotationCSS==270){
     //     H = maxWidth; //window.innerHeight-wrapperTopPosition-5
