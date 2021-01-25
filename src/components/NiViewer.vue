@@ -224,7 +224,7 @@ export default {
       }
     },
     visCanvasDragEnter(evt){
-        console.log(evt)
+      
     },
     visCanvasMouseWheel(evt){
         
@@ -396,7 +396,7 @@ export default {
         }
     },
     visCanvasMouseDown(evt){
-        console.log(evt.x, evt.y)
+     
       if( !this.imageLoaded){
            return;
         }
@@ -497,9 +497,6 @@ export default {
 
         const draggableCanvas = document.getElementById('draggableCanvas')
         const rect = draggableCanvas.getBoundingClientRect();
-
-        //console.log(evt.clientX, evt.clientY, rect.left, rect.top, `x: ${evt.clientX - rect.left} y: ${evt.clientY - rect.top}`)
-
 
       if( !window.MPRActivated){
       
@@ -706,6 +703,7 @@ export default {
       }
       window.modelPrediction
       window.mirrorActivated = false
+      window.mirrorHorizontalActivated = false
       window.windowedImageDataPredicting = false
       window.mousePos
 
@@ -1029,7 +1027,6 @@ export default {
 
           if (evt.key == "p"){
               var NewMousePos = mousePosMatrix(window.matrixGlobal, window.mousePosGlobal[0],window.mousePosGlobal[1],window.mousePosGlobal[2])
-              //console.log(NewMousePos)
           }
 
           if (window.mouse_over_canvas && evt.key == "1"){
@@ -1348,6 +1345,7 @@ export default {
                 window.initIntensityOnFirstLoad(thisslice);
 
                 window.mirrorActivated = false
+                window.mirrorHorizontalActivated = false
                 window.rotationCSS = 0
                 window.changeCSSTransform()
               }
@@ -2572,8 +2570,7 @@ export default {
 
       //click in color layer to choose new color (don't need to do anything because it's default behaviour)
       $('#seg-layers-div').on('click', '.color-picker', function(e){
-          e.stopPropagation();
-          // console.log( $(this).parent().find('input.color-picker'));
+          e.stopPropagation()
           // $(this).parent().find('input.color-picker').trigger('input');
           
       });
@@ -3080,13 +3077,6 @@ export default {
         $('#maxSliceAiThrText').val(window.thrSliderSliceMax)
 
 
-
-        // console.log('seg list', segList);
-        // if( segList.length ){
-        //     showLoadSegmentationDialog()
-        // }
-
-
         //turn threshold range on by default
         if( !$('#threshChBox').is(":checked")){    
             $('#threshChBox').prop("checked", true)  
@@ -3119,7 +3109,7 @@ export default {
       event.preventDefault()
       let dropFiles = event.dataTransfer.files
       // this.$refs.file.files = event.dataTransfer.files;
-        console.log(dropFiles)
+      
       if(dropFiles && dropFiles.length){
         dropFiles.forEach(file => {
           if (file.name.includes(".nii")){

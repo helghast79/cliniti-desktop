@@ -30,18 +30,6 @@
                 </div>
             </div>
       </b-dropdown-item>
-
-       <b-dropdown-item @click.native.capture.stop="rotateCanvasReset">
-            <div class="mb-1">
-                <div  class="form-inline">
-                    <span class="on-state d-flex align-items-center">
-                        <div><i class="fas fa-circle-notch"></i></div>
-                        <label title="Reset Rotation" class="ml-3">Reset Rotation</label>
-                    </span>
-                </div>
-            </div>
-      </b-dropdown-item>
-
    
     <div role="separator" class="dropdown-divider"></div>
 
@@ -56,6 +44,31 @@
               </div>
           </div>
     </b-dropdown-item>
+    <b-dropdown-item  @click.native.capture.stop="mirrorCanvasHorizontal">
+          <div class="mb-1">
+              <div  class="form-inline">
+                  <span class="on-state d-flex align-items-center">
+                      <div><i class="fas fa-grip-horizontal mr-2"></i></div>
+                      <label title="Mirror Horizontally" class="ml-3">Mirror Horizontally</label>
+                  </span>
+              </div>
+          </div>
+    </b-dropdown-item>
+    
+    <div role="separator" class="dropdown-divider"></div>
+
+    <b-dropdown-item @click.native.capture.stop="canvasReset">
+            <div class="mb-1">
+                <div  class="form-inline">
+                    <span class="on-state d-flex align-items-center">
+                        <div><i class="fas fa-circle-notch"></i></div>
+                        <label title="Reset" class="ml-3">Reset</label>
+                    </span>
+                </div>
+            </div>
+      </b-dropdown-item>
+
+      
      
    
   </b-nav-item-dropdown>
@@ -90,15 +103,28 @@
         window.fitToScreen()
         window.centerImageAndFitToAvailableSpace()
       },
-      rotateCanvasReset(){
-        window.rotationCSS = 0
-        window.changeCSSTransform()
-        window.fitToScreen()
-        window.centerImageAndFitToAvailableSpace()
-      },
       mirrorCanvasVertical(){
-        window.mirrorCSS()
+        if (window.rotationCSS===90 || window.rotationCSS===270){
+          window.mirrorCSSHorizontal()
+        }else{
+          window.mirrorCSS()
+        }
       },
+      mirrorCanvasHorizontal(){
+        if (window.rotationCSS===90 || window.rotationCSS===270){
+          window.mirrorCSS()
+        }else{
+          window.mirrorCSSHorizontal()
+        }
+      },
+      canvasReset(){
+        window.rotationCSS = 0
+        window.mirrorActivated = false;
+        window.mirrorHorizontalActivated = false;
+        changeCSSTransform()
+        window.fitToScreen()
+        requestAnimationFrame(simpleDraw)
+      }
     },
     computed: {
       imageLoaded() {

@@ -59,13 +59,18 @@ function arrayRot90(data, rows, cols){
 }
 function arrayTransformAuto(data, rows, cols, reverse=false){
     //if no transform...
-    if (rotationCSS==0 && !mirrorActivated){
+    if (rotationCSS==0 && !mirrorActivated && !mirrorHorizontalActivated){
         return data
     }
 
     //mirror first if normal and mirror last if it is reverse
     if (mirrorActivated && !reverse){
         data = arrayMirror(data, rows, cols)
+    }
+
+    //mirror first if normal and mirror last if it is reverse
+    if (mirrorHorizontalActivated ){
+        data = arrayFlipUpDown(data, rows, cols)
     }
 
     if (rotationCSS==0 && !reverse){
@@ -133,31 +138,40 @@ function mirrorCSS(){
     changeCSSTransform()
     requestAnimationFrame(simpleDraw)
 }
+function mirrorCSSHorizontal(){
+    mirrorHorizontalActivated=!mirrorHorizontalActivated
+    changeCSSTransform()
+    requestAnimationFrame(simpleDraw)
+}
 
-function changeCSSTransform(mirrorX = null, mirrorY = null){
+function changeCSSTransform(){
     // if(!mirrorX){
     //     //legacy for no parameter function calls
     //     mirrorX = mirrorActivated ? -1 : 1
     //     mirrorY = 1
     // }
 
-    // document.getElementById("bg_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
-    // document.getElementById("pr_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
-    // document.getElementById("vis_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
-    let transX = 0;
-    if (rotationCSS==90 || rotationCSS==270){
-        transX = 0; 
-    }
-    if (mirrorActivated){
-        document.getElementById("bg_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
-        document.getElementById("pr_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
-        document.getElementById("vis_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
-    }
-    else {
-        document.getElementById("bg_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
-        document.getElementById("pr_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
-        document.getElementById("vis_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
-    }
+    const mirrorX = mirrorActivated ? -1 : 1
+    const mirrorY = mirrorHorizontalActivated ? -1 : 1
+
+    document.getElementById("bg_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
+    document.getElementById("pr_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
+    document.getElementById("vis_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
+
+    // let transX = 0;
+    // if (rotationCSS==90 || rotationCSS==270){
+    //     transX = 0; 
+    // }
+    // if (mirrorActivated){
+    //     document.getElementById("bg_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
+    //     document.getElementById("pr_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
+    //     document.getElementById("vis_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
+    // }
+    // else {
+    //     document.getElementById("bg_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
+    //     document.getElementById("pr_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
+    //     document.getElementById("vis_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
+    // }
 }
 
 

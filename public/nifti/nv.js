@@ -2137,84 +2137,110 @@ function getMousePos(vis_canvas, evt){
     var heightDelta = vis_canvas.height/thectx.canvasHeight
     var widthDelta = vis_canvas.width/thectx.canvasWidth
 
+    //normal situation, change this according to rotation, mirror vertical and horizontal
+    const mousePos = {
+        rX: evt.offsetX * widthDelta,
+        rY: evt.offsetY * heightDelta,
+        x: (evt.clientX - rect.left),
+        y: (evt.clientY - rect.top)
+    }
+
     if (thectx.canvasHeight){
         if (rotationCSS==0){
             if (!mirrorActivated){
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x: evt.offsetX*widthDelta,
-                    y: evt.offsetY*heightDelta
-                };
-            }
-            else{
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(rect.left + thectx.canvasWidth +2 -evt.clientX)*widthDelta,
-                    y:(evt.clientY - rect.top -2)*heightDelta
-                };
+                mousePos.x = evt.offsetX * widthDelta
+                mousePos.y = evt.offsetY * heightDelta
+                
+            }else{
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (rect.left + thectx.canvasWidth - evt.clientX) * widthDelta
+                    mousePos.y = (evt.clientY - rect.top) * heightDelta
+                   
+                }else{
+                   
+                    mousePos.x = evt.offsetX * widthDelta
+                    mousePos.y = evt.offsetY * heightDelta
+                }
+                
             }
         }
         if (rotationCSS==90){
             if (!mirrorActivated){
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(evt.clientY - rect.top -2)*heightDelta,
-                    y:(rect.left + thectx.canvasHeight +2 -evt.clientX)*widthDelta
-                };
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (evt.clientY - rect.top) * heightDelta
+                    mousePos.y = (thectx.canvasHeight + rect.left - evt.clientX) * widthDelta
+            
+                }else{
+                    
+                    mousePos.x = (evt.clientY - rect.top) * heightDelta
+                    mousePos.y = (evt.clientX - rect.left) * widthDelta
+                }
+                
             }
             else{
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(rect.top + thectx.canvasWidth +2 -evt.clientY)*heightDelta,
-                    y:(rect.left + thectx.canvasHeight +2 -evt.clientX)*widthDelta
-                };
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (rect.top + thectx.canvasWidth - evt.clientY) * heightDelta
+                    mousePos.y = (thectx.canvasHeight + rect.left - evt.clientX) * widthDelta
+                }else{
+                    
+                    mousePos.x = (rect.top + thectx.canvasWidth - evt.clientY) * heightDelta
+                    mousePos.y = (evt.clientX - rect.left) * widthDelta
+                }
+                
             }
         }
         if (rotationCSS==180){
             if (!mirrorActivated){
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(rect.left + thectx.canvasWidth +2 -evt.clientX)*widthDelta,
-                    y:(rect.top + thectx.canvasHeight +2 -evt.clientY)*heightDelta
-                };
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (rect.left + thectx.canvasWidth - evt.clientX) * widthDelta
+                    mousePos.y = (rect.top + thectx.canvasHeight - evt.clientY) * heightDelta
+                }else{
+                   
+                    mousePos.x = (rect.left + thectx.canvasWidth - evt.clientX) * widthDelta
+                    mousePos.y = (evt.clientY - rect.top) * heightDelta
+                }
+               
             }
             else{
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(evt.clientX - rect.left -2)*widthDelta,
-                    y:(rect.top + thectx.canvasHeight +2 -evt.clientY)*heightDelta
-                };
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (evt.clientX - rect.left ) * widthDelta
+                    mousePos.y = (rect.top + thectx.canvasHeight - evt.clientY) * heightDelta
+                }else{
+                    
+                    mousePos.x = (evt.clientX - rect.left) * widthDelta
+                    mousePos.y = (evt.clientY - rect.top) * heightDelta
+                }
+                
             }
         }
         if (rotationCSS==270){
             if (!mirrorActivated){
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(rect.top + thectx.canvasWidth +2 -evt.clientY)*heightDelta,
-                    y:(evt.clientX - rect.left -2)*widthDelta
-                };
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (rect.top + thectx.canvasWidth - evt.clientY) * heightDelta
+                    mousePos.y = (evt.clientX - rect.left) * widthDelta
+
+                }else{
+                 
+                    mousePos.x = (rect.top + thectx.canvasWidth - evt.clientY) * heightDelta
+                    mousePos.y = (thectx.canvasHeight + rect.left - evt.clientX) * widthDelta
+                }
+                
             }
             else{
-                return {
-                    rX: evt.offsetX*widthDelta,
-                    rY: evt.offsetY*heightDelta,
-                    x:(evt.clientY - rect.top -2)*heightDelta,
-                    y:(evt.clientX - rect.left -2)*widthDelta
-                };
+                if(!mirrorHorizontalActivated){
+                    mousePos.x = (evt.clientY - rect.top) * heightDelta
+                    mousePos.y = (evt.clientX - rect.left) * widthDelta
+                }else{
+                  
+                    mousePos.x = (evt.clientY - rect.top) * heightDelta
+                    mousePos.y = (thectx.canvasHeight + rect.left - evt.clientX) * widthDelta
+                }
+                
             }
         }
     }
-    return {
-        x:(evt.clientX - rect.left -2),
-        y:(evt.clientY - rect.top -2)
-    };
+    
+    return mousePos
 }
 
 // var drawingNow = false
