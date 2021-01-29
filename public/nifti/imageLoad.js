@@ -342,6 +342,93 @@ function readNIFTI(name, data, dicom=false) {
     else{
         thectx.rows = thectx.niftiHeader.dims[2];
         thectx.cols = thectx.niftiHeader.dims[1];
+
+        if (!hasLoadedNifti){
+            
+            // let aff0 = thectx.niftiHeader.affine[0].map(a=>parseFloat(a))
+            // let aff1 = thectx.niftiHeader.affine[1].map(a=>parseFloat(a))
+            // let aff2 = thectx.niftiHeader.affine[2].map(a=>parseFloat(a))
+            // aff0.pop()
+            // aff1.pop()
+            // aff2.pop()
+            // const M = mathjs.matrix([aff0,aff1,aff2])
+            // console.log(M._data)
+
+            // const lup = mathjs.lup(M)
+            // const U = lup.U._data
+            // console.log(lup)
+
+            // if(U[0][0] > 0){
+            //     mirrorActivated = true
+            // }
+
+            // if(U[1][1] > 0){
+            //     mirrorVerticalActivated = true
+            // }
+
+
+
+            let affine00 = thectx.niftiHeader.affine[0][0]
+            let affine11 = thectx.niftiHeader.affine[1][1]
+
+            if(affine11 > 0){
+                mirrorVerticalActivated = true
+            }
+
+            if(affine00 > 0){
+                mirrorActivated = true
+            }
+
+/*
+            if (affine00>0 && affine11>0){
+                //mirror horizontal and vertically
+                mirrorActivated = true
+                mirrorVerticalActivated = true
+
+                // upside down and left/right, but rotation gives left/right
+                // rotationCSS = 180
+                // mirrorActivated = false
+                // changeCSSTransform()
+            }
+            else if (affine00>0 && affine11==0){ //else if (affine00>0 && !affine11>0){
+                //mirror horizontal
+                mirrorActivated = false
+                mirrorVerticalActivated = true
+
+                // rotationCSS = 180
+                // mirrorActivated = true
+                // changeCSSTransform()
+            }
+            else if (affine00==0 && affine11>0){ //else if (!affine00>0 && affine11>0){
+                //mirror vertically
+                mirrorActivated = true
+                mirrorVerticalActivated = false
+
+                // rotationCSS = 0
+                // mirrorActivated = true
+                // changeCSSTransform()
+            }
+            else{ //else if (!affine00>0 && !affine11>0){
+                //ok
+                mirrorActivated = false
+                mirrorVerticalActivated = false
+
+                // rotationCSS = 0
+                // mirrorActivated = false
+                // changeCSSTransform()
+            }
+           */
+            //mirrorActivated = false
+            //mirrorVerticalActivated = false
+
+            //keep startup conditions
+            initialMirrorHorizontal = mirrorActivated
+            initialMirrorVertical = mirrorVerticalActivated
+            changeCSSTransform()
+        }
+
+
+
     }
     thectx.sliceSize = thectx.rows*thectx.cols
     thectx.emptyImageData = uns_ctx.createImageData(thectx.cols, thectx.rows)
@@ -367,9 +454,7 @@ function readNIFTI(name, data, dicom=false) {
     
     initTypedData(thectx, dicom=dicom);
 
-    slider.oninput = function() {
-        requestAnimationFrame(simpleDrawCanvas);
-    };
+    slider.oninput = function() { requestAnimationFrame(simpleDrawCanvas); };
 
     requestAnimationFrame(simpleDrawCanvas);
 }

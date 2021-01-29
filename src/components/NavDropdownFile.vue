@@ -1,7 +1,7 @@
 <template>
 <div>
     
-    <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
+    <b-nav-item-dropdown left class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
 
         <template v-slot:button-content>
             <em>

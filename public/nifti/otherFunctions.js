@@ -59,7 +59,7 @@ function arrayRot90(data, rows, cols){
 }
 function arrayTransformAuto(data, rows, cols, reverse=false){
     //if no transform...
-    if (rotationCSS==0 && !mirrorActivated && !mirrorHorizontalActivated){
+    if (rotationCSS==0 && !mirrorActivated && !mirrorVerticalActivated){
         return data
     }
 
@@ -69,7 +69,7 @@ function arrayTransformAuto(data, rows, cols, reverse=false){
     }
 
     //mirror first if normal and mirror last if it is reverse
-    if (mirrorHorizontalActivated ){
+    if (mirrorVerticalActivated ){
         data = arrayFlipUpDown(data, rows, cols)
     }
 
@@ -139,39 +139,19 @@ function mirrorCSS(){
     requestAnimationFrame(simpleDraw)
 }
 function mirrorCSSHorizontal(){
-    mirrorHorizontalActivated=!mirrorHorizontalActivated
+    mirrorVerticalActivated=!mirrorVerticalActivated
     changeCSSTransform()
     requestAnimationFrame(simpleDraw)
 }
 
 function changeCSSTransform(){
-    // if(!mirrorX){
-    //     //legacy for no parameter function calls
-    //     mirrorX = mirrorActivated ? -1 : 1
-    //     mirrorY = 1
-    // }
 
     const mirrorX = mirrorActivated ? -1 : 1
-    const mirrorY = mirrorHorizontalActivated ? -1 : 1
+    const mirrorY = mirrorVerticalActivated ? -1 : 1
 
     document.getElementById("bg_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
     document.getElementById("pr_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
     document.getElementById("vis_canvas").style.transform = "rotate("+String(rotationCSS)+"deg) scale("+String(mirrorX)+","+String(mirrorY)+")"
-
-    // let transX = 0;
-    // if (rotationCSS==90 || rotationCSS==270){
-    //     transX = 0; 
-    // }
-    // if (mirrorActivated){
-    //     document.getElementById("bg_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
-    //     document.getElementById("pr_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
-    //     document.getElementById("vis_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(-1)+","+String(1)+")"
-    // }
-    // else {
-    //     document.getElementById("bg_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
-    //     document.getElementById("pr_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
-    //     document.getElementById("vis_canvas").style.transform = "translateX("+String(transX)+"px) rotate("+String(rotationCSS)+"deg) scale("+String(1)+","+String(1)+")"
-    // }
 }
 
 
@@ -219,46 +199,46 @@ function changeCSSTransform(){
 
 
 
-function changeWindImData(){
-    windowedImageDataPredicting = document.getElementById("windowImDataChBox").checked;
-}
+// function changeWindImData(){
+//     windowedImageDataPredicting = document.getElementById("windowImDataChBox").checked;
+// }
 
 // var fullscreenActivated = false
-function fullscreenSwitch(){
-    if (fullscreenActivated) {
-        closeFullscreen();
-        fullscreenActivated = false
-    }
-    else{
-        openFullscreen()
-        fullscreenActivated = true
-    }
-}
+// function fullscreenSwitch(){
+//     if (fullscreenActivated) {
+//         closeFullscreen();
+//         fullscreenActivated = false
+//     }
+//     else{
+//         openFullscreen()
+//         fullscreenActivated = true
+//     }
+// }
 
-function openFullscreen() {
-    var elem = document.documentElement;
-    if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-    } else if (elem.mozRequestFullScreen) { /* Firefox */
-        elem.mozRequestFullScreen();
-    } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
-        elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) { /* IE/Edge */
-        elem.msRequestFullscreen();
-    }
-}
+// function openFullscreen() {
+//     var elem = document.documentElement;
+//     if (elem.requestFullscreen) {
+//         elem.requestFullscreen();
+//     } else if (elem.mozRequestFullScreen) { /* Firefox */
+//         elem.mozRequestFullScreen();
+//     } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+//         elem.webkitRequestFullscreen();
+//     } else if (elem.msRequestFullscreen) { /* IE/Edge */
+//         elem.msRequestFullscreen();
+//     }
+// }
 
-function closeFullscreen() {
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    } else if (document.mozCancelFullScreen) {
-      document.mozCancelFullScreen();
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
-    } else if (document.msExitFullscreen) {
-      document.msExitFullscreen();
-    }
-}
+// function closeFullscreen() {
+//     if (document.exitFullscreen) {
+//       document.exitFullscreen();
+//     } else if (document.mozCancelFullScreen) {
+//       document.mozCancelFullScreen();
+//     } else if (document.webkitExitFullscreen) {
+//       document.webkitExitFullscreen();
+//     } else if (document.msExitFullscreen) {
+//       document.msExitFullscreen();
+//     }
+// }
 
 
 
@@ -274,16 +254,17 @@ function medianOfArray(array){
     return median
 }
 function stdOfArray(array){
-    n = array.length;
-    mean = array.reduce((a,b) => a+b)/n;
-    s = Math.sqrt(array.map(x => Math.pow(x-mean,2)).reduce((a,b) => a+b)/n);
+    let n = array.length;
+    let mean = array.reduce((a,b) => a+b)/n;
+    let s = Math.sqrt(array.map(x => Math.pow(x-mean,2)).reduce((a,b) => a+b)/n);
     return s
 }
 
 function minMaxArray(arr) {
-    let min = 1000000000, max = -100000000;
-  
-    for (let i = 1, len=arr.length; i < len; i++) {
+    let min = arr[0]
+    let max = arr[0];
+    let total = arr.length
+    for (let i = 0; i < total; i++) {
       let v = arr[i];
       min = (v < min) ? v : min;
       max = (v > max) ? v : max;
@@ -292,6 +273,8 @@ function minMaxArray(arr) {
     return [min, max];
   }
 
+
+  
 // async function firstAsync() {
 //     let promise = new Promise((res) => {
 //         tf.tidy(() => {predictCurrentSlice(deepGrowModel, windowedImageDataPredicting)});
@@ -462,7 +445,7 @@ function visualizeMaskData(){
             imageData2[p4+2] = colormap[2];
             imageData2[p4+3] = shortcut[value].opacity;
             //evt show borders
-            if (false){
+            if (highlightMaskBoundaries){
                 if (maskData[sliceOffset+p-1]==value && maskData[sliceOffset+p+1]==value && maskData[sliceOffset+p+thectx.cols]==value && maskData[sliceOffset+p-thectx.cols]==value){
                     imageData2[p4+3] = 50
                 }
@@ -488,6 +471,47 @@ function thresholdFunction(data, uTh, lTh){
         }
     }
     return data
+}
+
+
+function fillColorFromMousePos(){
+
+    memorizeSlice()
+
+    let slice = parseInt(thectx.slider.value);
+    let sliceSize = thectx.sliceSize;
+    let sliceOffset = sliceSize * slice;
+    let sliceMask = thectx.segData.slice(sliceOffset,sliceOffset+sliceSize)
+
+    let posX = posx/scaleValue - translationX;
+    let posY = posy/scaleValue - translationY;
+    let island
+
+    if (!thresholdActivated){
+        island = island2DFunction(sliceMask, posX, posY, thectx.rows, thectx.cols,do0=true)
+    }
+    else {
+        let imageData = thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
+        island = island2DFunction(sliceMask, posX, posY, thectx.rows, thectx.cols,do0=true, threshold=true, imageData=imageData)
+    }
+
+    let segmValue = thectx.labels.currentLabel
+
+    for (let p=0; p<island.length; p+=1){
+        if (island[p]>0){
+            let segValueOfVoxel = thectx.segData[sliceOffset+p]
+            if (segValueOfVoxel>0){
+                let lockedStatus = thectx.labels[segValueOfVoxel].locked
+                if (!lockedStatus){
+                    thectx.segData[sliceOffset+p] = segmValue
+                }
+            }
+            else {
+                thectx.segData[sliceOffset+p] = segmValue
+            }
+        }
+    }
+
 }
 
 function island2DFunction(data, pointPosX, pointPosY, rows, cols, do0=false, threshold=false, imageData=false){
@@ -598,13 +622,149 @@ function island2DFunction(data, pointPosX, pointPosY, rows, cols, do0=false, thr
 
 }
 
+
+
+
+
+function island3DFromPointV2(imData, segData, pointPosX, pointPosY, currentSlice, rows, cols){
+    let length = imData.length
+
+    let pointPosRowOffset = currentSlice * rows * cols
+    let pointZMax = length/rows/cols - 1
+
+    pointPosX = Math.floor(pointPosX)
+    pointPosY = Math.floor(pointPosY)
+
+    let startPixelPos = pointPosRowOffset+(cols*pointPosY)+pointPosX
+
+    let startPixelImVal = imData[startPixelPos]
+    let startPixelSegVal = segData[startPixelPos]
+    //if startPixelVal outside threshold, stop here should be implemented
+    //if pressing on segmentation, then should perform other kind of function
+
+    let newIsland = new Uint8Array(length).fill(0)
+    
+    //newIsland[startPixelPos] = 1
+
+    let theList = []
+    theList.push([pointPosX,pointPosY,currentSlice])
+
+    let pointX, pointY, pointZ
+
+    let colsXrows = rows * cols
+
+    let addToListFunction 
+    
+    if (startPixelSegVal==0){
+        addToListFunction = function(pos, pX, pY, pZ){
+            if (newIsland[pos]==0 && segData[pos]==0){
+                if (thresholdActivated){
+                    if (imData[pos]>=lowerThreshold && imData[pos]<=upperThreshold){
+                        newIsland[pos] = 1
+                        theList.push([pX, pY, pZ])
+                    }
+                }
+                else{
+                    newIsland[pos] = 1
+                    theList.push([pX, pY, pZ])
+                }
+            }
+        }
+    }
+    else{
+        if (!thectx.labels[startPixelSegVal].locked){
+            addToListFunction = function(pos, pX, pY, pZ){
+                if (newIsland[pos]==0 && segData[pos]==startPixelSegVal){
+                    if (thresholdActivated){
+                        if (imData[pos]>=lowerThreshold && imData[pos]<=upperThreshold){
+                            newIsland[pos] = 1
+                            theList.push([pX, pY, pZ])
+                        }
+                    }
+                    else{
+                        newIsland[pos] = 1
+                        theList.push([pX, pY, pZ])
+                    }
+                }
+            }
+        }
+    }
+
+    while (theList.length>0){
+        let points = theList.pop()
+        pointX = points[0]
+        pointY = points[1]
+        pointZ = points[2]
+
+        if (pointZ < pointZMax){
+            let pZ = pointZ + 1
+            let pY = pointY
+            let pX = pointX
+            let pos = pZ*colsXrows+cols*pY+pX
+
+            addToListFunction(pos, pX, pY, pZ)
+        }
+
+        if (pointZ > 0){
+            let pZ = pointZ - 1
+            let pY = pointY
+            let pX = pointX
+            let pos = pZ*colsXrows+cols*pY+pX
+
+            addToListFunction(pos, pX, pY, pZ)
+        }
+
+        if (pointY < rows-1){
+            let pZ = pointZ
+            let pY = pointY + 1
+            let pX = pointX
+            let pos = pZ*colsXrows+cols*pY+pX
+
+            addToListFunction(pos, pX, pY, pZ)
+        }
+
+        if (pointY > 0){
+            let pZ = pointZ
+            let pY = pointY - 1
+            let pX = pointX
+            let pos = pZ*colsXrows+cols*pY+pX
+
+            addToListFunction(pos, pX, pY, pZ)
+        }
+
+        if (pointX < cols-1){
+            let pZ = pointZ
+            let pY = pointY
+            let pX = pointX + 1
+            let pos = pZ*colsXrows+cols*pY+pX
+
+            addToListFunction(pos, pX, pY, pZ)
+        }
+
+        if (pointX > 0){
+            let pZ = pointZ
+            let pY = pointY
+            let pX = pointX - 1
+            let pos = pZ*colsXrows+cols*pY+pX
+
+            addToListFunction(pos, pX, pY, pZ)
+        }
+    }
+
+    return newIsland
+
+}
+
+
+
+
 function island3DFunction(data, pointPosX, pointPosY, currentSlice, rows, cols){
 
-    var length = data.length
+    let length = data.length
 
     //switch
-    var tempx = pointPosX
-    var pointX, pointY, pointZ
+    let tempx = pointPosX
+    let pointX, pointY, pointZ
     pointPosX = Math.floor(pointPosY)
     pointPosY = Math.floor(tempx)
     var temprows = rows
@@ -739,18 +899,91 @@ function resizingPointerAnimationGrow() {
     }
     else{
         sizeOfCircle*=1.011+(Date.now()-startTime)/10000;
+        if (sizeOfCircle==0){
+            sizeOfCircle=0.0001
+        }
     }
-    if (sizeOfCircle > 499){
-        sizeOfCircle = 499
+    if (sizeOfCircle > 10000){
+        sizeOfCircle = 10000
     }
     
-    document.getElementById("pointerSizeText").value = sizeOfCircle.toFixed(1)
-    requestAnimationFrame(simpleDraw)
+    document.getElementById("pointerSizeText").value = sizeOfCircle//.toFixed(1)
+    
+    if (DGActivated && deepGrowModel.type != "DGV2"){
+        requestAnimationFrame(simpleDraw)
+    }
+    else{
+        changePointerSize()
+    }
 
-    if (resizingAct){
+    if (resizingAct && !drawingNow){
         requestAnimationFrame(resizingPointerAnimationGrow);
     }
 }
+
+
+function changeMaskOpacityLoop(toDo){
+    if (!changingMaskOpacity){
+        return
+    }
+
+    if (toDo=="increaseMaskOpacity"){
+        let x = parseFloat(document.querySelector("#pr_canvas").style.opacity);
+        x += 0.02;
+        if (x > 1) { x = 1; }
+        changeMaskOpacity(x)
+    }
+    else if (toDo=="decreaseMaskOpacity"){
+        var x = parseFloat(document.querySelector("#pr_canvas").style.opacity)
+        x -= 0.02;
+        if (x < 0) { x = 0; }
+        changeMaskOpacity(x)
+    }
+
+    else if (toDo=="increasePointerOpacity"){
+        let x
+        if (DGInitialized){
+            x = parseFloat(thectx.labels.dgPos.opacity/255)
+            x += 0.02;
+            if (x > 1) { x = 1; }
+            thectx.labels.dgPos.opacity = parseInt(x*255);
+            thectx.labels.dgNeg.opacity = parseInt(x*255);
+        }
+        else{
+            x = parseFloat(thectx.labels.vis.opacity/255)
+            x += 0.02;
+            if (x > 1) { x = 1; }
+            thectx.labels.vis.opacity = parseInt(x*255);
+        }
+        changePointerOpacity(x)
+    }
+
+    else if (toDo=="decreasePointerOpacity"){
+        let x
+        if (DGInitialized){
+            x = parseFloat(thectx.labels.dgPos.opacity/255)
+            x -= 0.02;
+            if (x < 0) { x = 0; }
+            thectx.labels.dgPos.opacity = parseInt(x*255);
+            thectx.labels.dgNeg.opacity = parseInt(x*255);
+        }
+        else{
+            x = parseFloat(thectx.labels.vis.opacity/255)
+            x -= 0.02;
+            if (x < 0) { x = 0; }
+            thectx.labels.vis.opacity = parseInt(x*255);
+        }
+        changePointerOpacity(x)
+    }
+
+
+
+    window.setTimeout(function(){
+        changeMaskOpacityLoop(toDo)
+    },25)        
+
+}
+
 
 function resizingPointerAnimationShrink() {
     if (DGInitialized){
@@ -759,17 +992,58 @@ function resizingPointerAnimationShrink() {
     else{
         sizeOfCircle/=1.01+(Date.now()-startTime)/10000;
     }
-    if (sizeOfCircle > 10000){
-        sizeOfCircle = 10000
+    if (sizeOfCircle<0.0001){
+        sizeOfCircle=0
     }
     
-    document.getElementById("pointerSizeText").value = sizeOfCircle.toFixed(1)
-    requestAnimationFrame(simpleDraw)
+    document.getElementById("pointerSizeText").value = sizeOfCircle//.toFixed(1)
+    
+    if (DGActivated && deepGrowModel.type != "DGV2"){
+        requestAnimationFrame(simpleDraw)
+    }
+    else{
+        changePointerSize()
+    }
 
     if (resizingAct){
         requestAnimationFrame(resizingPointerAnimationShrink);
     }
 }
+
+
+
+
+function changePointerOpacity(value, textChange="yes"){
+
+    let text = document.getElementById("pointerOpacityText")
+
+    let slider = document.getElementById("pointerOpacityRange")
+    slider.value = parseFloat(value)
+    
+    if (value<0){value=0}
+    if (value>1){value=1}
+
+    if(value==0){
+        text.style.backgroundColor="rgb(255,0,0)"
+    }
+    else{
+        text.style.backgroundColor=""
+    }
+
+    if (DGInitialized){
+        thectx.labels.dgPos.opacity = parseInt(value*255);
+        thectx.labels.dgNeg.opacity = parseInt(value*255);
+    }
+    else{
+        thectx.labels.vis.opacity = parseInt(value*255)
+    }
+
+    if (textChange=="yes"){
+        text.value = parseFloat(value).toFixed(1)
+    }
+    requestAnimationFrame(simpleDraw)
+}
+
 
 
 
@@ -794,7 +1068,15 @@ function changeWindowing(min, max, radiological=false, changeInputs=true){
             min = intensBaseline
             max = (intensDiv*255)+min
         }
+
+        // let inputMin = document.getElementById("windowingInputMin")
+        // let inputMax = document.getElementById("windowingInputMax")
+        
+        // inputMin.value = min
+        // inputMax.value = max
+
     }
+
     requestAnimationFrame(simpleDrawCanvas)
 }
 

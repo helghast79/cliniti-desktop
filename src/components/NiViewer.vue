@@ -95,8 +95,10 @@
 
 <script>
 
-  import { mapState } from 'vuex';
+  import { mapState } from 'vuex'
   import $ from 'jquery'
+  const mathjs = require('mathjs')
+
   // import slider from 'bootstrap-slider'
 
 
@@ -104,10 +106,8 @@
   import segCodes from '@/assets/js/segCodes.js'
  
   window.$ = $
-    
-    window.NiViewer = null
-   
-
+  window.NiViewer = null
+  window.mathjs = mathjs
 
   import NiViewerLeftToolbar from '@/components/NiViewerLeftToolbar'
   import NiViewerRightToolbar from '@/components/NiViewerRightToolbar'
@@ -702,8 +702,13 @@ export default {
           name : "none"
       }
       window.modelPrediction
+        //keep the initial mirror consditions after imageload decides with the affine transformation matrix 
+      window.initialMirrorHorizontal = false
+      window.initialMirrorVertical = false
+        //the actual mirror conditions
       window.mirrorActivated = false
-      window.mirrorHorizontalActivated = false
+      window.mirrorVerticalActivated = false
+
       window.windowedImageDataPredicting = false
       window.mousePos
 
@@ -856,6 +861,8 @@ export default {
           toCol : 0,
       }
 
+        //added last update - try to see what changes
+        window.highlightMaskBoundaries = false
 
 
 
@@ -1345,7 +1352,7 @@ export default {
                 window.initIntensityOnFirstLoad(thisslice);
 
                 window.mirrorActivated = false
-                window.mirrorHorizontalActivated = false
+                window.mirrorVerticalActivated = false
                 window.rotationCSS = 0
                 window.changeCSSTransform()
               }
@@ -1878,410 +1885,409 @@ export default {
 
 
 
+        window.softSlice.activate = function(thickness, ratio, centerPoint=0, type="original", lThr="no", uThr="no", sumType="mip"){
+            softSlice.thickness = parseFloat(thickness)
+            softSlice.ratio = parseFloat(ratio)
+            softSlice.type = type
+            softSlice.centerPoint = parseFloat(centerPoint)
+            softSlice.lThr = parseFloat(lThr)
+            softSlice.uThr = parseFloat(uThr)
+            softSlice.sumType = sumType
+            softSlice.draw = true
+            requestAnimationFrame(simpleDrawCanvas)
+        }
 
-      window.softSlice.activate = function(thickness, ratio, centerPoint=0, type="original", lThr="no", uThr="no", sumType="mip"){
-          softSlice.thickness = parseFloat(thickness)
-          softSlice.ratio = parseFloat(ratio)
-          softSlice.type = type
-          softSlice.centerPoint = parseFloat(centerPoint)
-          softSlice.lThr = parseFloat(lThr)
-          softSlice.uThr = parseFloat(uThr)
-          softSlice.sumType = sumType
-          softSlice.draw = true
-          requestAnimationFrame(simpleDrawCanvas)
-      }
+        window.softSlice.deactivate = function(){
+            softSlice.draw = false
+            requestAnimationFrame(simpleDrawCanvas)
+        }
 
-      window.softSlice.deactivate = function(){
-          softSlice.draw = false
-          requestAnimationFrame(simpleDrawCanvas)
-      }
+        window.softSlice.createOneSlice = function(){
 
-      window.softSlice.createOneSlice = function(){
+            // th_mm = thickness in mm
+            // r = ratio of the furthest slice included
+            // type = "original" for both up/down, "up" and "down"
+            // c = center point
+            // lThr, uThr = lower/upper threshold
 
-          // th_mm = thickness in mm
-          // r = ratio of the furthest slice included
-          // type = "original" for both up/down, "up" and "down"
-          // c = center point
-          // lThr, uThr = lower/upper threshold
+            let thicknessOneSlice = parseFloat(thectx.niftiHeader["pixDims"][3].toFixed(3))
+            let slices
+            let ratio
+            let currentSlice = parseInt(thectx.slider.value) //can be 0
+            let totalSlices = parseInt(thectx.slider.max)+1 //includes 0
+            let sliceSize = thectx.sliceSize
+            let typedData = thectx.typedData
+            let sliceOffset = thectx.sliceSize * currentSlice
+            let slicesToUse, slicesToUseUp, slicesToUseDown
+            let ratioCounter = 1 //initial value for ratio
 
-          let thicknessOneSlice = parseFloat(window.thectx.niftiHeader["pixDims"][3].toFixed(3))
-          let slices
-          let ratio
-          let currentSlice = parseInt(window.thectx.slider.value) //can be 0
-          let totalSlices = parseInt(window.thectx.slider.max)+1 //includes 0
-          let sliceSize = window.thectx.sliceSize
-          let typedData = window.thectx.typedData
-          let sliceOffset = window.thectx.sliceSize * currentSlice
-          let slicesToUse, slicesToUseUp, slicesToUseDown
-          let ratioCounter = 1 //initial value for ratio
+            let th_mm = softSlice.thickness
+            let r = softSlice.ratio
+            let type = softSlice.type
+            let c = softSlice.centerPoint
+            let lThr = softSlice.lThr
+            let uThr = softSlice.uThr
+            let sumType = softSlice.sumType
+            let multFactor, multFactorDivBySlicesToUse
 
-          let th_mm = window.softSlice.thickness
-          let r = window.softSlice.ratio
-          let type = window.softSlice.type
-          let c = window.softSlice.centerPoint
-          let lThr = window.softSlice.lThr
-          let uThr = window.softSlice.uThr
-          let sumType = window.softSlice.sumType
-          let multFactor, multFactorDivBySlicesToUse
+            if (type == "up" || type == "down"){
+                slices = Math.round((th_mm-thicknessOneSlice)/thicknessOneSlice)
+                //"slices" does not include "center slice"
+            }
+            else if (type == "original"){
 
-          if (type == "up" || type == "down"){
-              slices = Math.round((th_mm-thicknessOneSlice)/thicknessOneSlice)
-              //"slices" does not include "center slice"
-          }
-          else if (type == "original"){
+                //for example 40 mm, with 3 mm thick slices
+                //that means we want ((40-3)/3)/2 ~ 6 from each side, meaning
+                //the current slice + 6 slices above + 6 below = sum of 13 slices = 39 mm.
 
-              //for example 40 mm, with 3 mm thick slices
-              //that means we want ((40-3)/3)/2 ~ 6 from each side, meaning
-              //the current slice + 6 slices above + 6 below = sum of 13 slices = 39 mm.
+                slices = Math.round(((th_mm - thicknessOneSlice)/thicknessOneSlice)/2)
+                //"slices" does not include "center slice"
+                if (slices<1){
+                    console.log("error, 0 or lower in softslice function")
+                    return
+                }
+            }
+            else{
+                console.log("error, wrong type in softSlice function")
+                return
+            }
 
-              slices = Math.round(((th_mm - thicknessOneSlice)/thicknessOneSlice)/2)
-              //"slices" does not include "center slice"
-              if (slices<1){
-                  console.log("error, 0 or lower in softslice function")
-                  return
-              }
-          }
-          else{
-              console.log("error, wrong type in softSlice function")
-              return
-          }
+            //recalculate ratio
 
-          //recalculate ratio
-
-          ratio = r**(1/slices)
-          //so if 2 slices, then first will have ratio = 1*ratio
-          //2nd will have ratio = 1*ratio*ratio, this will be same as initial r
-
-
-          if (sumType=="mean"){
-              multFactor = 1/(ratio**(slices/2))
-          }
+            ratio = r**(1/slices)
+            //so if 2 slices, then first will have ratio = 1*ratio
+            //2nd will have ratio = 1*ratio*ratio, this will be same as initial r
 
 
-          
-          if (type == "up"){
-              //figure out nr of actual slices to use (can be restricted by volume)
-              if ((currentSlice+slices)<totalSlices){
-                  slicesToUse = slices
-              }
-              else{
-                  slicesToUse = totalSlices - currentSlice - 1
-                  multFactor = 1/(ratio**(slicesToUse/2))
-              }
-
-              if (sumType=="mean"){
-                  //to do this division only once
-                  multFactorDivBySlicesToUse = multFactor/slicesToUse
-              }
-              
-              //create new empty array, the size of one image
-              //for each of axial pixelpos (starting with current):
-              //  set initial max 
-              //  for each slice(total is slices+1):
-              //      recalculate ratioCounter
-              //      subtract centerpoint
-              //      calculate resulting pixel value
-              //      if result is higher than max, then it is max
-              //  add back centerpoint to max
-              //  add max as the final value of that position
-
-              let finalArray = new Float32Array(window.thectx.sliceSize)
-              let realPixPos, maxVal, pixVal
-              
-              for (let p = 0; p<finalArray.length; p++) {
-                  if (sumType=="mip"){
-                      maxVal = -1000000000000000
-                  }
-                  else if (sumType=="mean"){
-                      maxVal = 0
-                  }
-                  else if (sumType=="minip"){
-                      maxVal = 1000000000000000
-                  }
-                  for (let s = 1; s < slicesToUse+1; s++) {
-                      realPixPos = sliceOffset+(s*sliceSize)+p
-                      pixVal = typedData[realPixPos]
-                      if (lThr!="no"){
-                          if (pixVal<lThr){
-                              pixVal=lThr
-                          }
-                      }
-                      if (uThr!="no"){
-                          if (pixVal>uThr){
-                              pixVal=uThr
-                          }
-                      }
-                      pixVal-=c
-                      ratioCounter = ratio**s
-
-                      if (sumType=="mip"){
-                          if (pixVal>0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
-
-                          if (pixVal>maxVal){
-                              maxVal = pixVal
-                          }
-                      }
-
-                      else if (sumType=="minip"){
-                          //note the name is still maxVal, but here it's min
-                          if (pixVal<0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
-
-                          if (pixVal<maxVal){
-                              maxVal = pixVal
-                          }
-                      }
-
-                      else if (sumType=="mean"){
-                          //note the name is still maxVal, but here it's mean
-                          pixVal*=ratioCounter
-
-                          maxVal += pixVal*multFactorDivBySlicesToUse
-
-                      }
-
-                  }
-                  maxVal+=c
-                  finalArray[p] = maxVal
-              }
-              return finalArray
-          }
+            if (sumType=="mean"){
+                multFactor = 1/(ratio**(slices/2))
+            }
 
 
-          else if (type == "down"){
-              if ((currentSlice-slices)>=0){
-                  slicesToUse = slices
-              }
-              else{
-                  slicesToUse = currentSlice
-                  multFactor = 1/(ratio**(slicesToUse/2))
-              }
+            
+            if (type == "up"){
+                //figure out nr of actual slices to use (can be restricted by volume)
+                if ((currentSlice+slices)<totalSlices){
+                    slicesToUse = slices
+                }
+                else{
+                    slicesToUse = totalSlices - currentSlice - 1
+                    multFactor = 1/(ratio**(slicesToUse/2))
+                }
 
-              if (sumType=="mean"){
-                  //to do this division only once
-                  multFactorDivBySlicesToUse = multFactor/slicesToUse
-              }
+                if (sumType=="mean"){
+                    //to do this division only once
+                    multFactorDivBySlicesToUse = multFactor/slicesToUse
+                }
+                
+                //create new empty array, the size of one image
+                //for each of axial pixelpos (starting with current):
+                //  set initial max 
+                //  for each slice(total is slices+1):
+                //      recalculate ratioCounter
+                //      subtract centerpoint
+                //      calculate resulting pixel value
+                //      if result is higher than max, then it is max
+                //  add back centerpoint to max
+                //  add max as the final value of that position
 
-              let finalArray = new Float32Array(window.thectx.sliceSize)
-              let realPixPos, maxVal, pixVal
-              
-              for (let p = 0; p<finalArray.length; p++) {
-                  if (sumType=="mip"){
-                      maxVal = -1000000000000000
-                  }
-                  else if (sumType=="mean"){
-                      maxVal = 0
-                  }
-                  else if (sumType=="minip"){
-                      maxVal = 1000000000000000
-                  }
-                  for (let s = 1; s < slicesToUse+1; s++) {
-                      realPixPos = sliceOffset-(s*sliceSize)+p
-                      pixVal = typedData[realPixPos]
+                let finalArray = new Float32Array(thectx.sliceSize)
+                let realPixPos, maxVal, pixVal
+                
+                for (let p = 0; p<finalArray.length; p++) {
+                    if (sumType=="mip"){
+                        maxVal = -1000000000000000
+                    }
+                    else if (sumType=="mean"){
+                        maxVal = 0
+                    }
+                    else if (sumType=="minip"){
+                        maxVal = 1000000000000000
+                    }
+                    for (let s = 1; s < slicesToUse+1; s++) {
+                        realPixPos = sliceOffset+(s*sliceSize)+p
+                        pixVal = typedData[realPixPos]
+                        if (lThr!="no"){
+                            if (pixVal<lThr){
+                                pixVal=lThr
+                            }
+                        }
+                        if (uThr!="no"){
+                            if (pixVal>uThr){
+                                pixVal=uThr
+                            }
+                        }
+                        pixVal-=c
+                        ratioCounter = ratio**s
 
-                      if (lThr!="no"){
-                          if (pixVal<lThr){
-                              pixVal=lThr
-                          }
-                      }
-                      if (uThr!="no"){
-                          if (pixVal>uThr){
-                              pixVal=uThr
-                          }
-                      }
-                      pixVal-=c
-                      ratioCounter = ratio**s
+                        if (sumType=="mip"){
+                            if (pixVal>0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
 
-                      if (sumType=="mip"){
-                          if (pixVal>0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
+                            if (pixVal>maxVal){
+                                maxVal = pixVal
+                            }
+                        }
 
-                          if (pixVal>maxVal){
-                              maxVal = pixVal
-                          }
-                      }
+                        else if (sumType=="minip"){
+                            //note the name is still maxVal, but here it's min
+                            if (pixVal<0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
 
-                      else if (sumType=="minip"){
-                          //note the name is still maxVal, but here it's min
-                          if (pixVal<0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
+                            if (pixVal<maxVal){
+                                maxVal = pixVal
+                            }
+                        }
 
-                          if (pixVal<maxVal){
-                              maxVal = pixVal
-                          }
-                      }
-                      
-                      else if (sumType=="mean"){
-                          //note the name is still maxVal, but here it's mean
-                          pixVal*=ratioCounter
+                        else if (sumType=="mean"){
+                            //note the name is still maxVal, but here it's mean
+                            pixVal*=ratioCounter
 
-                          maxVal += pixVal*multFactorDivBySlicesToUse
-                      }
+                            maxVal += pixVal*multFactorDivBySlicesToUse
 
-                  }
-                  maxVal+=c
-                  finalArray[p] = maxVal
-              }
-              return finalArray
-          }
+                        }
 
-          else if (type == "original"){
-              if ((currentSlice+slices)<totalSlices){
-                  slicesToUseUp = slices
-              }
-              else{
-                  slicesToUseUp = totalSlices - currentSlice - 1
-              }
-              if ((currentSlice-slices)>=0){
-                  slicesToUseDown = slices
-              }
-              else{
-                  slicesToUseDown = currentSlice
-              }
+                    }
+                    maxVal+=c
+                    finalArray[p] = maxVal
+                }
+                return finalArray
+            }
 
-              let finalArray = new Float32Array(window.thectx.sliceSize)
-              let realPixPos, maxVal, pixVal
 
-              for (let p = 0; p<finalArray.length; p++) {
+            else if (type == "down"){
+                if ((currentSlice-slices)>=0){
+                    slicesToUse = slices
+                }
+                else{
+                    slicesToUse = currentSlice
+                    multFactor = 1/(ratio**(slicesToUse/2))
+                }
 
-                  if (sumType=="mip"){
-                      maxVal = -1000000000000000
-                  }
-                  else if (sumType=="mean"){
-                      maxVal = 0
-                  }
-                  else if (sumType=="minip"){
-                      maxVal = 1000000000000000
-                  }
+                if (sumType=="mean"){
+                    //to do this division only once
+                    multFactorDivBySlicesToUse = multFactor/slicesToUse
+                }
 
-                  for (let s = 1; s < slicesToUseDown+1; s++) {
-                      realPixPos = sliceOffset-(s*sliceSize)+p
-                      pixVal = typedData[realPixPos]
-                      if (lThr!="no"){
-                          if (pixVal<lThr){
-                              pixVal=lThr
-                          }
-                      }
-                      if (uThr!="no"){
-                          if (pixVal>uThr){
-                              pixVal=uThr
-                          }
-                      }
-                      pixVal-=c
-                      ratioCounter = ratio**s
-                      if (sumType=="mip"){
-                          if (pixVal>0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
+                let finalArray = new Float32Array(thectx.sliceSize)
+                let realPixPos, maxVal, pixVal
+                
+                for (let p = 0; p<finalArray.length; p++) {
+                    if (sumType=="mip"){
+                        maxVal = -1000000000000000
+                    }
+                    else if (sumType=="mean"){
+                        maxVal = 0
+                    }
+                    else if (sumType=="minip"){
+                        maxVal = 1000000000000000
+                    }
+                    for (let s = 1; s < slicesToUse+1; s++) {
+                        realPixPos = sliceOffset-(s*sliceSize)+p
+                        pixVal = typedData[realPixPos]
 
-                          if (pixVal>maxVal){
-                              maxVal = pixVal
-                          }
-                      }
+                        if (lThr!="no"){
+                            if (pixVal<lThr){
+                                pixVal=lThr
+                            }
+                        }
+                        if (uThr!="no"){
+                            if (pixVal>uThr){
+                                pixVal=uThr
+                            }
+                        }
+                        pixVal-=c
+                        ratioCounter = ratio**s
 
-                      else if (sumType=="minip"){
-                          //note the name is still maxVal, but here it's min
-                          if (pixVal<0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
+                        if (sumType=="mip"){
+                            if (pixVal>0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
 
-                          if (pixVal<maxVal){
-                              maxVal = pixVal
-                          }
-                      }
-                      
-                      else if (sumType=="mean"){
-                          //note the name is still maxVal, but here it's mean
-                          pixVal*=ratioCounter
+                            if (pixVal>maxVal){
+                                maxVal = pixVal
+                            }
+                        }
 
-                          maxVal += pixVal/slicesToUse
+                        else if (sumType=="minip"){
+                            //note the name is still maxVal, but here it's min
+                            if (pixVal<0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
 
-                      }
-                  }
+                            if (pixVal<maxVal){
+                                maxVal = pixVal
+                            }
+                        }
+                        
+                        else if (sumType=="mean"){
+                            //note the name is still maxVal, but here it's mean
+                            pixVal*=ratioCounter
 
-                  //here going from s = 0, to include center slice
-                  for (let s = 0; s < slicesToUseUp+1; s++) {
-                      realPixPos = sliceOffset+(s*sliceSize)+p
-                      pixVal = typedData[realPixPos]
-                      if (lThr!="no"){
-                          if (pixVal<lThr){
-                              pixVal=lThr
-                          }
-                      }
-                      if (uThr!="no"){
-                          if (pixVal>uThr){
-                              pixVal=uThr
-                          }
-                      }
-                      pixVal-=c
-                      ratioCounter = ratio**s
-                      if (sumType=="mip"){
-                          if (pixVal>0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
+                            maxVal += pixVal*multFactorDivBySlicesToUse
+                        }
 
-                          if (pixVal>maxVal){
-                              maxVal = pixVal
-                          }
-                      }
+                    }
+                    maxVal+=c
+                    finalArray[p] = maxVal
+                }
+                return finalArray
+            }
 
-                      else if (sumType=="minip"){
-                          //note the name is still maxVal, but here it's min
-                          if (pixVal<0){
-                              pixVal*=ratioCounter
-                          }
-                          else {
-                              pixVal/=ratioCounter
-                          }
+            else if (type == "original"){
+                if ((currentSlice+slices)<totalSlices){
+                    slicesToUseUp = slices
+                }
+                else{
+                    slicesToUseUp = totalSlices - currentSlice - 1
+                }
+                if ((currentSlice-slices)>=0){
+                    slicesToUseDown = slices
+                }
+                else{
+                    slicesToUseDown = currentSlice
+                }
 
-                          if (pixVal<maxVal){
-                              maxVal = pixVal
-                          }
-                      }
-                      
-                      else if (sumType=="mean"){
-                          //note the name is still maxVal, but here it's mean
-                          pixVal*=ratioCounter
+                let finalArray = new Float32Array(thectx.sliceSize)
+                let realPixPos, maxVal, pixVal
 
-                          maxVal += pixVal/slicesToUse
+                for (let p = 0; p<finalArray.length; p++) {
 
-                      }
-                  }
+                    if (sumType=="mip"){
+                        maxVal = -1000000000000000
+                    }
+                    else if (sumType=="mean"){
+                        maxVal = 0
+                    }
+                    else if (sumType=="minip"){
+                        maxVal = 1000000000000000
+                    }
 
-                  maxVal+=c
-                  finalArray[p] = maxVal
-              }
-              return finalArray
+                    for (let s = 1; s < slicesToUseDown+1; s++) {
+                        realPixPos = sliceOffset-(s*sliceSize)+p
+                        pixVal = typedData[realPixPos]
+                        if (lThr!="no"){
+                            if (pixVal<lThr){
+                                pixVal=lThr
+                            }
+                        }
+                        if (uThr!="no"){
+                            if (pixVal>uThr){
+                                pixVal=uThr
+                            }
+                        }
+                        pixVal-=c
+                        ratioCounter = ratio**s
+                        if (sumType=="mip"){
+                            if (pixVal>0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
 
-          }
+                            if (pixVal>maxVal){
+                                maxVal = pixVal
+                            }
+                        }
 
-      }
+                        else if (sumType=="minip"){
+                            //note the name is still maxVal, but here it's min
+                            if (pixVal<0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
+
+                            if (pixVal<maxVal){
+                                maxVal = pixVal
+                            }
+                        }
+                        
+                        else if (sumType=="mean"){
+                            //note the name is still maxVal, but here it's mean
+                            pixVal*=ratioCounter
+
+                            maxVal += pixVal/slicesToUse
+
+                        }
+                    }
+
+                    //here going from s = 0, to include center slice
+                    for (let s = 0; s < slicesToUseUp+1; s++) {
+                        realPixPos = sliceOffset+(s*sliceSize)+p
+                        pixVal = typedData[realPixPos]
+                        if (lThr!="no"){
+                            if (pixVal<lThr){
+                                pixVal=lThr
+                            }
+                        }
+                        if (uThr!="no"){
+                            if (pixVal>uThr){
+                                pixVal=uThr
+                            }
+                        }
+                        pixVal-=c
+                        ratioCounter = ratio**s
+                        if (sumType=="mip"){
+                            if (pixVal>0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
+
+                            if (pixVal>maxVal){
+                                maxVal = pixVal
+                            }
+                        }
+
+                        else if (sumType=="minip"){
+                            //note the name is still maxVal, but here it's min
+                            if (pixVal<0){
+                                pixVal*=ratioCounter
+                            }
+                            else {
+                                pixVal/=ratioCounter
+                            }
+
+                            if (pixVal<maxVal){
+                                maxVal = pixVal
+                            }
+                        }
+                        
+                        else if (sumType=="mean"){
+                            //note the name is still maxVal, but here it's mean
+                            pixVal*=ratioCounter
+
+                            maxVal += pixVal/slicesToUse
+
+                        }
+                    }
+
+                    maxVal+=c
+                    finalArray[p] = maxVal
+                }
+                return finalArray
+
+            }
+
+        }
 
 
 

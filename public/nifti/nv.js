@@ -76,7 +76,7 @@ function finalizePrediction(){
     var slice = thectx.slider.value;
     var sliceOffset = thectx.sliceSize * slice;
 
-    if (selectedModel.type=="multilabel"){
+    if (selectedModel.type=="multilabel" && !DGActivated){
 
         let totalMP = modelPrediction.length
 
@@ -95,6 +95,7 @@ function finalizePrediction(){
 
         for (let l=0; l<outputLabels; l++){
             predictionVols[l] = resize2DImageFromPrediction(predictionVols[l])
+            predictionVols[l] = arrayTransformAuto(predictionVols[l], thectx.rows, thectx.cols, reverse=true)
             if (checkBoxValueCounter-1<outputLabels){
                 addSegmentationLayer();
             }
@@ -103,16 +104,34 @@ function finalizePrediction(){
         let total = predictionVols[0].length
         let segData = thectx.segData
 
-        for (let l=outputLabels-1; l>=0; l--){
+        if (selectedModel.name == "kneeDeep" && !DGActivated){
+            //exception for kneedeep
+            //first making one more color
+            //buttonpress() now this is done at start, so you don't have to later
+            //make label 4 unlocked by default, so other labels overwrite it
+
+            /* unlockLabel(1)
+            lockLabel(2)
+            lockLabel(3)
+            unlockLabel(4)
+            unlockLabel(5) */
+
+        }
+
+
+        for (let l=0; l<selectedModel.ordering.length; l++){
             //prioritizing last labels if locked (if prediction is positive in multiple channels)
 
-            let predVol = predictionVols[l]
-            let outputLabelNr = l+1
+            let label = selectedModel.ordering[l]-1
+
+            let predVol = predictionVols[label]
+            let outputLabelNr = label+1
 
             for (var p=0; p<total; p++){
 
                 if (predVol[p]>0.5){
-                    var segValueOfVoxel = segData[sliceOffset+p]
+                    //commenting because introducing ordering instead of lock status
+                    /* var segValueOfVoxel = segData[sliceOffset+p]
                     if (segValueOfVoxel>0){
                         var lockedStatus = thectx.labels[segValueOfVoxel].locked
                         if (!lockedStatus){
@@ -121,11 +140,25 @@ function finalizePrediction(){
                     }
                     else{
                         segData[sliceOffset+p] = outputLabelNr
-                    }
+                    } */
+                    segData[sliceOffset+p] = outputLabelNr
                 }
             }
 
         }
+
+        if (selectedModel.name == "kneeDeep" && !DGActivated){
+            //exception for kneedeep
+            for (var p=0; p<total; p++){
+                /* if (segData[sliceOffset+p]==4){
+                    segData[sliceOffset+p]=5
+                } */
+                if (segData[sliceOffset+p]==3){
+                    segData[sliceOffset+p]=5
+                }
+            }
+        }
+
         visualizeMaskData()
         draw(vis_canvas,posx, posy)
     
@@ -217,11 +250,15 @@ function finalizePrediction(){
                 //thectx.segData[sliceOffset+p] = thectx.labels.currentLabel
             }
             else{
-                var segValueOfVoxel = thectx.segData[sliceOffset+p]
-                if (segValueOfVoxel>0){
-                    var lockedStatus = thectx.labels[segValueOfVoxel].locked
-                    if (!lockedStatus){
-                        thectx.segData[sliceOffset+p] = 0
+                //could do dontOverwrite0s here
+                //dontOverwrite0s means that a 0 prediction will not overwrite earlier positive prediction
+                if (selectedModel.name!="kneeDeepGrade3"){
+                    var segValueOfVoxel = thectx.segData[sliceOffset+p]
+                    if (segValueOfVoxel>0){
+                        var lockedStatus = thectx.labels[segValueOfVoxel].locked
+                        if (!lockedStatus){
+                            thectx.segData[sliceOffset+p] = 0
+                        }
                     }
                 }
             }
@@ -434,17 +471,40 @@ function selectKneeDeepFatModel(){
     (async function () {
         selectedModel = await tf.loadLayersModel('models/kneeDeepFat/model.json');
         selectedModelText.innerHTML = "KneeDeep fett modell lastet inn"
-        selectedModel.name = "kneeDeep";
+        selectedModel.name = "kneeDeepFat";
         selectedModel.type = "multilabel";
+        //ordering means from first to last, last overwriting previous 
+        selectedModel.ordering = [1,2,3,4]
     })();
 }
 
 function selectKneeDeepModel(){
     (async function () {
-        selectedModel = await tf.loadLayersModel('models/kneeDeep/model.json');
+        selectedModel = await tf.loadLayersModel('models/kneeDeepV3/model.json');
         selectedModelText.innerHTML = "KneeDeep vann modell lastet inn"
         selectedModel.name = "kneeDeep";
         selectedModel.type = "multilabel";
+        //selectedModel.ordering = [4,1,2,3]
+        selectedModel.ordering = [3,1,2]
+    })();
+}
+
+
+function selectKneeDeepGrade3Model(){
+    (async function () {
+        selectedModel = await tf.loadLayersModel('models/kneeDeepGrade3/model.json');
+        selectedModelText.innerHTML = "KneeDeep grad 3 modell lastet inn"
+        selectedModel.name = "kneeDeepGrade3";
+        //selectedModel.dontOverwrite0s = true
+    })();
+}
+
+function selectKneeDeepGrade3Modelv2(){
+    (async function () {
+        selectedModel = await tf.loadLayersModel('models/kneeDeepGrade3v2/model.json');
+        selectedModelText.innerHTML = "KneeDeep grad 3 modell v2 lastet inn"
+        selectedModel.name = "kneeDeepGrade3";
+        //selectedModel.dontOverwrite0s = true
     })();
 }
 
@@ -457,28 +517,65 @@ function selectIgorModel(){
     })();
 }
 
+
 // function selectCovid19Model(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/covid19/model.json');
 //         selectedModelText.innerHTML = "CT Thorax Covid-19 model loaded"
 //         selectedModel.name = "covid19";
 //         selectedModel.type = "multilabel";
-
+//         selectedModel.ordering = [1,2,3]
 //     })();
 // }
 
 // function selectCerebellarModel(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/cerebellumModel/model.json');
 //         selectedModelText.innerHTML = "MRI T2 Cerebellar 2d model loaded"
 //         selectedModel.name = "standard";
 //     })();
 // }
+// function selectHippocampusModel(){
+//     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         selectedModel = await tf.loadLayersModel('models/hippocampus/model.json');
+//         selectedModelText.innerHTML = "MRI T1 Hippocampus 2d model loaded"
+//         selectedModel.name = "hippocampusModel";
+//     })();
+// }
+
+
 // function selectCTLiverMetsModel(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/CTLiverMetsModel/model.json');
 //         selectedModelText.innerHTML = "CT Liver Mets 2d model loaded"
 //         selectedModel.name = "CTLiverMetsModel";
+//     })();
+// }
+function selectPonsModel(){
+    (async function () {
+        selectedModel = await tf.loadLayersModel('models/ponsModel/model.json');
+        selectedModelText.innerHTML = "MRI T2 Pons 2d model loaded"
+        selectedModel.name = "standard";
+    })();
+}
+// function selectMSModel(){
+//     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         selectedModel = await tf.loadLayersModel('models/MS/model.json');
+//         selectedModelText.innerHTML = "MRI T2 Flair Multipe Sclerosis 2d model loaded"
+//         selectedModel.name = "MS";
+//     })();
+// }
+// function selectCTLiverModel(){
+//     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         selectedModel = await tf.loadLayersModel('models/CTLiverModel/model.json');
+//         selectedModelText.innerHTML = "CT Liver 2d model loaded"
+//         selectedModel.name = "standard";
 //     })();
 // }
 
@@ -490,6 +587,32 @@ function selectIgorModel(){
 //         selectedModel.name = "CTLiverSegments5";
 //         selectedModel.type = "multilabel"
 //         selectedModel.ordering = [5,2,3,4,1]
+//     })();
+// }
+
+// function selectCTPancreasModel(){
+//     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         selectedModel = await tf.loadLayersModel('models/CTPancreasMeanSS/model.json');
+//         selectedModelText.innerHTML = "CT Pancreas 2,5d model loaded"
+//         selectedModel.name = "CTPancreasMeanSS";
+//     })();
+// }
+
+// function selectCTSpleenModel(){
+//     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         selectedModel = await tf.loadLayersModel('models/CTSpleenMeanSS/model.json');
+//         selectedModelText.innerHTML = "CT Spleen 2,5d model loaded"
+//         selectedModel.name = "CTSpleenMeanSS";
+//     })();
+// }
+// function selectCTLiverSSModel(){
+//     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         selectedModel = await tf.loadLayersModel('models/CTLiverSS/model.json');
+//         selectedModelText.innerHTML = "CT Liver 2.5d model loaded"
+//         selectedModel.name = "CTLiverMeanSS";
 //     })();
 // }
 // function selectCTKidneyLeftSSModel(){
@@ -508,22 +631,10 @@ function selectIgorModel(){
 //         selectedModel.name = "CTLiverMeanSS"; //to not create new processing pipeline
 //     })();
 // }
-function selectPonsModel(){
-    (async function () {
-        selectedModel = await tf.loadLayersModel('models/ponsModel/model.json');
-        selectedModelText.innerHTML = "MRI T2 Pons 2d model loaded"
-        selectedModel.name = "standard";
-    })();
-}
-// function selectCTLiverModel(){
-//     (async function () {
-//         selectedModel = await tf.loadLayersModel('models/CTLiverModel/model.json');
-//         selectedModelText.innerHTML = "CT Liver 2d model loaded"
-//         selectedModel.name = "standard";
-//     })();
-// }
+
 // function selectCTVentriclesModel(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/CTVentriclesModel/model.json');
 //         selectedModelText.innerHTML = "CT Brain ventricles 2d model loaded"
 //         selectedModel.name = "standard";
@@ -531,6 +642,7 @@ function selectPonsModel(){
 // }
 // function selectCTBrainHematomaModel(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/CTBrainHematomaModel/model.json');
 //         selectedModel.name = "CTBrainHematomaModel";
 //         selectedModelText.innerHTML = "CT Brain hematoma 2d model loaded";
@@ -538,6 +650,7 @@ function selectPonsModel(){
 // }
 // function selectCTBronchiModel(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/CTBronchiModel/model.json');
 //         selectedModel.name = "CTBronchiModel";
 //         selectedModelText.innerHTML = "CT Thorax central airways model loaded";
@@ -545,6 +658,7 @@ function selectPonsModel(){
 // }
 // function selectCTLungsModel(){
 //     (async function () {
+//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
 //         selectedModel = await tf.loadLayersModel('models/CTLungs/model.json');
 //         selectedModel.name = "CTLungsModel";
 //         selectedModelText.innerHTML = "CT Thorax lungs model loaded";
@@ -559,7 +673,6 @@ function selectDeepGrow(){
         deepGrowModel.normalize = "standard"
         deepGrowModel.status = "none";
         deepGrowPreModel = false
-        selectedDGModelText.innerHTML = "DeepGrow CT liver/kidneys/spleen model loaded"
     })();
 }
 
@@ -570,17 +683,9 @@ function selectDGCTThorax(){
         deepGrowModel.normalize = "CT"
         deepGrowModel.status = "none";
         deepGrowPreModel = false
-        selectedDGModelText.innerHTML = "DeepGrow CT Thorax model loaded"
     })();
 }
-// function selectCTPancreasModel(){
-//     (async function () {
-//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
-//         selectedModel = await tf.loadLayersModel('models/CTPancreasMeanSS/model.json');
-//         selectedModelText.innerHTML = "CT Pancreas 2,5d model loaded"
-//         selectedModel.name = "CTPancreasMeanSS";
-//     })();
-// }
+
 function selectDGCTPancreas(){
     (async function () {
         deepGrowModel = await tf.loadLayersModel('models/DGCTPancreas/model.json');
@@ -588,17 +693,23 @@ function selectDGCTPancreas(){
         deepGrowModel.normalize = "CT"
         deepGrowModel.status = "none";
         deepGrowPreModel = false
-        selectedDGModelText.innerHTML = "DeepGrow CT pancreas model loaded"
     })();
 }
-// function selectCTSpleenModel(){
+
+// function selectDGLiverSegments(){
 //     (async function () {
-//         selectedModelText.innerHTML = "Loading of model started, please wait for this text to update."
-//         selectedModel = await tf.loadLayersModel('models/CTSpleenMeanSS/model.json');
-//         selectedModelText.innerHTML = "CT Spleen 2,5d model loaded"
-//         selectedModel.name = "CTSpleenMeanSS";
+//         selectedDGModelText.innerHTML = "Loading of model started, please wait for this text to update."
+//         deepGrowModel = await tf.loadLayersModel('models/DGCTLiverSegments/model.json');
+//         deepGrowModel.name = "DGCTLiverSegments";
+//         deepGrowModel.normalize = "CT"
+//         deepGrowModel.status = "none";
+//         deepGrowPreModel = false
+//         selectedDGModelText.innerHTML = "DeepGrow CT liver segments model loaded"
 //     })();
 // }
+
+
+
 
 function selectDGMRIAbdOrg(){
     (async function () {
@@ -607,7 +718,6 @@ function selectDGMRIAbdOrg(){
         deepGrowModel.normalize = "MRI"
         deepGrowModel.status = "none";
         deepGrowPreModel = false
-        selectedDGModelText.innerHTML = "DeepGrow MRI liver/kidneys/spleen model loaded"
     })();
 }
 
@@ -619,7 +729,6 @@ function selectDGProstateModel(){
         deepGrowModel.normalize = "standard"
         deepGrowModel.status = "none";
         deepGrowPreModel = false
-        selectedDGModelText.innerHTML = "DeepGrow MRI prostate model loaded"
     })();
 }
 
@@ -632,7 +741,6 @@ function selectDGV2LymphNodes(){
         deepGrowModel.status = "first";
         deepGrowPreModel = await tf.loadLayersModel('models/DGV2LymphNodePreModel/model.json');
         deepGrowPreModel.premodel = true
-        selectedDGModelText.innerHTML = "DeepGrow v2 CT lymph node model loaded"
     })();
 }
 
@@ -645,7 +753,6 @@ function selectDGV2CTLiverTumorModel(){
         deepGrowModel.status = "first";
         deepGrowPreModel = await tf.loadLayersModel('models/DGCTLiverTumorPreModel/model.json');
         deepGrowPreModel.premodel = true
-        selectedDGModelText.innerHTML = "DeepGrow v2 CT liver tumor model loaded"
     })();
 }
 
@@ -670,6 +777,7 @@ function addSecondChannelDG(ch0){
     
     return bothChannels
 }
+
 function prepareTensorsForSS(ch0, th, r){
 
     //Can change thickness and ratio, but should add changing of:
@@ -745,13 +853,14 @@ function addTwoChannelsSlToSl(ch0){
     var sliceSize = thectx.sliceSize;
     var sliceOffset = sliceSize * slice;
     let k = selectedModel.neighborSlice
+    let threeChannels, ch1, ch2
 
     //takes out the image to channel 1
-    var ch1 = new Float32Array(thectx.typedData.slice(sliceOffset+k*sliceSize, sliceOffset+sliceSize+k*sliceSize));
+    ch1 = new Float32Array(thectx.typedData.slice(sliceOffset+k*sliceSize, sliceOffset+sliceSize+k*sliceSize));
     ch1 = arrayTransformAuto(ch1, thectx.rows, thectx.cols, false)
 
     //takes out the mask of current image to channel 2
-    var ch2 = new Float32Array(thectx.segData.slice(sliceOffset+k*sliceSize, sliceOffset+sliceSize+k*sliceSize));
+    ch2 = new Float32Array(thectx.segData.slice(sliceOffset+k*sliceSize, sliceOffset+sliceSize+k*sliceSize));
     
     //takes out only the current label
     let total = ch2.length
@@ -806,9 +915,9 @@ function addTwoChannelsSlToSl(ch0){
     ch1 = tf.div(ch1, std)
 
     //putting it all together
-    var threeChannels = ch0.concat(ch1, 3)
+    threeChannels = ch0.concat(ch1, 3)
     threeChannels = threeChannels.concat(ch2, 3)
-    
+
     return threeChannels
 }
 
@@ -816,8 +925,8 @@ async function predictCurrentSlice(model, norm=false, sync=true, DGActivated=fal
     DLRunning = true;
 
     //commented times spent on 1 DG prediction on my laptop
-    var imageData = uns_ctx.getImageData(0,0,thectx.cols,thectx.rows);
-    var preProcessedImage = preprocess(imageData, norm=norm);
+    let imageData = uns_ctx.getImageData(0,0,thectx.cols,thectx.rows);
+    let preProcessedImage = preprocess(imageData, norm=norm);
     //5 ms
 
     if (DGActivated){
@@ -826,7 +935,6 @@ async function predictCurrentSlice(model, norm=false, sync=true, DGActivated=fal
     }
 
     //runs always synchronous, seems better now
-
     modelPrediction = model.predict(preProcessedImage).flatten().dataSync()
     if (modelPrediction.length != thectx.sliceSize){
         //exception for multilabel
@@ -862,14 +970,13 @@ async function predictCurrentSlice(model, norm=false, sync=true, DGActivated=fal
         },0)
     }
 
-
 }
 
 function resetPointerSize(){
     if (!DGInitialized){
         sizeOfCircle = 20
         document.getElementById("pointerSizeText").value = 20;
-        draw(vis_canvas, posx, posy)
+        changePointerSize()
     }
 }
 
@@ -2152,7 +2259,7 @@ function getMousePos(vis_canvas, evt){
                 mousePos.y = evt.offsetY * heightDelta
                 
             }else{
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (rect.left + thectx.canvasWidth - evt.clientX) * widthDelta
                     mousePos.y = (evt.clientY - rect.top) * heightDelta
                    
@@ -2166,7 +2273,7 @@ function getMousePos(vis_canvas, evt){
         }
         if (rotationCSS==90){
             if (!mirrorActivated){
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (evt.clientY - rect.top) * heightDelta
                     mousePos.y = (thectx.canvasHeight + rect.left - evt.clientX) * widthDelta
             
@@ -2178,7 +2285,7 @@ function getMousePos(vis_canvas, evt){
                 
             }
             else{
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (rect.top + thectx.canvasWidth - evt.clientY) * heightDelta
                     mousePos.y = (thectx.canvasHeight + rect.left - evt.clientX) * widthDelta
                 }else{
@@ -2191,7 +2298,7 @@ function getMousePos(vis_canvas, evt){
         }
         if (rotationCSS==180){
             if (!mirrorActivated){
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (rect.left + thectx.canvasWidth - evt.clientX) * widthDelta
                     mousePos.y = (rect.top + thectx.canvasHeight - evt.clientY) * heightDelta
                 }else{
@@ -2202,7 +2309,7 @@ function getMousePos(vis_canvas, evt){
                
             }
             else{
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (evt.clientX - rect.left ) * widthDelta
                     mousePos.y = (rect.top + thectx.canvasHeight - evt.clientY) * heightDelta
                 }else{
@@ -2215,7 +2322,7 @@ function getMousePos(vis_canvas, evt){
         }
         if (rotationCSS==270){
             if (!mirrorActivated){
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (rect.top + thectx.canvasWidth - evt.clientY) * heightDelta
                     mousePos.y = (evt.clientX - rect.left) * widthDelta
 
@@ -2227,7 +2334,7 @@ function getMousePos(vis_canvas, evt){
                 
             }
             else{
-                if(!mirrorHorizontalActivated){
+                if(!mirrorVerticalActivated){
                     mousePos.x = (evt.clientY - rect.top) * heightDelta
                     mousePos.y = (evt.clientX - rect.left) * widthDelta
                 }else{
@@ -2611,7 +2718,7 @@ function drawCanvas(myctx) {
 
     if (interpolActive){
         bg_ctx.imageSmoothingEnabled       = true;
-        bg_ctx.imageSmoothingQuality = 'medium' //baseline is "low". High looks better
+        bg_ctx.imageSmoothingQuality = 'low' //baseline is "low". High looks better
     }
     else{
         bg_ctx.imageSmoothingEnabled       = false;
@@ -2624,16 +2731,16 @@ function drawCanvas(myctx) {
     bg_ctx.clearRect(0, 0, canvasWidth, canvasHeight)
     bg_ctx.scale(scaleValue, scaleValue);
     bg_ctx.drawImage(uns_canvas, translationX, translationY);
+
     bg_ctx.setTransform(1, 0, 0, 1, 0, 0)
-   
     
-   
 
     //shortShowMPR()
 
     visualizeMaskData();
     draw(vis_canvas, posx, posy);
 
+    //console.log(Date.now()-a)
 
 }
 
@@ -2740,7 +2847,7 @@ function resizeCanvas(heightInPixels, widthInPixels){
         H = maxHeight; //window.innerHeight-wrapperTopPosition-5
         W = Math.floor(H / ratioColsRows); //min 
 
-        if(W < maxWidth){
+        if(W > maxWidth){
             W = maxWidth;
             H = Math.floor(W * ratioColsRows);
         }
@@ -2752,7 +2859,7 @@ function resizeCanvas(heightInPixels, widthInPixels){
         H = maxHeight; //window.innerHeight-wrapperTopPosition-5
         W = Math.floor(H / ratioColsRows); //min 
 
-        if(W < maxWidth){
+        if(W > maxWidth){
             W = maxWidth;
             H = Math.floor(W * ratioColsRows);
         }

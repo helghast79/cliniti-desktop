@@ -6549,7 +6549,7 @@
         return pako.inflate(data).buffer;
     };
     nifti.compress = function (data) {
-        return pako.deflate(data);
+        return pako.deflate(data, {gzip: true });
     };
     
     

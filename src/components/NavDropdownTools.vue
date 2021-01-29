@@ -9,7 +9,7 @@
       <span class="item-title">Tools</span>
     </template>
    
-    <b-dropdown-item  @click.native.capture.stop="rotateCanvasCW">
+    <b-dropdown-item  @click="rotateCanvasCW">
             <div class="mb-1">
                 <div  class="form-inline">
                     <span class="on-state d-flex align-items-center">
@@ -20,7 +20,7 @@
             </div>
       </b-dropdown-item>
 
-       <b-dropdown-item  @click.native.capture.stop="rotateCanvasCCW">
+       <b-dropdown-item  @click="rotateCanvasCCW">
             <div class="mb-1">
                 <div  class="form-inline">
                     <span class="on-state d-flex align-items-center">
@@ -34,22 +34,22 @@
     <div role="separator" class="dropdown-divider"></div>
 
 
-    <b-dropdown-item  @click.native.capture.stop="mirrorCanvasVertical">
+    <b-dropdown-item  @click="mirrorCanvasVertical">
           <div class="mb-1">
               <div  class="form-inline">
                   <span class="on-state d-flex align-items-center">
                       <div><i class="fas fa-grip-vertical mr-2"></i></div>
-                      <label title="Mirror vertically" class="ml-3">Mirror Vertically</label>
+                      <label title="Mirror vertically" class="ml-3">Mirror Horizontally</label>
                   </span>
               </div>
           </div>
     </b-dropdown-item>
-    <b-dropdown-item  @click.native.capture.stop="mirrorCanvasHorizontal">
+    <b-dropdown-item  @click="mirrorCanvasHorizontal">
           <div class="mb-1">
               <div  class="form-inline">
                   <span class="on-state d-flex align-items-center">
                       <div><i class="fas fa-grip-horizontal mr-2"></i></div>
-                      <label title="Mirror Horizontally" class="ml-3">Mirror Horizontally</label>
+                      <label title="Mirror Horizontally" class="ml-3">Mirror vertically</label>
                   </span>
               </div>
           </div>
@@ -57,7 +57,7 @@
     
     <div role="separator" class="dropdown-divider"></div>
 
-    <b-dropdown-item @click.native.capture.stop="canvasReset">
+    <b-dropdown-item @click="canvasReset">
             <div class="mb-1">
                 <div  class="form-inline">
                     <span class="on-state d-flex align-items-center">
@@ -119,8 +119,8 @@
       },
       canvasReset(){
         window.rotationCSS = 0
-        window.mirrorActivated = false;
-        window.mirrorHorizontalActivated = false;
+        window.mirrorActivated = window.initialMirrorHorizontal;
+        window.mirrorVerticalActivated = window.initialMirrorVertical;
         changeCSSTransform()
         window.fitToScreen()
         requestAnimationFrame(simpleDraw)
