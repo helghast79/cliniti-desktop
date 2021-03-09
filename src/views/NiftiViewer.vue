@@ -2,7 +2,8 @@
    <div ref="containerNifti" class="container-nifti w-100" @dragenter.prevent @dragover.prevent @drop.prevent="drop">
    
         <!-- <NiViewer></NiViewer> -->
-        <CornerstoneCanvas :imageUrls="imageUrls"></CornerstoneCanvas>
+        <!-- <CornerstoneCanvas :imageUrls="imageUrls"></CornerstoneCanvas> -->
+        <DwvViewer :files="files"></DwvViewer>
   </div>
 </template>
 
@@ -19,7 +20,8 @@
     //import NiViewer from '@/components/NiViewer.vue'
     
     //import { dataService } from "@/services"
-    import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue' //'@/components/NiViewer.vue'//'@/components/CornerstoneCanvas.vue'
+    //import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
+    import DwvViewer from '@/components/DwvViewer.vue' 
     // import NiViewer from'@/components/NiViewer.vue'
     //import OhifViewer from '@/components/OhifViewer.vue'
 
@@ -27,11 +29,13 @@
         name: 'NiftiViewer',
         components: {
             //NiViewer
-            CornerstoneCanvas
+            //CornerstoneCanvas
+            DwvViewer
         },
         data(){
             return {
-               imageUrls: []
+               imageUrls: [],
+               files: null
             }
         },
         methods:{
@@ -39,28 +43,29 @@
             
                 let _self = this
                 let dropFiles = event.dataTransfer.files
+                _self.files = dropFiles
                 
-                if(dropFiles && dropFiles.length){
-                    dropFiles.forEach(file => {
+                // if(dropFiles && dropFiles.length){
+                //     dropFiles.forEach(file => {
                        
-                        var reader = new FileReader();
+                //         var reader = new FileReader();
                         
-                        reader.onload = function(e) {
-                            var contents = e.target.result;
+                //         reader.onload = function(e) {
+                //             var contents = e.target.result;
                         
-                            const arrayBufferView = new Uint8Array(contents);
+                //             const arrayBufferView = new Uint8Array(contents);
                         
-                            const blob = new Blob([arrayBufferView]);
-                            const urlCreator = window.URL || window.webkitURL;
+                //             const blob = new Blob([arrayBufferView]);
+                //             const urlCreator = window.URL || window.webkitURL;
                             
-                            _self.imageUrls.push( urlCreator.createObjectURL(blob));
-console.log('imageUrls changed')
-                        }
-                        reader.readAsArrayBuffer(file)
+                //             _self.imageUrls.push( urlCreator.createObjectURL(blob));
 
-                    });
+                //         }
+                //         reader.readAsArrayBuffer(file)
+
+                //     });
                 
-                }
+                // }
             },
         }
        
