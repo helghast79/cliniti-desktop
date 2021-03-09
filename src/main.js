@@ -84,6 +84,7 @@ Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
 
 
 import 'vue-resize/dist/vue-resize.css'
+import 'bootstrap-slider/dist/css/bootstrap-slider.css'
 import '@/assets/sass/styles.scss'
 
 window.Vue = new Vue({

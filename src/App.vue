@@ -53,8 +53,11 @@
 
 <style lang="scss">
  html, body{
-  //overflow: hidden;
-  //height:100vh;
+    // overflow-y : hidden;
+    // //height:100vh;
+    // ::-webkit-scrollbar { width: 0px; }
+    // width: 100%;
+     overflow: hidden !important;
  }
   #app {
     font-family: Avenir, Helvetica, Arial, sans-serif;
@@ -63,7 +66,7 @@
     text-align: center;
     color: white;
     background-color: #333;
-    height: 100vh;
+    height: 100vh;//calc(100vh - 15px);
     // position: absolute;
     // top: 0;
     // bottom:0;
