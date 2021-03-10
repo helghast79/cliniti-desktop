@@ -110,9 +110,9 @@
         });
 
         //ai slice threshold
-        //$('#minSliceAiThrText').val( parseInt(thectx.slider.min | 0) );
-        thrSliderSliceMin = parseInt(thectx.slider.min | 0) ;
-        thrSliderSliceMax = parseInt(thectx.slider.max | 0) ;
+        //$('#minSliceAiThrText').val( parseInt(thectx.slider.min || 0) );
+        thrSliderSliceMin = parseInt(thectx.slider.min || 0) ;
+        thrSliderSliceMax = parseInt(thectx.slider.max || 0) ;
         thrSliderSlice = $("#sliceThr").slider({
             id: "sliderSliceThr",
             min: thrSliderSliceMin,
@@ -1434,8 +1434,8 @@ function showAndResetStandardAIPanel(){
     $('.ai-deep-grow').hide();
     $('.ai-basic').hide();
     //reset min and max slice threshold
-    $('#minSliceAiThrText').val( parseInt(thectx.slider.min | 0) );
-    $('#maxSliceAiThrText').val( parseInt(thectx.slider.max | 0) );
+    $('#minSliceAiThrText').val( parseInt(thectx.slider.min || 0) );
+    $('#maxSliceAiThrText').val( parseInt(thectx.slider.max || 0) );
     //now the slider
     thrSliderSlice.slider('setValue',[parseInt( $('#minSliceAiThrText').val() ),  parseInt( $('#maxSliceAiThrText').val() ) ], true, true);
 }

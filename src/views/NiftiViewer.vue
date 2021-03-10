@@ -1,9 +1,9 @@
 <template>
    <div ref="containerNifti" class="container-nifti w-100" @dragenter.prevent @dragover.prevent @drop.prevent="drop">
    
-        <!-- <NiViewer></NiViewer> -->
+         <NiViewer></NiViewer> 
         <!-- <CornerstoneCanvas :imageUrls="imageUrls"></CornerstoneCanvas> -->
-        <DwvViewer :files="files"></DwvViewer>
+        <!-- <DwvViewer :files="files"></DwvViewer> -->
   </div>
 </template>
 
@@ -21,16 +21,16 @@
     
     //import { dataService } from "@/services"
     //import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
-    import DwvViewer from '@/components/DwvViewer.vue' 
-    // import NiViewer from'@/components/NiViewer.vue'
+    //import DwvViewer from '@/components/DwvViewer.vue' 
+     import NiViewer from'@/components/NiViewer.vue'
     //import OhifViewer from '@/components/OhifViewer.vue'
 
     export default {
         name: 'NiftiViewer',
         components: {
-            //NiViewer
+            NiViewer
             //CornerstoneCanvas
-            DwvViewer
+            //DwvViewer
         },
         data(){
             return {

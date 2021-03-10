@@ -104,7 +104,7 @@
                                 <option disabled>Choose AI model...</option>
                                 <option disabled>---- General ----</option>
                                 <option selected value="ct_mri_slice2slice">CT/MRI Slice-to-Slice</option>
-                                <option disabled>---- CT Thorax ----</option>
+                                <!-- <option disabled>---- CT Thorax ----</option>
                                 <option value="ct_thorax_covid19">CT Covid19</option>
                                 <option value="ct_thorax_lungs">CT Lungs</option>
                                 <option value="ct_thorax_central_airways">CT Central Airways</option>
@@ -116,7 +116,7 @@
                                 <option value="ct_abdomen_kidney_left">CT Left Kidney</option>
                                 <option value="ct_abdomen_kidney_right">CT Right Kidney</option>
                                 <option value="ct_pancreas_2_5d">CT Pancreas 2.5D</option>
-                                <option value="ct_abdomen_spleen_2_5d">CT Spleen 2.5D</option>
+                                <option value="ct_abdomen_spleen_2_5d">CT Spleen 2.5D</option>-->
                                 <option disabled>---- CT Head ----</option>
                                 <option value="ct_head_ventricles">CT Head Ventricles</option>
                                 <option value="ct_head_epidural_hematoma">CT Epidural Hematoma</option>
@@ -125,7 +125,7 @@
                                 <option value="mri_head_t2_cerebellum">MRI Head T2 Cerebellum</option>
                                 <option value="mri_head_t2_flair_ms">MRI Head T2 Flair Multiple Sclerosis</option>
                                 <option value="mri_head_t2_pons">MRI Head T2 Pons</option>
-                                <option disabled>---- DeepGrow ----</option>
+                                 <option disabled>---- DeepGrow ----</option>
                                 
                                 <option value="dg_ct_liver_kidneys_spleen">CT Liver/Kidneys/Spleen</option>
                                 <option value="mri_t2_prostate">MRI T2 Prostate</option>

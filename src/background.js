@@ -241,6 +241,7 @@ return;
       }
     } catch (error) {
       //warn user that convertion failed
+      console.log('failed to create source folder')
       return error
     }
     
@@ -250,6 +251,7 @@ return;
       }
     } catch (error) {
       //warn user that convertion failed
+      console.log('failed to create destination folder')
       return error
     }
       
@@ -306,7 +308,7 @@ ipcMain.handle('convertFilesToNifti', async (event, sourceFilesArray)=>{
 
 
 async function createAppWindow () {
-  console.log('create app window')
+  //console.log('create app window')
   // Create the browser window.
   appWin = new BrowserWindow({
     width: 1200,
@@ -469,7 +471,8 @@ function timestampToDate(timestamp){
 
 
 async function createWindow() {
- 
+  createAppWindow()
+  /*
   try {
     //let profile = await authService.getProfile()//await authService.refreshTokens()
    
@@ -487,6 +490,7 @@ async function createWindow() {
     console.log('ohohoh', err)
     createAuthWindow()
   }
+  */
 }
 
 

@@ -23,11 +23,12 @@
             <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop">
              <template v-slot:button-content>
                 <em>
-                  <b-avatar v-if="profile" variant="primary" :text="initials" :src="profile.picture"></b-avatar>
+                  <!-- <b-avatar v-if="profile" variant="primary" :text="initials" :src="profile.picture"></b-avatar> -->
+                  <i class="fas fa-power-off"></i>
                 </em>
               </template>
-              <b-dropdown-item v-b-modal.ProfileModal>Profile</b-dropdown-item>
-              <div role="separator" class="dropdown-divider"></div>
+              <!-- <b-dropdown-item v-b-modal.ProfileModal>Profile</b-dropdown-item>
+              <div role="separator" class="dropdown-divider"></div> -->
               <b-dropdown-item @click="resetApp">Restart</b-dropdown-item>
               <b-dropdown-item @click="closeApp">Exit</b-dropdown-item>
             </b-nav-item-dropdown>
@@ -37,7 +38,7 @@
 
         </b-collapse>
 
-        <ProfileModal></ProfileModal>
+        <!-- <ProfileModal></ProfileModal> -->
             
     </b-navbar>
        
@@ -52,7 +53,7 @@
   import NavDropdownTools from '@/components/NavDropdownTools.vue'
   import NavDropdownOptions from '@/components/NavDropdownOptions.vue'
   import NavDropdownHelp from '@/components/NavDropdownHelp.vue'
-  import ProfileModal from '@/components/ProfileModal.vue'
+  // import ProfileModal from '@/components/ProfileModal.vue'
   
   
 
@@ -68,7 +69,7 @@ export default {
     NavDropdownTools,
     NavDropdownOptions,
     NavDropdownHelp,
-    ProfileModal
+    // ProfileModal
   },
   methods: {
     resetApp(){
@@ -107,29 +108,29 @@ export default {
         return this.$route.name;
     },
     logoSource(){ return require('../assets/fch-logo.png') },
-    profile: {
-       get(){
-          return remote.getGlobal('userProfile').get() || null
-        },
-        set(newProfile){
-          // not needed since logout calls main logoutUser function from 
-          // ipcRenderer but it would be done like this
-          return remote.getGlobal('userProfile').set(newProfile)
-        } 
-    },
-    initials(){
-      const firstName = this.profile.given_name
-      const LastName = this.profile.family_name
-      let firstInitial = firstName.substring(0, 1)
-      let lastInitial = LastName.substring(0, 1)
-      if(firstInitial){
-        firstInitial = firstInitial.toUpperCase()
-      }
-      if(lastInitial){
-        lastInitial = lastInitial.toUpperCase()
-      }
-      return `${firstInitial}${lastInitial}`
-    }
+    // profile: {
+    //    get(){
+    //       return remote.getGlobal('userProfile').get() || null
+    //     },
+    //     set(newProfile){
+    //       // not needed since logout calls main logoutUser function from 
+    //       // ipcRenderer but it would be done like this
+    //       return remote.getGlobal('userProfile').set(newProfile)
+    //     } 
+    // },
+    // initials(){
+    //   const firstName = this.profile.given_name
+    //   const LastName = this.profile.family_name
+    //   let firstInitial = firstName.substring(0, 1)
+    //   let lastInitial = LastName.substring(0, 1)
+    //   if(firstInitial){
+    //     firstInitial = firstInitial.toUpperCase()
+    //   }
+    //   if(lastInitial){
+    //     lastInitial = lastInitial.toUpperCase()
+    //   }
+    //   return `${firstInitial}${lastInitial}`
+    // }
    
   }
 }

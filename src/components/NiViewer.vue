@@ -3065,8 +3065,9 @@ export default {
 
         //ai slice threshold
         //$('#minSliceAiThrText').val( parseInt(thectx.slider.min | 0) );
-        window.thrSliderSliceMin = parseInt(window.thectx.slider.min | 0) ;
-        window.thrSliderSliceMax = parseInt(window.thectx.slider.max | 0) ;
+        window.thrSliderSliceMin = parseInt(window.thectx.slider.min || 0) ;
+        window.thrSliderSliceMax = parseInt(window.thectx.slider.max || 0) ;
+        console.log(window.thectx.slider.max)
         window.thrSliderSlice = $("#sliceThr").slider({
             id: "sliderSliceThr",
             min: window.thrSliderSliceMin,
