@@ -87,14 +87,5 @@
 
 
 <style scoped lang="scss">
-    .viewports{
-        padding-bottom:75px;
-    }
-    #loadProgress {
-        font-size: 20px;
-        width: 100%;
-        text-align: left;
-        margin-left: 15px;
-        padding:10px;
-    }
+ 
 </style>

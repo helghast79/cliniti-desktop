@@ -4,26 +4,26 @@
         <b-col cols="6" class="d-flex flex-column">
             <b-row class="flex-grow-1" align-content="center" align-h="center">
                 
-              
-          
-       
-                
-                
-                <div ref="dwv" id="dwv" @mousedown="mouseDown" @mousewheel="scroll" class="w-100 h-100">
-                    <b-progress v-if="loadProgress" :value="loadProgress" :max="100" show-progress animated></b-progress>
+                <div class="w-100 h-100">
 
-                    <div class="layerContainer" >
-                       
-                        <canvas
-                        class="imageLayer"
-                        @contextmenu.prevent="()=>false"
-                        unselectable='on'
-                        onselectstart='return false;'
-                        >Only for HTML5 compatible browsers...</canvas>
+                    <div ref="dwv" id="dwv" @mousemove="eventMouseMove" @mousedown="eventMouseDown" @mousewheel="eventMouseWheel" >
+                        <b-progress v-if="loadProgress" :value="loadProgress" :max="100" show-progress animated></b-progress>
+
+                        <div class="layerContainer" >
+                        
+                            <canvas ref=""
+                            class="imageLayer"
+                            @contextmenu.prevent="()=>false"
+                            unselectable='on'
+                            onselectstart='return false;'
+                            >Only for HTML5 compatible browsers...</canvas>
+
+                            
+
+                            <div class="drawDiv"></div>
+                        </div>
 
                         
-
-                        <div class="drawDiv"></div>
                     </div>
 
                     <div class="slider h-100">
@@ -34,9 +34,11 @@
                         :orientation="'vertical'">
                         </b-form-slider>
                     </div>
-                    
                 </div>
-
+              
+                
+                
+                    
 
 
 
@@ -74,11 +76,12 @@
     import { mapState } from 'vuex'
 
     import dwv from 'dwv'
-
+    
     // get element
     dwv.gui.getElement = dwv.gui.base.getElement
 
     window.dwv = dwv
+
 
     export default {
         name: 'DwvViewer',
@@ -219,6 +222,9 @@ window.app= this.dwvApp
             // possible load from location
           
             //dwv.utils.loadFromUri(window.location.href, this.dwvApp)
+
+this.dwvApp.loadURLs(["https://raw.githubusercontent.com/ivmartel/dwv/master/tests/data/bbmri-53323851.dcm"]);
+
         },
         beforeDestroy () {
         },
@@ -228,48 +234,87 @@ window.app= this.dwvApp
                 this.loadImage(newVal)
             },
             windowWidth(newValue, oldValue) {
-                this.dwvApp.fitToSize({width:newValue, height:this.windowHeight})
-                // this.handleResize({
-                //     width: newValue,
-                //     height: this.windowHeight
-                // })
+                this.resizeDwv(this.$refs.dwv.clientWidth, this.$refs.dwv.clientHeight)
             },
             windowHeight(newValue, oldValue) {
-                this.dwvApp.fitToSize({width:this.windowWidth, height:newValue})
-            
-                // this.handleResize({
-                //     width: this.windowWidth,
-                //     height: newValue
-                // })
+                this.resizeDwv(this.$refs.dwv.clientWidth, this.$refs.dwv.clientHeight)
             },
         },
         methods:{
-            mouseDown(e){
+            resizeDwv(newWidth, newHeight){
+                this.dwvApp.fitToSize({width:newWidth, height:newHeight})
+            },
+            eventMouseMove(e){
+                //console.log(e.x,e.y)
+                let imageTopLeftCorner = {
+                    x: this.dwvApp.getImageLayer().getOrigin().x + this.$refs.dwv.getBoundingClientRect().left,
+                    y: this.dwvApp.getImageLayer().getOrigin().y + this.$refs.dwv.getBoundingClientRect().top
+                }
+                let imageSize = {
+                    w: this.dwvApp.getImageData().width * this.dwvApp.getScale(),
+                    h: this.dwvApp.getImageData().height * this.dwvApp.getScale()
+                }
+                //are we inside image or outside
+                let inside = true //until proven otherwise
+                let cursorX = e.x 
+                let cursorY = e.y 
+
+                console.log(imageTopLeftCorner.x, imageTopLeftCorner.y, imageSize.w, imageSize.h,  `${e.x},${e.y}`, `${this.$refs.dwv.getBoundingClientRect().left},${this.$refs.dwv.getBoundingClientRect().top}`)
+
+                if( cursorX < imageTopLeftCorner.x || cursorX > imageTopLeftCorner.x + imageSize.w){
+                    inside = false
+                }
+                if(inside && (cursorY < imageTopLeftCorner.y || cursorY > imageTopLeftCorner.y + imageSize.h) ){
+                    inside = false
+                }
+
+                if(!inside){
+                    console.log('out', cursorX, cursorY)
+                }else{
+                    console.log('in', cursorX, cursorY)
+                }
+
+            },
+            eventMouseDown(e){
                
             },
-            scroll(e){
-              const viewController = this.dwvApp.getViewController()
-              
+            eventMouseWheel(e){
+
               if(e.ctrlKey){
-                this.dwvApp.setTool('ZoomAndPan')
-                console.log(e)
-                var step = e.wheelDelta / 1200;
-                this.dwvApp.stepZoom(step, e.x, e.y);
-              
+                this.zoom(e)
+                
               }else{
+                this.scroll(e)
                 //this.dwvApp.setTool('Scroll')
                 //let currentPosition = this.dwvApp.getViewController().getCurrentPosition();
                 
+                // this.dwvApp.getViewController().setCurrentPosition(currentPosition)
+              }
+            },
+            zoom(e){
+                this.dwvApp.setTool('ZoomAndPan')
+                console.log( this.$refs.dwv.getBoundingClientRect(), e.x, e.y)
+                console.log( this.dwvApp.getImageLayer().getCanvas().offsetTop, this.dwvApp.getImageLayer().getCanvas().offsetLeft, this.dwvApp.getImageLayer().getCanvas().width, this.dwvApp.getImageLayer().getCanvas().height)
+
+                let currentScale = this.dwvApp.getScale()
+                var step = currentScale * 0.1 * Math.sign(e.wheelDelta);
+                
+                
+                
+                let cursorX = e.x - this.$refs.dwv.getBoundingClientRect().left
+                let cursorY = e.y - this.$refs.dwv.getBoundingClientRect().top
+
+                this.dwvApp.stepZoom(step,cursorX, cursorY);
+            },
+            scroll(e){
+                const viewController = this.dwvApp.getViewController()
+
                 if(e.deltaY > 0 ){
                    viewController.incrementSliceNb()
                 }else if(e.deltaY<0 ){
                     viewController.decrementSliceNb()
                 }
-                // this.dwvApp.getViewController().setCurrentPosition(currentPosition)
-              }
-
-              
-          },
+            },
             loadImage(files, dimension) {
                 this.dwvApp.loadFiles(files)
             },
@@ -376,5 +421,21 @@ window.app= this.dwvApp
         text-align: left;
         margin-left: 15px;
         padding:10px;
+    }
+    #dwv {
+        width: calc(100% - 25px);
+        height: 100%;
+        padding: 5px;
+        float: left;
+      
+    }
+    .slider{
+        padding: 10px 0;
+    }
+    .slider > div{
+        height: 100%!important;
+    }
+    ::v-deep .slider .slider.slider-vertical{
+        height: 100%!important;
     }
 </style>

@@ -1,24 +1,48 @@
 <template>
  
     <b-navbar :toggleable="false" type="dark" variant="dark" class="top-menu-bar">
-        
-        <b-navbar-brand :to="'/'"><b-img thumbnail class="fch-logo" :src="logoSource" alt="Fch"></b-img><span class="logo-title">Clinity</span></b-navbar-brand>
        
+        <b-navbar-brand :to="'/'"><b-img thumbnail class="fch-logo" :src="logoSource" alt="Fch"></b-img><span class="logo-title">Clinity</span></b-navbar-brand>
+
+
         <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
         
         <b-collapse id="nav-collapse" is-nav>
 
 
           <b-navbar-nav class="ml-auto">
+              <NavDropdownViewer :currentRouteName="currentRouteName"></NavDropdownViewer>
               
-              <NavDropdownFile v-if="currentRouteName === 'NiftiViewer'"></NavDropdownFile>
-              <NavDropdownSegmentation v-if="currentRouteName === 'NiftiViewer'"></NavDropdownSegmentation>
-              <NavDropdownAI v-if="currentRouteName === 'NiftiViewer'"></NavDropdownAI>
-              <NavDropdownTools v-if="currentRouteName === 'NiftiViewer'"></NavDropdownTools>
-              <NavDropdownOptions v-if="currentRouteName === 'NiftiViewer'"></NavDropdownOptions>
-              <NavDropdownHelp v-if="currentRouteName === 'NiftiViewer'"></NavDropdownHelp>
 
+
+              <template v-if="currentRouteName === 'Home'">
+
+              </template>
+
+
+
+
+              <template v-else-if="currentRouteName === 'DicomViewer'">
+                <NavDropdownDicomFile></NavDropdownDicomFile>
+              </template>
+
+
+
+              <template v-else-if="currentRouteName === 'NiftiViewer'">
+                <NavDropdownNiftiFile></NavDropdownNiftiFile>
+                <NavDropdownSegmentation></NavDropdownSegmentation>
+                <NavDropdownAI></NavDropdownAI>
+                <NavDropdownTools></NavDropdownTools>
+                <NavDropdownOptions></NavDropdownOptions>
+                <NavDropdownHelp></NavDropdownHelp>
+              </template>
           
+
+
+
+
+
+
 
             <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop">
              <template v-slot:button-content>
@@ -47,12 +71,15 @@
 
 
 <script>
-  import NavDropdownFile from '@/components/NavDropdownFile.vue'
+  import NavDropdownViewer from '@/components/NavDropdownViewer.vue'
+  import NavDropdownDicomFile from '@/components/NavDropdownDicomFile.vue'
+  import NavDropdownNiftiFile from '@/components/NavDropdownNiftiFile.vue'
   import NavDropdownSegmentation from '@/components/NavDropdownSegmentation.vue'
   import NavDropdownAI from '@/components/NavDropdownAI.vue'
   import NavDropdownTools from '@/components/NavDropdownTools.vue'
   import NavDropdownOptions from '@/components/NavDropdownOptions.vue'
   import NavDropdownHelp from '@/components/NavDropdownHelp.vue'
+  
   // import ProfileModal from '@/components/ProfileModal.vue'
   
   
@@ -63,7 +90,9 @@
 export default {
   name: 'MenuToolBar',
   components:{
-    NavDropdownFile,
+    NavDropdownViewer,
+    NavDropdownDicomFile,
+    NavDropdownNiftiFile,
     NavDropdownSegmentation,
     NavDropdownAI,
     NavDropdownTools,

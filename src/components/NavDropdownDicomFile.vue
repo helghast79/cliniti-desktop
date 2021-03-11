@@ -1,7 +1,7 @@
 <template>
 <div>
     
-    <b-nav-item-dropdown left class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
+    <b-nav-item-dropdown right class="p-0 mr-0 ml-2 no-caret-drop menu-item-with-text">
 
         <template v-slot:button-content>
             <em>
@@ -13,7 +13,7 @@
 
 
 
-        <b-dropdown-item :disabled="!imageLoaded" @click="saveSegmentationFile">
+        <!-- <b-dropdown-item :disabled="!imageLoaded" @click="saveSegmentationFile">
             <div class="mb-1">
                 <div  class="form-inline">
                     <span class="on-state d-flex align-items-center">
@@ -22,10 +22,10 @@
                     </span>
                 </div>
             </div>
-      </b-dropdown-item>
+        </b-dropdown-item> -->
 
 
-        <div role="separator" class="dropdown-divider"></div>
+        <!-- <div role="separator" class="dropdown-divider"></div> -->
 
     
         <b-dropdown-item class="text-center" disabled> Dicom <i class="fas fa-arrow-right small-icon"></i> Nifti</b-dropdown-item>
@@ -190,12 +190,12 @@
 
 <script>
     
-    const {remote, ipcRenderer} = require('electron'),
-    dialog = remote.dialog,
-    WIN = remote.getCurrentWindow(),
-    fs = require('fs');
+    const   {remote, ipcRenderer, app} = require('electron'),
+            dialog = remote.dialog,
+            WIN = remote.getCurrentWindow(),
+            fs = require('fs');
 
-   
+
 // dcm2nixx Options :
 //   -1..-9 : gz compression level (1=fastest..9=smallest, default 6)
 //   -a : adjacent DICOMs (images from same series always in same folder) for faster conversion (n/y, default n)
@@ -229,12 +229,17 @@
 
     
   export default {
-    name: 'NavDropdownFile',
+    name: 'NavDropdownDicomFile',
+    mounted(){
+        const settings = this.$store.state.app.settings
+        this.sourceFolder = settings.dicomSourceFolder || app.getPath('home')
+        this.destinationFolder = settings.niftiSourceFolder || app.getPath('home')
+    },
     data: () => ({
         convertProgress: 0,
         convertProgressVisible: false,
-        sourceFolder: '/Users/helghast/Pictures/Medical Samples/Dr. Celso/TARDE__FCA__CASO_10__',
-        destinationFolder: '/Users/helghast/Pictures/Medical Samples/niftis/test',
+        sourceFolder: '',
+        destinationFolder: '',
         ignoreLocalizer: false,
         gzCompress: false,
     }),

@@ -3135,6 +3135,7 @@ export default {
       // event.currentTarget.classList.add('bg-gray-100');
       // event.currentTarget.classList.remove('bg-green-300');
     }
+    
   }
 }
 </script>

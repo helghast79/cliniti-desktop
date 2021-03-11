@@ -1,9 +1,9 @@
 <template>
-   <div ref="containerNifti" class="container-nifti w-100" @dragenter.prevent @dragover.prevent @drop.prevent="drop">
+   <div ref="containerNifti" class="container-nifti w-100">
    
-         <NiViewer></NiViewer> 
+        <NiViewer></NiViewer>
         <!-- <CornerstoneCanvas :imageUrls="imageUrls"></CornerstoneCanvas> -->
-        <!-- <DwvViewer :files="files"></DwvViewer> -->
+
   </div>
 </template>
 
@@ -16,34 +16,31 @@
 
 
 <script>
-    
-    //import NiViewer from '@/components/NiViewer.vue'
-    
+  
     //import { dataService } from "@/services"
+
     //import CornerstoneCanvas from '@/components/CornerstoneCanvas.vue'
-    //import DwvViewer from '@/components/DwvViewer.vue' 
-     import NiViewer from'@/components/NiViewer.vue'
-    //import OhifViewer from '@/components/OhifViewer.vue'
+    import NiViewer from'@/components/NiViewer.vue'
+    
 
     export default {
         name: 'NiftiViewer',
         components: {
             NiViewer
             //CornerstoneCanvas
-            //DwvViewer
         },
         data(){
             return {
-               imageUrls: [],
-               files: null
+            //    imageUrls: [],
+            //    files: null
             }
         },
         methods:{
-            drop(event) {
+            // drop(event) {
             
-                let _self = this
-                let dropFiles = event.dataTransfer.files
-                _self.files = dropFiles
+            //     let _self = this
+            //     let dropFiles = event.dataTransfer.files
+            //     _self.files = dropFiles
                 
                 // if(dropFiles && dropFiles.length){
                 //     dropFiles.forEach(file => {
@@ -66,7 +63,7 @@
                 //     });
                 
                 // }
-            },
+           // },
         }
        
     }

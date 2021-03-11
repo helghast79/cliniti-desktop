@@ -1,6 +1,64 @@
 <template>
   
-  <div class="home"></div>
+  <b-container class="home p-0" fluid>
+
+    <b-row class="m-2 home-row">
+        
+        <b-col cols="12" class="m-2">
+           
+
+          <b-card bg-variant="dark" body-class="options-card-body" border-variant="secondary" class="options-card" header="Dicom">
+            <b-card-text>
+              Manage Dicom P10 files and navigate through patient, studies and series
+            </b-card-text>
+
+            <template #footer>
+              <b-button to="/dicom-viewer" variant="primary">Open</b-button>
+            </template>
+
+            
+          </b-card>
+         
+            
+
+
+            
+      
+          <b-card bg-variant="dark" body-class="options-card-body" border-variant="secondary" class="options-card" header="Nifti">
+            <b-card-text>
+              View volume nifti files and create/edit segmentations
+            </b-card-text>
+
+            <template #footer>
+              <b-button to="/nifti-viewer" variant="primary">Open</b-button>
+            </template>
+            
+          </b-card>
+      
+        
+        
+
+          <b-card bg-variant="dark" body-class="options-card-body" border-variant="secondary" class="options-card" header="Settings">
+            <b-card-text>
+              Setup Connection to Pacs and other application options
+            </b-card-text>
+
+            <template #footer>
+               <b-button to="/settings" variant="primary">Open</b-button>
+            </template>
+           
+          </b-card>
+      
+
+      
+        </b-col>
+
+
+
+
+    </b-row>
+
+  </b-container>
  
 </template>
 
@@ -14,27 +72,7 @@
 
 <script>
 
-  //import * as daikon from './legacy/daikon-min.js'
-  //import * as IL from './legacy/imageLoad.js'
-
-  //import $ from 'jquery'
-  import * as notification from 'tauri/api/notification'
-  import * as dialog from 'tauri/api/dialog'
-  import * as fs from 'tauri/api/fs'
-
-
-
-  const defaultFolder = '/Users/helghast/Pictures/Medical Samples/Dr. Celso/TARDE__FCA__CASO_10__'
-  const defaultNiftiFile = '/Users/helghast/Pictures/Medical Samples/niftis/sample_1.nii.gz'
-
-
-  //for dev mainly
-  //window.$ = $
-  //window.IL = IL
-  window.defaultFolder = defaultFolder
-  window.defaultNiftiFile = defaultNiftiFile
-  //tauri api available as __TAURI__ in window
-    
+  
 
   export default {
     name: 'Home',
@@ -44,39 +82,13 @@
     components: {
     
     },
-    async mounted(){
-        //this.notify('notifications are enabled')
-     
-        //console.log('ready---: ', document.readyState )
-     
-
-        //open dialog and allow selecting a folder, f returns full path to that folder
-        //dialog.open({directory: true, multiple: false}).then( f =>{ console.log(f)})
-        
-        //const listFiles = await fs.readDir(defaultFolder)
-        
-   
-        //this.loadLocalNifti(defaultNiftiFile)
-
-
-        //const firstInage = listFiles[0].path
-        //let file = await fs.readBinaryFile(firstInage)
+    mounted(){
+       
 
      
     },
     methods:{
-        //maybe this can be turned into a service available everywhere
-        // notify(message){
-        //     notification.isPermissionGranted().then( granted=>{
-        //         if(granted){
-        //             notification.sendNotification(message)
-        //         }
-        //     })
-        // },
-        // async loadLocalNifti(path){
-        //    const fileBuffer =  await fs.readDir(defaultFolder)
-        //    //IL.handleFileStream(fileBuffer)
-        // }
+       
 
     }
   }
@@ -88,6 +100,26 @@
 
 
 <style scoped lang="scss">
-
+  .home{
+    height: calc(100% - 65px);
+    width: 100%;
+    top: 0;
+    bottom: 0;
+     overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .options-card{
+    float:left;
+    width: 300px;
+    height: 250px;
+   
+    margin: 20px;
+  }
+  .options-card-body{
+     padding: 20px;
+  }
+  .home-row{
+    height: calc(100% - 20px);
+  }
  
 </style>

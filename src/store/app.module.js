@@ -1,6 +1,10 @@
+
+const   initialSettings = JSON.parse(localStorage.getItem("settings"))
+
 export const app = {
     namespaced: true,
     state: {
+        settings: initialSettings || {},
         imageLoaded: false,
         rightPanelOpened: false,
         rightPanelTab: 'seg', //default
@@ -8,7 +12,12 @@ export const app = {
         height: null
     },
     actions: {
-        
+        saveSettings({ commit }, settings){
+            commit('saveSettings',settings)
+        },
+        resetSettings({commit }){
+            commit('resetSettings')
+        },
         imageLoaded({ dispatch, commit }, loaded) {
             commit('imageLoaded',loaded)
         },
@@ -33,6 +42,14 @@ export const app = {
         }
     },
     mutations: {
+        saveSettings(state, settings){
+            state.settings = settings
+            localStorage.setItem('settings', JSON.stringify(settings))
+        },
+        resetSettings(state){
+            state.settings = {}
+            localStorage.removeItem('settings')
+        },
         imageLoaded(state, loaded){
             state.imageLoaded = loaded
         },
