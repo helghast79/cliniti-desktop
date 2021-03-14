@@ -1,19 +1,24 @@
 <template>
     <div class="w-100 h-100">
-        <div class="image-canvas" align-v="stretch" align-h="stretch" align-content="stretch">
+        <div ref="cscanvas" class="image-canvas" align-v="stretch" align-h="stretch" align-content="stretch">
             <div ref="canvas"
-            align-self="stretch"
+            @cornerstonenewimage="imageLoaded"
+            @cornerstonetoolsstackscroll="scrollChanged"
+            :style="canvasStyle"
             @contextmenu.prevent="()=>false"
             unselectable='on'
             onselectstart='return false;'
             onmousedown='return false;'></div>
             
         </div>
-        <div class="slider h-100">
+        <div class="slider" :style="sliderStyle">
             <b-form-slider
+            
             :value="stackValue"
-            @slide-start="stackSlideStart"
-            @slide-stop="stackSlideStop"
+            :min=0
+            :max="totalSlices-1"
+            :step="1"
+            @change="sliceSliderChanged"
             :orientation="'vertical'">
             </b-form-slider>
         </div>
@@ -31,6 +36,10 @@
 
 <script>
     
+
+
+
+    import { mapState } from 'vuex'
     import Hammer from "hammerjs";
     import dicomParser from "dicom-parser";
     import * as cornerstone from "cornerstone-core";
@@ -38,6 +47,10 @@
     //import * as cornerstoneWADOImageLoader from "cornerstone-wado-image-loader";
     import * as cornerstoneNIFTIImageLoader from "@cornerstonejs/nifti-image-loader";
     import * as cornerstoneTools from "cornerstone-tools";
+
+    //to force scrolling to image    
+    const scrollToIndex = cornerstoneTools.importInternal('util/scrollToIndex');
+
 
     //  -- for testing
     //window.Hammer = Hammer;
@@ -72,15 +85,38 @@
         },
         data () {
             return {
+                stack:{},
+                totalSlices:0,
                stackValue:0,
                imageIds: [],
-              
+                cw: 200,
+                ch: 200
             }
         },
         computed: {
-           
+           ...mapState({
+                windowWidth: state => state.app.width || window.innerWidth,
+                windowHeight: state => state.app.height || window.innerHeight
+            }),
+            canvasStyle(){
+                return {
+                    width: `${this.cw}px`,
+                    height: `${this.ch}px`
+                }
+            },
+            sliderStyle(){
+                return {
+                    height: `${this.ch}px`
+                }
+            }
         },
         watch:{
+            windowWidth(newValue, oldValue) {
+                this.resizeCanvas(newValue, this.windowHeight)
+            },
+            windowHeight(newValue, oldValue) {
+                this.resizeCanvas(this.windowWidth, newValue)
+            },
             imageUrls: function (newVal, oldVal) {
                 const _self = this
 
@@ -91,14 +127,19 @@
                     const imageIdObject = ImageId.fromURL(`nifti:${imageUrl}` )
                     _self.loadAndViewImage(canvas, `nifti:${imageIdObject.filePath}#${_self.dimension},t-0`)
                 }
-            }
+            },
+
         },
         created() {
-             
+            
+        },
+        destroyed(){
+            //this.$refs.canvas.removeEventListener('cornerstonetoolsstackscroll', this.scrollChanged);
         },
         mounted () {
-         
-          
+            //this.$refs.canvas.addEventListener('cornerstonetoolsstackscroll', this.scrollChanged);
+            this.resizeCanvas(this.windowWidth, this.windowHeight)
+            
 
             //cornerstoneTools.init()
             cornerstoneTools.init({
@@ -137,20 +178,39 @@
 
         },
         methods:{
-            stackSlideStart () {
-                //console.log('slideStarted')
+            sliceSliderChanged(e){
+                const canvas = this.$refs.canvas
+                const viewport = cornerstone.getViewport(canvas)
+                //tell cornerstone to change the currentStackIndex and emmit specific events like 'cornerstonetoolsstackscroll' (will not load the actual image)
+                scrollToIndex(canvas, e.newValue )
+                //force cornerstone to load and display the new image
+                cornerstone.loadImage(this.stack.imageIds[e.newValue]).then(function(image) {
+                    cornerstone.displayImage(canvas, image, viewport);
+                })
             },
-            stackSlideStop () {
-                //console.log('slideStopped')
+            imageLoaded(e){
+                //console.log(e)
+            },
+            scrollChanged(e){
+                this.stackValue = e.detail.newImageIdIndex
+            },
+            resizeCanvas(w,h){
+                this.cw = ((w - 300)/2) - 25 -10
+                this.ch = (h / 2) - 10
+                
+                //this.$nextTick(() => {
+                    //cornerstone.resize(this.$refs.canvas);
+                //})
             },
             loadAndViewImage(element, imageId) {
                 const _self = this
                 const imageIdObject = ImageId.fromURL(imageId);
                 element.dataset.imageId = imageIdObject.url;
-              
+             
                // Enable Canvas
                 let canvas = this.$refs.canvas;
-                console.log(canvas)
+                //window[`canvas${_self.dimension}`] = canvas
+                //console.log(canvas)
                 cornerstone.enable(canvas)//, {
                 // //  renderer: "webgl"
                 // //});
@@ -158,18 +218,22 @@
                 try {
                     cornerstone.loadAndCacheImage(imageIdObject.url).then(function(image) {
 
-                        const numberOfSlices = cornerstone.metaData.get('multiFrameModule', imageIdObject.url).numberOfFrames;
-                        const stack = {
+                        const numberOfSlices = cornerstone.metaData.get('multiFrameModule', imageIdObject.url).numberOfFrames
+                        
+                        _self.totalSlices = numberOfSlices
+                        _self.stack = {
                             currentImageIdIndex: imageIdObject.slice.index,
                             imageIds: Array.from(Array(numberOfSlices), (_, i) => `nifti:${imageIdObject.filePath}#${imageIdObject.slice.dimension}-${i},t-0`)
                         };
-                        console.log(stack)
+                    //window[`stack${_self.dimension}`] = _self.stack
+                        //console.log(stack)
                         const viewport = cornerstone.getDefaultViewportForImage(element, image);
+                    //window[`viewport${_self.dimension}`] = viewport
                         cornerstone.displayImage(element, image, viewport);
                         cornerstone.resize(element, true);
 
                         cornerstoneTools.addStackStateManager(element, ['stack']);
-                        cornerstoneTools.addToolState(element, 'stack', stack);
+                        cornerstoneTools.addToolState(element, 'stack', _self.stack);
                         // cornerstoneTools.mouseInput.enable(element);
                         // cornerstoneTools.mouseWheelInput.enable(element);
                         //cornerstoneTools.pan.activate(element, 2);
@@ -177,8 +241,8 @@
                         //cornerstoneTools.stackScrollWheel.activate(element);
                         //cornerstoneTools.orientationMarkers.enable(element);
 
-                        _self.synchronizer.add(element);
-                        cornerstoneTools.stackPrefetch.enable(element);
+                       // _self.synchronizer.add(element);
+                        //cornerstoneTools.stackPrefetch.enable(element);
                         //cornerstoneTools.referenceLines.tool.enable(element, _self.synchronizer);
                         //cornerstoneTools.crosshairs.enable(element, 1, _self.synchronizer);
 

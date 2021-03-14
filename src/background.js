@@ -54,175 +54,9 @@ ipcMain.on( "logoutUser", async ( event ) => {
 
 
 
-// function getSeriesInstanceUIDFromFile(filePath){
-  
-//   const dicomFileAsBuffer = fs.readFileSync(filePath)
-//   const dataSet = dicomParser.parseDicom( dicomFileAsBuffer)
-   
-// }
-
-// function parseByteArray(byteArray){
-//        try{
-//             var dataSet = dicomParser.parseDicom(byteArray);
-
-//             var sopInstanceUid = dataSet.string('x0020000d');
-//             var patientId = dataSet.string('x00100020'); 
-//             var otherPatientIds = dataSet.string('x00101002');
-//             var rows = dataSet.uint16('x00280010');
-
-//             var referencedImageSequence = dataSet.elements.x00081140;
-//             if(referencedImageSequence !== undefined)
-//             {
-//                 // sequence items can be empty so we need to check that first
-//                 if(referencedImageSequence.items.length > 0)
-//                 {
-//                     // get the first sequence item dataSet
-//                     var firstItem= referencedImageSequence.items[0];
-//                     var firstItemDataSet = firstItem.dataSet;
-
-//                     // now we can access the elements in the sequence data set just like
-//                     // we did above.  In this case we will access the ReferencedSOPClassUID
-//                     // (0008,1150):
-//                     var referencedSOPClassUID = firstItemDataSet.string('x00081150');
-                   
-//                 }
-//             }
-
-//             if(dataSet.elements.x00200032 !== undefined) {
-//                 var imagePositionPatientX = dataSet.floatString('x00200032',0);
-//                 var imagePositionPatientY = dataSet.floatString('x00200032',1);
-//                 var imagePositionPatientZ = dataSet.floatString('x00200032',2);
-                
-//             }
-
-//             if(dataSet.elements.x00200032 !== undefined) {
-//                 var numValues = dataSet.numStringValues('x00200032');
-//                 var text = numValues + " (";
-//                 for(var i=0; i < numValues; i++) {
-//                     var value = dataSet.floatString('x00200032',i);
-//                     text += value + " "
-//                 }
-//                 text += ")";
-//                // console.log('image position patient ', text)
-//             }
-//         }
-//         catch(err)
-//         {
-//           console.log('error parsing')
-//         }
-// }
-
-
-
-
-
-
-
-
 
 ipcMain.handle('convertFolderToNifti', async (event, source, destination, options)=>{
-  /*const {performance} = require('perf_hooks');
-  var t0 = performance.now()
 
-  //organize all files found under study -> series -> instance in an object with the file paths to each instance
-  const imageIds = {}
-  //let i = 0;
-  fs.readdirSync( path.join(source)).forEach(file => {
-    
-    const dicomFileAsBuffer = fs.readFileSync(path.join(source, file))
-
-    try {
-      const dataSet = dicomParser.parseDicom( dicomFileAsBuffer, {untilTag: 'x0020000e'})
-      
-      const instanceID = dataSet.string('x00080018')
-      const seriesID = dataSet.string('x0020000d')
-      const studyID = dataSet.string('x0020000e')
-      
-      if(!studyID || !seriesID) return 
-
-      if( !imageIds[studyID]){
-        imageIds[studyID] = {}
-      }
-      
-      const thisStudy = imageIds[studyID]
-
-      if( !thisStudy[seriesID]){
-        thisStudy[seriesID] = {}
-      }
-
-      const thisSeries = thisStudy[seriesID]
-
-      if( !thisSeries[instanceID]){
-        thisSeries[instanceID] = {
-          filePath: path.join(source, file),
-          originalName: file.substr(0, file.lastIndexOf('.')) || file
-          //add more meaningful properties if needed
-        }
-      }
-    } catch (error) {
-      //console.log(file, ' is not a dicom', error)
-    }
-    
-  });
-
-  for( const studyId of Object.keys(imageIds) ){
-    const study = imageIds[studyId]
-    
-    for( const seriesId of Object.keys(study) ){
-      const series =  study[seriesId]
-
-
-      const tempFolder = path.join(app.getPath("temp"), `_clinity_${Math.random().toString(36).substr(2, 9)}`);
-     
-      fs.mkdirSync(tempFolder)
-
-      const firstImage = series[ Object.keys(series)[0] ]
-
-      Object.keys(series).forEach( instanceId => {
-        fs.copyFileSync( series[instanceId].filePath, path.join(tempFolder, `${instanceId}.dcm` ) )
-      })
-
-      
-
-      //copy images to temp folder
-      // let allCopies = []
-      // Object.keys(series).forEach(
-      //   instanceId => {
-      //     allCopies.push(
-      //       copyFilePromise( series[instanceId].filePath, path.join(tempFolder, `${instanceId}.dcm` ) )
-      //     )
-      //   }
-      // )
-
-      // //wait till all files are copied
-      // await Promise.all(allCopies)
-
-        const medImgReader = new MedImgReader();
-
-        medImgReader.SetDirectory(tempFolder);
-        medImgReader.ReadDICOMDirectory();
-
-        const medImgWriter = new MedImgReader();
-        
-        medImgWriter.SetInput(medImgReader.GetOutput());
-        medImgWriter.SetFilename( path.join(destination, `${firstImage.originalName}.nii.gz`));
-        medImgWriter.WriteImage();
-        
-        fs.rmdirSync(tempFolder, {recursive: true})
-    
-      
-    }
-  }
-
-  var t1 = performance.now()
-
-  console.log('time to execute: ', (t1 - t0), "milliseconds.")
-
-  
-return;
-*/
-
-  //---------------------------------------------
     let dmc2niixArgs = [];
 
     if(options.gzCompress){
@@ -299,11 +133,27 @@ return;
 })
 
 
+
+
+
+
+
+
+
+
+
 ipcMain.handle('convertFilesToNifti', async (event, sourceFilesArray)=>{
   const files = sourceFilesArray
   const temp = app.getAppPath()
   return sourceFilesArray
 })
+
+
+
+
+
+
+
 
 
 

@@ -75,7 +75,7 @@
 
 <style scoped lang="scss">
     .container-dicom{
-        height: calc(100% - 64px);
+        height: 100%;
         width: 100%;
         top: 0;
         bottom: 0;
