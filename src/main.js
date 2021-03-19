@@ -3,7 +3,7 @@ import App from './App.vue'
 import store from '@/store'
 import router from '@/router'
 
-
+import { ipcRenderer } from 'electron';
 
 //import { MdButton, MdContent, MdTabs, MdApp, MdDrawer, MdIcon, MdToolbar, MdList, MdMenu } from 'vue-material/dist/components'
 //import VueMaterial from 'vue-material' // all of them
@@ -44,7 +44,9 @@ import {  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
           faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faUndo, faCaretSquareLeft,
           faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
           faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight,
-          faGripHorizontal, faGripVertical, faPowerOff, faCircleNotch, faFileImport, faFolder, faFolderOpen
+          faGripHorizontal, faGripVertical, faPowerOff, faCircleNotch, faFileImport, faFolder, faFolderOpen,
+          faCaretRight, faCaretDown, faTable, faImage, faFile, faCircle, faCode,
+          faAngleDown, faAngleRight, faIdCard, faIndent
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -55,7 +57,9 @@ library.add(  faSave, faTrash, faEdit, faSearch, faXRay, faServer, faCogs,
               faBrain, faCrosshairs, faToggleOn, faToggleOff, faRedo, faUndo, faCaretSquareLeft,
               faCaretSquareRight, faPlus, faEye, faEyeSlash, faEraser, faLayerGroup, faCog,
               faChevronRight, faChevronLeft, faToolbox, faQuestion, faArrowUp, faArrowDown, faArrowLeft, faArrowRight,
-              faGripHorizontal, faGripVertical, faPowerOff, faCircleNotch, faFileImport, faFolder, faFolderOpen
+              faGripHorizontal, faGripVertical, faPowerOff, faCircleNotch, faFileImport, faFolder, faFolderOpen,
+              faCaretRight, faCaretDown, faTable, faImage, faFile, faCircle, faCode,
+              faAngleDown, faAngleRight, faIdCard, faIndent
 )
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 dom.watch()
@@ -85,9 +89,24 @@ Vue.use(VueConfirmDialog)
 Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
 
 
+//comunicate between components (should we use vuex instead?)
+// export const messageBus = new Vue({
+// });
+
+// ipcRenderer.on('file', (event, fn, stat) => {
+//   messageBus.$emit('file', fn, stat);
+// });
+// ipcRenderer.on('directory', (event, fn, stat) => {
+//   messageBus.$emit('directory', fn, stat);
+// });
+
+
 import 'vue-resize/dist/vue-resize.css'
 import 'bootstrap-slider/dist/css/bootstrap-slider.css'
 import '@/assets/sass/styles.scss'
+
+import 'bootstrap/dist/css/bootstrap.css'
+import 'bootstrap-vue/dist/bootstrap-vue.css'
 
 window.Vue = new Vue({
   store,

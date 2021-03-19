@@ -5,12 +5,20 @@ import { createProtocol } from 'vue-cli-plugin-electron-builder/lib'
 import installExtension, { VUEJS_DEVTOOLS } from 'electron-devtools-installer'
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
+import walkdir from 'walkdir'
+import FU from '@/utils/fileUtils'
+
+import path from 'path';
+import util from 'util';
+import splitter from '@/utils/splitPath';
+import mime from 'mime';
+
 
 //google credentials
 //google app API key: AIzaSyDkaPGYJUM_nkQU-8wULe3I_9N9coQpWRw
 //ID: 928322545521-qfej4l500lil2t37ro00edoeva687r5d.apps.googleusercontent.com
 //key: UX-Pl1faEvKdAwNPjgL1s_lu
-const path = require('path')
+
 
 const { dialog } = require('electron')
 var authWin = null
@@ -418,4 +426,330 @@ if (isDevelopment) {
       app.quit()
     })
   }
+}
+
+
+
+
+
+
+//catch any unhandle promise rejection errors and avoid application crash
+process.on('unhandledRejection', (reason, p) => {
+  console.error(`Unhandled Rejection at: ${JSON.stringify(p)} reason: ${reason}`);
+})
+
+
+
+
+
+
+ipcMain.on('rescan-directory', (event, rootdir) => {
+  scanDirectory(rootdir);
+});
+
+
+
+
+
+async function scanDirectory(rootdir) {
+  let nodes = []
+
+  walkdir(rootdir, {})
+  .on('file', (fn, stat) => {
+    nodes.push(fn)
+    //addPathToTree(fn.slice(rootdir.length), stat, false, nodes)
+    //appWin.webContents.send('file', fn.slice(rootdir.length), stat);
+    //appWin.webContents.send('file', fn, stat);
+  })
+  .on('directory', (fn, stat) => {
+   
+    //addPathToTree(fn.slice(rootdir.length), stat, true, nodes)
+    //appWin.webContents.send('directory', fn.slice(rootdir.length), stat);
+    //appWin.webContents.send('directory', fn, stat);
+  })
+  .on('error', (fn, err) => {
+    console.error(`!!!! ${fn} ${err}`);
+  })
+  .on('end', (fn, err) => {
+    appWin.webContents.send('walkDirectory', nodes);
+  })
+
+  
+}
+
+
+function addPathToTree(fn, stat, isDir, curnodes) {
+  //console.log(`addPathToTree ${fn} ${util.inspect(stat)} ${isDir}`);
+  //console.log(`addPathToTree ${util.inspect(process)}`);
+  //console.log(util.inspect(path));
+  fn = path.normalize(fn);
+  //console.log(`addPathToTree NORMALIZED ${fn}`);
+  const basenm = path.basename(fn);
+  //console.log(`addPathToTree BASENAME ${basenm}`);
+  const split = splitter(fn);
+  //console.log(`addPathToTree dirs ${util.inspect(split)}`);
+  
+  for (let dir of split.dirs) {
+      if (dir === '.') continue;
+      let found = undefined;
+      for (let cur of curnodes) {
+          if (cur.isLeaf === false && cur.title === dir) {
+              found = cur;
+              break;
+          }
+      }
+      if (!found) {
+          let newnode = {
+              title: dir, 
+              isLeaf: false, 
+              children: [], 
+              data: { 
+                  type: "DIRECTORY",
+                  pathname: fn, 
+                  stat 
+              }
+          };
+          //console.log(`addPathToTree !found push newnode ${util.inspect(newnode)}`);
+          curnodes.push(newnode);
+          curnodes = newnode.children;
+      } else {
+          curnodes = found.children;
+      }
+  }
+  let newnode = {
+      title: basenm, 
+      isLeaf: !isDir, 
+      data: { 
+          type: mime.getType(fn),
+          pathname: fn,
+          stat
+      }
+  };
+  if (!newnode.data.type) newnode.data.type = "text/plain";
+  if (newnode.data.type.startsWith('image/')) newnode.data.type = "IMAGE";
+  if (fn.endsWith('.ejs')) newnode.data.type = "EJS";
+  if (fn.endsWith('.vue')) newnode.data.type = "VUEJS";
+  if (!newnode.isLeaf) newnode.children = [];
+  //console.log(`addPathToTree FINAL push newnode ${util.inspect(newnode)}`);
+  curnodes.push(newnode);
+}
+
+
+
+
+
+ipcMain.on('scan-file', async (event, filePath, dicomList) => {
+  
+  const obj = await FU.getDicomP10Simplified(filePath)
+  if(obj.filetype === 'dicom'){
+      validateDicom(obj.file, dicomList)
+  }
+  event.sender.send('file-scanned', obj.file, obj.filetype, dicomList )
+ 
+});
+
+
+
+
+
+
+function validateDicom(dicom, dicomList){
+        
+  //dicom ex:
+    //StudyInstanceUID
+    //SeriesInstanceUID
+    //SOPInstanceUID
+    //PatientName
+    //StudyDate
+    //SeriesDate
+    //Modality
+    //StudyDescription
+    //SeriesDescription
+    //BodyPartExamined
+    //SeriesNumber
+    //InstanceNumber
+    //endian
+    //file
+
+  //distribute files across study and series 
+  dicom.name = `${dicom.file}`
+
+  //util function to get the index of the object in dicomList array by id,
+  //id is set to studyId, seriesId or instanceId if present or 'other' for study/series and 'filename' for intances if not 
+  const getIndexOfArrayByKey = (val, arr)=>{
+    let index = -1
+    const key = 'id' //in this case dicomList elements (objs) have the an id for reference
+    for(let i=0;i<arr.length;i++){
+      if(arr[i][key] === val) {
+        index = i
+        break
+      }
+    }
+    return index
+  }
+  const ID = () => Math.random().toString(36).substr(2, 9)
+  const formatDate = (d) => {
+    if(!d || !d.length || d.length!==8) return d
+    return  [d.slice(0, 4), d.slice(4, 6), d.slice(6)].join('.'); 
+  }
+  const bytesToSize = bytes => {
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    if (bytes == 0) return '0 Byte';
+    let i = parseInt(Math.floor(Math.log(bytes) / Math.log(1024)));
+    return Math.round(bytes / Math.pow(1024, i), 2) + ' ' + sizes[i];
+  }
+  const formatStudyName = (description, patientName, studyDate)=>{
+    return `<span class="study-description">
+              ${description || ''}
+            </span>
+            <span class="study-patient-name ml-2">
+              ${patientName || '?'}
+            </span>
+            <span class="study-date ml-2">
+              ${formatDate(studyDate)}
+            </span>`
+  }
+  const formatSeriesName = (modality, seriesNumber, bodyPartExamined, description)=>{
+    return `<span class="badge bg-other bg-${modality || 'other'}">
+                ${modality || '?'}
+            </span>
+            <span class="series-number ml-2">
+              #${seriesNumber || '?'}
+            </span>
+            <span class="body-part-examined ml-2">
+              ${bodyPartExamined || ''}
+            </span>
+            <span class="series-description ml-2">
+              ${description || ''}
+            </span>`
+  }
+  const formatInstanceName = (instanceNumber, filename, filesize)=>{
+    return `<span class="instance-number">
+              #${instanceNumber || '?'}
+            </span>
+            <span class="filename ml-2">
+              ${filename}
+            </span>
+            <span class="px-2 py-1 badge bg-filesize ml-2">
+                ${bytesToSize(filesize)}
+            </span>`
+  }
+
+  let studyRow, seriesRow, instanceRow
+  
+
+  //no studyID
+  if( !dicom.StudyInstanceUID){
+    
+    studyRow = {
+      id: ID(),
+      generated: true,
+      name: formatStudyName(dicom.StudyDescription, dicom.PatientName, dicom.StudyDate),
+      childIsVisible: false,
+      items: []
+    }
+    dicomList.push(studyRow)
+     
+    seriesRow = {
+      id: ID(),
+      generated: true,
+      name: formatSeriesName(dicom.Modality, dicom.SeriesNumber, dicom.BodyPartExamined, dicom.SeriesDescription),
+      childIsVisible: false,
+      items: []
+    }
+    studyRow.items.push(seriesRow)
+
+    instanceRow = {
+      id: dicom.SOPInstanceUID || dicom.file.name,
+      name: formatInstanceName(dicom.InstanceNumber, dicom.file.name, dicom.file.size),
+      file: dicom.file
+    }
+    seriesRow.items.push(instanceRow)
+    
+   
+  //dicom has studyID
+  }else{
+    
+    //find the study row if present or add a new one
+    const studyIndex = getIndexOfArrayByKey(dicom.StudyInstanceUID, dicomList)
+    
+    if(studyIndex < 0){
+      studyRow = {
+        id: dicom.StudyInstanceUID,
+        generated: false,
+        name: formatStudyName(dicom.StudyDescription, dicom.PatientName, dicom.StudyDate),
+        childIsVisible: false,
+        items: []
+      }
+      dicomList.push(studyRow)
+    }else{
+      studyRow = dicomList[studyIndex]
+    }
+
+    //no seriesID - add to other
+    if( !dicom.SeriesInstanceUID){
+      seriesRow = {
+        id: ID(),
+        generated: true,
+        name: formatSeriesName(dicom.Modality, dicom.SeriesNumber, dicom.BodyPartExamined, dicom.SeriesDescription),
+        childIsVisible: false,
+        items: []
+      }
+      studyRow.items.push(seriesRow)
+      
+      instanceRow = {
+        id: dicom.SOPInstanceUID || dicom.file.name,
+        name: formatInstanceName(dicom.InstanceNumber, dicom.file.name, dicom.file.size),
+        file: dicom.file
+      }
+      seriesRow.items.push(instanceRow)
+     
+      
+    //dicom has seriesID
+    }else{
+
+      //find the series row if present or add a new one
+      const seriesIndex = getIndexOfArrayByKey(dicom.SeriesInstanceUID, studyRow.items)
+      if(seriesIndex < 0){
+        seriesRow = {
+          id: dicom.SeriesInstanceUID,
+          generated: false,
+          name: formatSeriesName(dicom.Modality, dicom.SeriesNumber, dicom.BodyPartExamined, dicom.SeriesDescription),
+          childIsVisible: false,
+          items: []
+        }
+        studyRow.items.push(seriesRow)
+      }else{
+        seriesRow = studyRow.items[seriesIndex]
+      }
+
+      if(!dicom.SOPInstanceUID){
+        instanceRow = {
+          id: ID(),
+          name: formatInstanceName(dicom.InstanceNumber, dicom.file.name, dicom.file.size),
+          file: dicom.file
+        }
+        seriesRow.items.push(instanceRow)
+      
+      //dicom has instanceUID
+      }else{
+        
+        const instanceIndex = getIndexOfArrayByKey(dicom.SOPInstanceUID, seriesRow.items) 
+        if( instanceIndex >= 0){
+          //already added - do nothing
+        }else{
+          
+          instanceRow = {
+            id: dicom.SOPInstanceUID,
+            name: formatInstanceName(dicom.InstanceNumber, dicom.file.name, dicom.file.size),
+            file: dicom.file
+          }
+          seriesRow.items.push(instanceRow)
+        }
+      }
+      
+    }//series
+    
+  }//study
+
 }

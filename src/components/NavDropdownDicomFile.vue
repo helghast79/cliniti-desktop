@@ -193,7 +193,7 @@
     const   {remote, ipcRenderer, app} = require('electron'),
             dialog = remote.dialog,
             WIN = remote.getCurrentWindow(),
-            fs = require('fs');
+            fs = require('fs')
 
 
 // dcm2nixx Options :
