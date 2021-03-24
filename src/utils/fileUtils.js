@@ -191,31 +191,34 @@ function getDicomP10(file, validateFile){
 
 
 
-const checkIfFileIsDicomP10 = async function(file) {
+const checkIfFileIsDicomP10 = function(file) {
 
-    return await new Promise((resolve, reject) => { 
-        const chunkSize  = 4 //typeof opts['chunk_size'] === 'undefined' ?  64 * 1024 : parseInt(opts['chunk_size']); // bytes
-        const offset     = 128
+    const chunkSize  = 4
+    const offset     = 128
 
-        fs.open(file, 'r', function(status, fd) {
-            if (status) {
-                console.log(status.message);
-                resolve(false)
-            }
-            var buffer = Buffer.alloc(4);
-            fs.read(fd, buffer, 0, chunkSize, offset, function(err, num) {
-               
-                const labelByte = buffer.reduce( (prev, cur) => prev + String.fromCharCode(cur),'')
-                
-                //dicom
-                if(labelByte === 'DICM'){
-                    resolve(true)
-                }else{
-                    resolve(false)
-                }
-            });
-        });
-    });
+    try {
+        let fd = fs.openSync(file, 'r')
+   
+        const stats = fs.statSync(file)
+        if(stats.size <= chunkSize + offset){
+            return false
+        }
+   
+        var buffer = Buffer.alloc(4);
+        fs.readSync(fd, buffer, 0, chunkSize, offset)
+            
+        const labelByte = buffer.reduce( (prev, cur) => prev + String.fromCharCode(cur),'')
+        
+        if(labelByte === 'DICM'){
+            return true
+        }else{
+            return false
+        }
+        
+
+    } catch (error) {
+        return false
+    }
 }
 
 
@@ -972,5 +975,6 @@ const dumpDataSet = function(dataSet, output)
     getDicomP10Simplified,
     getAllFileEntries,
     dumpDataSet,
-    dataset2Object
+    dataset2Object,
+    checkIfFileIsDicomP10
 };

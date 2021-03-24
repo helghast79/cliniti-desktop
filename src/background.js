@@ -456,14 +456,14 @@ async function scanDirectory(rootdir) {
 
   walkdir(rootdir, {})
   .on('file', (fn, stat) => {
-    nodes.push(fn)
-    //addPathToTree(fn.slice(rootdir.length), stat, false, nodes)
+    //nodes.push(fn)
+    addPathToTree(fn.slice(rootdir.length), stat, false, nodes, rootdir)
     //appWin.webContents.send('file', fn.slice(rootdir.length), stat);
     //appWin.webContents.send('file', fn, stat);
   })
   .on('directory', (fn, stat) => {
    
-    //addPathToTree(fn.slice(rootdir.length), stat, true, nodes)
+    addPathToTree(fn.slice(rootdir.length), stat, true, nodes, rootdir)
     //appWin.webContents.send('directory', fn.slice(rootdir.length), stat);
     //appWin.webContents.send('directory', fn, stat);
   })
@@ -471,6 +471,20 @@ async function scanDirectory(rootdir) {
     console.error(`!!!! ${fn} ${err}`);
   })
   .on('end', (fn, err) => {
+
+    //sort nodes alphabetically
+    nodes.sort( (a,b) => a.title.localeCompare(b.title) ) 
+    //sort by tipe
+    nodes.sort( (a,b) => {
+      if( a.isLeaf && !b.isLeaf){
+        return 1
+      }else if( !a.isLeaf && b.isLeaf){
+        return -1
+      }else{
+        return 0
+      }
+    })
+
     appWin.webContents.send('walkDirectory', nodes);
   })
 
@@ -478,19 +492,16 @@ async function scanDirectory(rootdir) {
 }
 
 
-function addPathToTree(fn, stat, isDir, curnodes) {
-  //console.log(`addPathToTree ${fn} ${util.inspect(stat)} ${isDir}`);
-  //console.log(`addPathToTree ${util.inspect(process)}`);
-  //console.log(util.inspect(path));
-  fn = path.normalize(fn);
-  //console.log(`addPathToTree NORMALIZED ${fn}`);
-  const basenm = path.basename(fn);
-  //console.log(`addPathToTree BASENAME ${basenm}`);
-  const split = splitter(fn);
-  //console.log(`addPathToTree dirs ${util.inspect(split)}`);
+async function addPathToTree(fn, stat, isDir, curnodes, rootdir) {
   
+  fn = path.normalize(fn);
+  const basenm = path.basename(fn);
+  const split = splitter(fn);
+ 
   for (let dir of split.dirs) {
-      if (dir === '.') continue;
+    
+      if (dir === '.' || dir === '') continue;
+      
       let found = undefined;
       for (let cur of curnodes) {
           if (cur.isLeaf === false && cur.title === dir) {
@@ -502,14 +513,16 @@ function addPathToTree(fn, stat, isDir, curnodes) {
           let newnode = {
               title: dir, 
               isLeaf: false, 
-              children: [], 
+              children: [],
+              isExpanded: false,
+              isDraggable: false,
               data: { 
                   type: "DIRECTORY",
                   pathname: fn, 
                   stat 
               }
           };
-          //console.log(`addPathToTree !found push newnode ${util.inspect(newnode)}`);
+          
           curnodes.push(newnode);
           curnodes = newnode.children;
       } else {
@@ -519,18 +532,42 @@ function addPathToTree(fn, stat, isDir, curnodes) {
   let newnode = {
       title: basenm, 
       isLeaf: !isDir, 
+      isExpanded: false,
+      isDraggable: false,
       data: { 
           type: mime.getType(fn),
           pathname: fn,
           stat
       }
-  };
-  if (!newnode.data.type) newnode.data.type = "text/plain";
-  if (newnode.data.type.startsWith('image/')) newnode.data.type = "IMAGE";
-  if (fn.endsWith('.ejs')) newnode.data.type = "EJS";
-  if (fn.endsWith('.vue')) newnode.data.type = "VUEJS";
-  if (!newnode.isLeaf) newnode.children = [];
-  //console.log(`addPathToTree FINAL push newnode ${util.inspect(newnode)}`);
+  }
+
+  if(isDir){
+    newnode.isExpanded = false
+    newnode.children = []
+  }else{
+
+    const fileIsDicom = FU.checkIfFileIsDicomP10(`${rootdir}${fn}`)
+
+    if( fileIsDicom ){
+      newnode.data.type = "dicom"
+    }else if( fn.endsWith('.nii') || fn.endsWith('.nii.gz')){
+      newnode.data.type = "nifti"
+    }else if(newnode.data.type && newnode.data.type.startsWith('image/')){
+      newnode.data.type = "image"
+    }else{
+      newnode.data.type = "other"
+    }
+
+  }
+
+  // if (!newnode.isLeaf) newnode.children = []
+
+  // if (!newnode.data.type) newnode.data.type = "text/plain";
+  // if (newnode.data.type.startsWith('image/')) newnode.data.type = "IMAGE";
+  // if (fn.endsWith('.ejs')) newnode.data.type = "EJS";
+  // if (fn.endsWith('.vue')) newnode.data.type = "VUEJS";
+  // if (!newnode.isLeaf) newnode.children = [];
+  
   curnodes.push(newnode);
 }
 

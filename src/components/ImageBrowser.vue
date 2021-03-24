@@ -3,12 +3,17 @@
     <div>
         <b-button-toolbar class="image-browser-toolbar mt-1 mb-2" aria-label="Add node">
             <b-button-group class="mx-1">
-                <b-dropdown variant="dark" class="" left text="Add Location">
+                <b-dropdown variant="dark" class="" left text="+">
                     <b-dropdown-item @click="addFolderDialog"><i class="fas fa-folder mr-2"></i>Folder</b-dropdown-item>
                     <b-dropdown-item @click="addPacsDialog"><i class="fas fa-server mr-2"></i>Pacs Server</b-dropdown-item>
                 </b-dropdown>
-                <b-dropdown variant="dark" left text="Options">
-                    <b-dropdown-item></b-dropdown-item>
+                <b-dropdown variant="dark">
+                    <template v-slot:button-content>
+                        <em>
+                            <i class="fas fa-cogs small-icon"></i>
+                        </em>
+                    </template>
+                    <b-dropdown-item>some option</b-dropdown-item>
                 </b-dropdown>
                 
             </b-button-group>
@@ -39,21 +44,15 @@
 
 <script> 
 
-const   {remote, ipcRenderer, app} = require('electron'),
-            dialog = remote.dialog,
-            WIN = remote.getCurrentWindow(),
-            fs = require('fs');
+const   {remote} = require('electron'),
+        dialog = remote.dialog
 
-//import FileBrowserTree from '@/components/FileBrowserTree';
-//import ImageBrowserTree from '@/components/ImageBrowserTree';
 import FolderTree from '@/components/FolderTree'
 import PacsTree from '@/components/PacsTree'
 
 export default {
     name: 'ImageBrowser',
     components:{
-        //FileBrowserTree: FileBrowserTree
-        //ImageBrowserTree
         FolderTree,
         PacsTree
     },
@@ -66,7 +65,7 @@ export default {
                 {
                     name: 'dataset 1',
                     type: 'folder', 
-                    path: '/Users/helghast/Pictures/Medical Samples/dataset/'
+                    path: '/Users/helghast/Pictures/Medical Samples/teste_clinity/'
                 }
             ]
         }

@@ -12,28 +12,40 @@
             @drop="nodeDrop"
             @nodecontextmenu="nodeContextMenu"
             @externaldrop.prevent="onExternalDropHandler">
-        <template slot="toggle" slot-scope="{ node }">
-            <span v-if="!node.isLeaf">
-                <i v-if="node.isExpanded" class="fas fa-caret-down"></i>
-                <i v-else class="fas fa-caret-right"></i>
+        <template v-if="!node.isLeaf" slot="toggle" slot-scope="{ node }" style="width:12px">
+            <span v-show="node.isExpanded">
+                <i class="fas fa-angle-down"></i>
+            </span>
+             <span v-show="!node.isExpanded">
+                <i class="fas fa-angle-right"></i>
             </span>
         </template>
         
         <template slot="title" slot-scope="{ node }">
-            <i :class="selectIcon(node.data.type)" class="fas"></i>
-            {{ node.title }}
+            <span v-if="node.isLeaf" class="file-type-symbol" :class="node.data.type">{{selectIcon(node.data.type)}}</span>
+            <span class="node-title" :class="node.data.type" :title="node.title">{{node.title}}</span>
         </template>
 
         <template slot="sidebar" slot-scope="{ node }">
             <i v-if="node.data.isModified" class="fas fa-circle"></i>
         </template>
-        
+
     </sl-vue-tree>
-    <aside class="menu vue-file-tree-contextmenu" 
+    <aside class="vue-file-tree-context-menu" 
             ref="contextmenu" 
             v-show="contextMenuIsVisible">
-        <slot name="context-menu"></slot>
+        
+        <div class="context-menu-title">{{contextMenuTitle}}</div>
+        
+        <div class="mt-1">
+            <slot name="context-menu">
+                <div class="context-menu-item" @click="removeNode">Details...</div>
+                <div class="context-menu-item" @click="removeNode">Anonymize</div>
+                <div class="context-menu-item" @click="removeNode">Remove</div>
+            </slot>
+        </div>
     </aside>
+    
     </span>
 </template>
 
@@ -50,26 +62,22 @@ import util from 'util';
 import splitter from '@/utils/splitPath';
 import mime from 'mime';
 import slVueTree from 'sl-vue-tree';
-// import 'sl-vue-tree/dist/sl-vue-tree-dark.css';
 
 
-/* var nodes = [
-    {title: 'Item1', isLeaf: true},
-    {title: 'Item2', isLeaf: true, data: { visible: false }},
-    {title: 'Folder1'},
-    {
-      title: 'Folder2', isExpanded: true, children: [
-        {title: 'Item3', isLeaf: true},
-        {title: 'Item4', isLeaf: true, data: { isModified: true }}
-      ]
-    }
-]; */
+
 export default {
     data() {
         return {
             nodes: [],
-            contextMenuIsVisible: false
+            contextMenuIsVisible: false,
         }
+    },
+    props:{
+        fileList: Array,
+        showDcm: Boolean,
+        showNft: Boolean,
+        showOther: Boolean,
+        parentOffset: Object
     },
     components: {
         'sl-vue-tree': slVueTree
@@ -83,51 +91,59 @@ export default {
             document.addEventListener('click', this.clickedOutside)
         }
     },
+    mounted(){
+       
+       
+    },
+    watch:{
+        fileList(newVal, oldVal){
+            this.nodes = newVal
+        }
+    },
     methods: {
+        removeNode(event){
+            this.contextMenuIsVisible = false;
+            const $slVueTree = this.$refs.slVueTree;
+            const paths = this.$refs.slVueTree.getSelected().map(node => node.path);
+            this.$refs.slVueTree.remove(paths);
+        },
         selectIcon(nodeType){
-            if(nodeType === "application/javascript"){
-                return 'fa-save'
-            }else if( nodeType === "application/json"){
-                return 'fa-trash'
-            }else if( nodeType === "IMAGE"){
-                 return 'fa-edit'
-            }else if( nodeType === "EJS"){
-                return 'fa-brain'
-            }else if( nodeType === "VUEJS"){
-                return 'fa-server'
-            }else{
-                return 'fa-cogs'
-
+            if(nodeType === "dicom"){
+                return 'DCM'
+            }else if( nodeType === "nifti"){
+                return 'NFT'
+            }else if( nodeType === "image"){
+                 return 'IMG'
+            }else if( nodeType === "other"){
+                return '?'
             }
 
         },
         nodeClick(node, event) {
-            this.$emit('nodeClick', event, node);
         },
         nodeDoubleClick(node, event) {
-            console.log(`nodeDoubleClick ${node.title} ${node.data.type} isLeaf ${node.isLeaf} ${util.inspect(node)}`);
             if (!node.isLeaf) {
                 this.$refs.slvuetree.onToggleHandler(event, node);
                 return;
             }
             this.$emit('nodeDoubleClick', node);
         },
-        nodeSelect(node) {
-            console.log(`nodeSelect ${util.inspect(node)}`);
+        nodeSelect(node, event) {
+            this.$refs.slvuetree.updateNode(node[0].path, { isSelected: !node[0].isSelected });
         },
-        nodeToggle(node) {
-            console.log(`nodeToggle ${util.inspect(node)}`);
+        nodeToggle(node, event) {
+           
         },
         nodeDrop(node) {
-            console.log(`nodeDrop ${util.inspect(node)}`);
             this.$emit('nodeDrop', node);
         },
         nodeContextMenu(node, event) {
-            console.log(`nodeContextMenu ${util.inspect(node)}`);
+            console.log(node);
             this.contextMenuIsVisible = true;
+            this.contextMenuTitle = node.title
             const $contextMenu = this.$refs.contextmenu;
-            $contextMenu.style.left = event.clientX + 'px';
-            $contextMenu.style.top = event.clientY + 'px';
+            $contextMenu.style.left = (event.clientX - this.parentOffset.left)+ 'px' ;
+            $contextMenu.style.top = (event.clientY - this.parentOffset.top) + 'px';
         },
         /**
          * Close dropdown if clicked outside.
@@ -143,62 +159,8 @@ export default {
         isInWhiteList(el) { return false; },
         onExternalDropHandler(cursorPosition, event) {
             console.log('external drop', cursorPosition, util.inspect(event));
-        },
-        addPathToTree(fn, stat, isDir) {
-            console.log(`addPathToTree ${fn} ${util.inspect(stat)} ${isDir}`);
-            console.log(`addPathToTree ${util.inspect(process)}`);
-            console.log(util.inspect(path));
-            fn = path.normalize(fn);
-            console.log(`addPathToTree NORMALIZED ${fn}`);
-            const basenm = path.basename(fn);
-            console.log(`addPathToTree BASENAME ${basenm}`);
-            const split = splitter(fn);
-            console.log(`addPathToTree dirs ${util.inspect(split)}`);
-            let curnodes = this.nodes;
-            for (let dir of split.dirs) {
-                if (dir === '.') continue;
-                let found = undefined;
-                for (let cur of curnodes) {
-                    if (cur.isLeaf === false && cur.title === dir) {
-                        found = cur;
-                        break;
-                    }
-                }
-                if (!found) {
-                    let newnode = {
-                        title: dir, 
-                        isLeaf: false, 
-                        children: [], 
-                        data: { 
-                            type: "DIRECTORY",
-                            pathname: fn, 
-                            stat 
-                        }
-                    };
-                    console.log(`addPathToTree !found push newnode ${util.inspect(newnode)}`);
-                    curnodes.push(newnode);
-                    curnodes = newnode.children;
-                } else {
-                    curnodes = found.children;
-                }
-            }
-            let newnode = {
-                title: basenm, 
-                isLeaf: !isDir, 
-                data: { 
-                    type: mime.getType(fn),
-                    pathname: fn,
-                    stat
-                }
-            };
-            if (!newnode.data.type) newnode.data.type = "text/plain";
-            if (newnode.data.type.startsWith('image/')) newnode.data.type = "IMAGE";
-            if (fn.endsWith('.ejs')) newnode.data.type = "EJS";
-            if (fn.endsWith('.vue')) newnode.data.type = "VUEJS";
-            if (!newnode.isLeaf) newnode.children = [];
-            console.log(`addPathToTree FINAL push newnode ${util.inspect(newnode)}`);
-            curnodes.push(newnode);
         }
+        
     }
 }
 </script>
@@ -210,5 +172,113 @@ export default {
 
 
 <style scoped lang="scss">
+   @import url('~@/assets/css/sl-vue-tree-dark.css'); 
+   
+    ::v-deep .sl-vue-tree.sl-vue-tree-root{
+        background-color: #4e4e4e;
+        margin-right: 5px;
+        border: none;
+        border-radius: 0;
+    }              
+    ::v-deep .sl-vue-tree-nodes-list{
+        margin-left: 17px;
+        border-left: 1px solid gray;
+    }
+    ::v-deep .sl-vue-tree-root > .sl-vue-tree-nodes-list{
+        margin-left: 7px;
+        border-left: 1px solid gray;
+    }
+    ::v-deep .sl-vue-tree-node-item.sl-vue-tree-node-is-folder{
+        margin-left: 0px;
+        padding-left: 10px;
+    }
+    ::v-deep .sl-vue-tree-toggle{
+        width:15px;
+        font-size: 22px;
+        cursor: pointer;
+    }
+    ::v-deep .sl-vue-tree-toggle > span > svg.fa-angle-down{
+        position: absolute;
+        top: 1px;
+    }
+    ::v-deep .sl-vue-tree-toggle > span > svg.fa-angle-right{
+        position: absolute;
+        top: 1px;
+    }
+    ::v-deep .sl-vue-tree-gap{
+        width: 0;
+    }
+    ::v-deep .sl-vue-tree-title{
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    ::v-deep .sl-vue-tree-selected > .sl-vue-tree-node-item{
+        background-color: transparent;
+        font-weight: bold;
+        border-top: 1px solid gray;
+        border-bottom: 1px solid gray;
+        border-right: 1px solid gray;
+        background-color: #3e3e3e;
+    }
+    ::v-deep .sl-vue-tree-node-item{
+        line-height: 24px;
+    }
+
+
+    ::v-deep .file-type-symbol{
+        font-size: 10px;
+        margin: 0 3px;
+        padding: 0 2px;
+        font-variant: all-small-caps;
+        font-weight: bold;
+        color:rgb(255, 102, 102);
+    }
+    ::v-deep .file-type-symbol.dicom{
+        color: yellow;
+    }
+    ::v-deep .file-type-symbol.nifti{
+        color: rgb(0, 174, 255);
+    }
+    ::v-deep .node-title{
+        font-size: 13px;
+        color:rgb(146, 146, 146)
+    }
+    ::v-deep .node-title.dicom{
+        // color:rgb(255, 255, 255);
+        color: rgb(255, 255, 185);
+    }
+    ::v-deep .node-title.nifti{
+        color:rgb(142, 204, 255);
+    }
+    
+    .vue-file-tree-context-menu{
+        position: absolute;
+        background-color: #d6d0d0;
+        color: #222;
+        padding: 10px;
+        border: 1px solid gray;
+        border-radius: 10px;
+        box-shadow: 0px 0px 5px 3px #797979;
+    }
+    .context-menu-title {
+        margin: 0 -10px;
+        padding: 0 10px;
+        cursor: default;
+        color: rgb(0, 0, 68);
+        border-bottom: 1px solid gray;
+    }
+    .context-menu-item {
+        cursor: pointer;
+        margin: 0 -10px;
+        padding: 0 10px;
+    }
+    .context-menu-item:hover{
+        color: black;
+        background: #bbb
+        // background: -webkit-linear-gradient(#22f, #293);
+        // -webkit-background-clip: text;
+        // -webkit-text-fill-color: transparent;
+    }
 
 </style>
