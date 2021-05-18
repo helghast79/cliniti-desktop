@@ -25,6 +25,7 @@ export default {
   },
   props:{
       folderPath: String,
+      nodeIndex: Number,
       showDcm: Boolean,
       showNft: Boolean,
       showOther: Boolean,
@@ -39,8 +40,12 @@ export default {
   created: function() {
     const self = this
 
-    ipcRenderer.on('walkDirectory', (event, listOfFiles) => {
-       self.fileList = listOfFiles
+    ipcRenderer.on('walkDirectory', (event, listOfFiles, updatedNodeIndex) => {
+        
+        //check if we are getting an update for this node, otherwise ignore
+        if(self.nodeIndex === updatedNodeIndex){
+            self.fileList = listOfFiles
+        }
     });
   },
   mounted(){
@@ -51,7 +56,7 @@ export default {
       const self = this 
 
       function copy(o) {
-        return Object.assign({}, o);
+        return Object.assign({}, o)
       }
     
       let f = (el) => {
@@ -71,16 +76,17 @@ export default {
         }else{
             //do the same for child files/folders
             if( el.children ) {
-              keep = (el.children = el.children.map(copy).filter(f)).length;
+              keep = (el.children = el.children.map(copy).filter(f)).length
             }
         }
         return keep
       };
     
-        this.filteredNodes = this.fileList.map(copy).filter(f);
+        this.filteredNodes = this.fileList.map(copy).filter(f)
+        console.log(this.filteredNodes)
     },
     rescan() {
-        ipcRenderer.send('rescan-directory', this.folderPath)
+        ipcRenderer.send('rescan-directory', this.folderPath, this.nodeIndex)
     },
   },
   watch:{

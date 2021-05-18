@@ -153,6 +153,7 @@
 
         //because canvas ocupies fullscreen we need to adjust initialy the zoom and position of the image so that it dosen't overscale behond screen limits
         centerImageAndFitToAvailableSpace();
+
     }
 
     

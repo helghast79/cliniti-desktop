@@ -1,7 +1,6 @@
 <template>
     <span>
     <sl-vue-tree
-            id="vue-file-tree"
             ref="slvuetree"
             :value="nodes"
             :allowMultiselect="false"
@@ -22,8 +21,11 @@
         </template>
         
         <template slot="title" slot-scope="{ node }">
-            <span v-if="node.isLeaf" class="file-type-symbol" :class="node.data.type">{{selectIcon(node.data.type)}}</span>
-            <span class="node-title" :class="node.data.type" :title="node.title">{{node.title}}</span>
+           
+                <span v-if="node.isLeaf" class="file-type-symbol" :class="node.data.type">{{selectIcon(node.data.type)}}</span>
+                <span class="node-title" :class="node.data.type" :title="node.title">{{node.title}}</span>
+           
+           
         </template>
 
         <template slot="sidebar" slot-scope="{ node }">
@@ -63,12 +65,13 @@ import splitter from '@/utils/splitPath';
 import mime from 'mime';
 import slVueTree from 'sl-vue-tree';
 
-
+//import VueDraggableResizable from 'vue-draggable-resizable'
 
 export default {
     data() {
         return {
             nodes: [],
+            contextMenuTitle: "",
             contextMenuIsVisible: false,
         }
     },
@@ -80,7 +83,8 @@ export default {
         parentOffset: Object
     },
     components: {
-        'sl-vue-tree': slVueTree
+        'sl-vue-tree': slVueTree,
+        //'vue-draggable-resizable': VueDraggableResizable
     },
     created() {
         /*
@@ -122,11 +126,19 @@ export default {
         nodeClick(node, event) {
         },
         nodeDoubleClick(node, event) {
+            
             if (!node.isLeaf) {
                 this.$refs.slvuetree.onToggleHandler(event, node);
                 return;
+            }else{
+               const filePath = `${node.data.root}${node.data.pathname}`
+               if(node.data.type === 'nifti'){
+                   this.$router.push({  name: 'NiftiViewer', params: {filePath: filePath } })
+               }
+
             }
-            this.$emit('nodeDoubleClick', node);
+
+            //this.$emit('nodeDoubleClick', node);
         },
         nodeSelect(node, event) {
             this.$refs.slvuetree.updateNode(node[0].path, { isSelected: !node[0].isSelected });
@@ -138,7 +150,7 @@ export default {
             this.$emit('nodeDrop', node);
         },
         nodeContextMenu(node, event) {
-            console.log(node);
+            
             this.contextMenuIsVisible = true;
             this.contextMenuTitle = node.title
             const $contextMenu = this.$refs.contextmenu;

@@ -98,6 +98,7 @@
   import { mapState } from 'vuex'
   import $ from 'jquery'
   const mathjs = require('mathjs')
+  const fs = require('fs')
 
   // import slider from 'bootstrap-slider'
 
@@ -120,6 +121,9 @@ export default {
     NiViewerLeftToolbar,
     NiViewerRightToolbar
   },
+  props:{
+      filePath: String
+  },
    data(){
     return {
      sliderMax: 0,
@@ -141,6 +145,18 @@ export default {
     // window.addEventListener('keyup', this.keyUpMonitor);
     //load default AI model
     window.loadModelFromServer($('#aiModelSelect').val(), $('#aiModelSelect option:selected').text())
+
+    const path = this.filePath || null
+
+    if(path){
+
+        window.fileName = 'awesome.nii'
+        window.filePath = this.filePath
+        const arrayBuffer = fs.readFileSync(path)
+        let buffer = new Uint8Array(arrayBuffer).buffer
+        handleFileStream(buffer)
+        this.$store.dispatch('app/imageLoaded', true, { root: true })
+    }
   },
   computed: {
     ...mapState({
@@ -167,6 +183,7 @@ export default {
     },
   },
   methods:{
+   
     enableDraggableElement(elmnt){
         var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
         elmnt.onmousedown = dragMouseDown;
@@ -2980,7 +2997,9 @@ export default {
 
     
     
-    fitToScreen()
+        fitToScreen()
+
+
     },
     __initAfterCtx(event){
         //this function is also called after the segmentation is loaded but in this case we don't need below code
@@ -3173,9 +3192,11 @@ export default {
     margin: 0 0 0 15px;
   }
   #wrapper{
-    position:absolute;
-    top:55px;
-    bottom:0;
+      height: calc(100vh - 5px);
+      width: calc(100% - 8px)!important;
+    // position:absolute;
+    // top:55px;
+    // bottom:0;
     //height: calc(100vh - 56px)!important; //not necessary with container element
   }
   .hidden-input{

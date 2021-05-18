@@ -88,10 +88,11 @@
     },
     methods:{
       onResize: function (x, y, width, height) {
-        console.log(x, y, width, height)
+        console.log(width, height)
         this.leftSectionWidth = width
       },
       handleResize({width, height}){
+        console.log(width, height)
         this.$store.dispatch('app/windowResize', {width, height}, { root: true })
       }
     }

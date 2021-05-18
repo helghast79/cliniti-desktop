@@ -1,10 +1,10 @@
 
-const   initialSettings = JSON.parse(localStorage.getItem("settings"))
+//const   initialSettings = JSON.parse(localStorage.getItem("settings"))
 
 export const app = {
     namespaced: true,
     state: {
-        settings: initialSettings || {},
+        settings: {},
         imageLoaded: false,
         rightPanelOpened: false,
         rightPanelTab: 'seg', //default

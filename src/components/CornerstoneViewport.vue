@@ -108,7 +108,8 @@
                 return {
                     height: `${this.ch}px`
                 }
-            }
+            },
+           
         },
         watch:{
             windowWidth(newValue, oldValue) {
@@ -139,7 +140,6 @@
         mounted () {
             //this.$refs.canvas.addEventListener('cornerstonetoolsstackscroll', this.scrollChanged);
             this.resizeCanvas(this.windowWidth, this.windowHeight)
-            
 
             //cornerstoneTools.init()
             cornerstoneTools.init({

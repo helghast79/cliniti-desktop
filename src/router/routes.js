@@ -30,6 +30,14 @@ const routes = [
     {
         path: '/nifti-viewer',
         name: 'NiftiViewer',
+        props: (route) => {
+            console.log({
+                ...route.params
+            })
+            return ({
+            ...route.params
+        })
+    },
         component: NiftiViewer,
         meta: {
             requiresAuth: false

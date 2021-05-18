@@ -27,6 +27,7 @@ function loadNiftiFile(fullPath){
 
 
 function readNiiFile(file, knownMask=false) {
+    console.log('^^^^^', file)
     var blob = makeSlice(file, 0, file.size);
     var reader = new FileReader();
     reader.onloadend = function (evt) {
@@ -72,6 +73,7 @@ function readNiiFile(file, knownMask=false) {
                     checkBoxOldNumber = 1
 
                     let maskNumbersAdded = [] //keep track of the masks laready added
+
 
                     for (var p=0; p<possibleMask.length; p+=1){
                         //set mask value
@@ -133,10 +135,17 @@ function readNiiFile(file, knownMask=false) {
 
 function handleFileStream(arrayBuffer){
     
-    if( !fileName ) {
-        fileName = 'unknown'
-    }
+    // if( !fileName ) {
+    //     fileName = 'unknown'
+    // }
+    // thectx.fileName = fileName
+
+    thectx.fileIsSeg = typeof thectx.fileName !== 'undefined'
     thectx.fileName = fileName
+    thectx.fileFullName = fileName
+    thectx.filePath = filePath
+
+
 
     if (nifti.isCompressed(arrayBuffer)) {
         var decompressedData = nifti.decompress(arrayBuffer);
@@ -205,7 +214,10 @@ function handleFileStream(arrayBuffer){
     //trigger the ctxReady event so we can do things after the image is loaded ( event handler is in nifti-viewer.js )
     var event = new CustomEvent('ctxReady', { 'detail': thectx });
     document.dispatchEvent(event);
-    
+
+
+    var event2 = new CustomEvent('image-loaded', { 'isLoaded': true });
+    document.dispatchEvent(event2);
 }
 
 

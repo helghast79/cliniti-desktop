@@ -1,7 +1,7 @@
 <template>
    <div ref="containerNifti" class="container-nifti w-100">
    
-        <NiViewer></NiViewer>
+        <NiViewer :filePath="filePath"></NiViewer>
         <!-- <CornerstoneCanvas :imageUrls="imageUrls"></CornerstoneCanvas> -->
 
   </div>
@@ -25,12 +25,19 @@
 
     export default {
         name: 'NiftiViewer',
+        
         components: {
             NiViewer
             //CornerstoneCanvas
         },
+        created(){
+            
+            this.filePath = this.$route.params.filePath || ''
+           
+        },
         data(){
             return {
+                filePath: ''
             //    imageUrls: [],
             //    files: null
             }
@@ -75,7 +82,8 @@
 
 <style scoped lang="scss">
     .container-nifti{
-        height: calc(100% - 64px);
+        margin-left: 5px;
+        height: calc(100% - 3px);
         width: 100%;
         top: 0;
         bottom: 0;

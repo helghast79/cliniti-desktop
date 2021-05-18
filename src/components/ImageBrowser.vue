@@ -45,10 +45,12 @@
 <script> 
 
 const   {remote} = require('electron'),
-        dialog = remote.dialog
+        dialog = remote.dialog,
+        path = require('path')
 
 import FolderTree from '@/components/FolderTree'
 import PacsTree from '@/components/PacsTree'
+
 
 export default {
     name: 'ImageBrowser',
@@ -61,16 +63,19 @@ export default {
     },
     data () {
         return {
-            nodes: [
-                {
-                    name: 'dataset 1',
-                    type: 'folder', 
-                    path: '/Users/helghast/Pictures/Medical Samples/teste_clinity/'
-                }
-            ]
+            // nodes: [
+            //     {
+            //         name: 'dataset 1',
+            //         type: 'folder', 
+            //         path: '/Users/helghast/Pictures/Medical Samples/teste_clinity/'
+            //     }
+            // ]
         }
     },
     computed: {
+        nodes(){
+            return  this.$store.state.userData.imageBrowserNodes
+        }
         // imageIds(){
         //     console.log(this.imageUrls)
         // }
@@ -81,6 +86,9 @@ export default {
     beforeDestroy () {
     },
     watch:{
+        nodes(newVal, oldVal){
+            this.$store.dispatch('userData/saveImageBrowserState', this.nodes, { root: true })
+        }
         // imageUrls: function (newVal, oldVal) {
         //     console.log('imageUrls changed in cornerstone canvas', newVal)
         // }
@@ -96,12 +104,33 @@ export default {
                     }
                 })
                 if(!alreadyExists){
+                    
+
                     this.nodes.push({
+                        name: path.parse(folderToAdd[0]).name,
                         type: 'folder',
-                        path: folderToAdd[0]
+                        path: folderToAdd[0],
+                        showDcmFiles: true,
+                        showNftFiles: true,
+                        showOtherFiles: false
                     })
+                    
                 }
             }
+        },
+        renameFolder(index, newName){
+            this.nodes[index].name = newName
+            this.$store.dispatch('userData/saveImageBrowserState', this.nodes, { root: true })
+        },
+        deleteFolder(index){
+            this.nodes.splice(index, 1)
+            this.$store.dispatch('userData/saveImageBrowserState', this.nodes, { root: true })
+        },
+        changeNodeViewOptions(index, newOptions){
+            this.nodes[index].showDcmFiles = newOptions.showDcmFiles
+            this.nodes[index].showNftFiles = newOptions.showNftFiles
+            this.nodes[index].showOtherFiles = newOptions.showOtherFiles
+            this.$store.dispatch('userData/saveImageBrowserState', this.nodes, { root: true })
         },
         addPacsDialog(){
             console.log('add pacs')

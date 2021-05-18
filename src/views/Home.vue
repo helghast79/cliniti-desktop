@@ -101,7 +101,7 @@
 
 <style scoped lang="scss">
   .home{
-    height: calc(100% - 65px);
+    height: 100%;
     width: 100%;
     top: 0;
     bottom: 0;

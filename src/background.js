@@ -443,15 +443,15 @@ process.on('unhandledRejection', (reason, p) => {
 
 
 
-ipcMain.on('rescan-directory', (event, rootdir) => {
-  scanDirectory(rootdir);
+ipcMain.on('rescan-directory', (event, rootdir, nodeIndex) => {
+  scanDirectory(rootdir, nodeIndex);
 });
 
 
 
 
 
-async function scanDirectory(rootdir) {
+async function scanDirectory(rootdir, nodeIndex) {
   let nodes = []
 
   walkdir(rootdir, {})
@@ -485,7 +485,7 @@ async function scanDirectory(rootdir) {
       }
     })
 
-    appWin.webContents.send('walkDirectory', nodes);
+    appWin.webContents.send('walkDirectory', nodes, nodeIndex);
   })
 
   
@@ -493,7 +493,7 @@ async function scanDirectory(rootdir) {
 
 
 async function addPathToTree(fn, stat, isDir, curnodes, rootdir) {
-  
+  const root = rootdir
   fn = path.normalize(fn);
   const basenm = path.basename(fn);
   const split = splitter(fn);
@@ -518,6 +518,7 @@ async function addPathToTree(fn, stat, isDir, curnodes, rootdir) {
               isDraggable: false,
               data: { 
                   type: "DIRECTORY",
+                  root: root,
                   pathname: fn, 
                   stat 
               }
@@ -533,9 +534,10 @@ async function addPathToTree(fn, stat, isDir, curnodes, rootdir) {
       title: basenm, 
       isLeaf: !isDir, 
       isExpanded: false,
-      isDraggable: false,
+      isDraggable: true,
       data: { 
           type: mime.getType(fn),
+          root: root,
           pathname: fn,
           stat
       }
@@ -545,7 +547,7 @@ async function addPathToTree(fn, stat, isDir, curnodes, rootdir) {
     newnode.isExpanded = false
     newnode.children = []
   }else{
-
+    
     const fileIsDicom = FU.checkIfFileIsDicomP10(`${rootdir}${fn}`)
 
     if( fileIsDicom ){
