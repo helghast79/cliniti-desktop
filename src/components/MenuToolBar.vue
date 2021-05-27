@@ -2,7 +2,11 @@
  
     <b-navbar :toggleable="false" type="dark" variant="dark" class="top-menu-bar">
        
-        <b-navbar-brand :to="'/'"><b-img thumbnail class="fch-logo" :src="logoSource" alt="Fch"></b-img><span class="logo-title">Clinity</span></b-navbar-brand>
+        <b-navbar-brand :to="'/'">
+          <b-img thumbnail class="cliniti-logo" :src="fchLogoSource" alt="Fch"></b-img>
+          <b-img thumbnail class="cliniti-logo" :src="clinitiLogoSource" alt="CLI"></b-img>
+          <span class="logo-title">Cliniti</span>
+        </b-navbar-brand>
 
 
         <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
@@ -136,7 +140,8 @@ export default {
     currentRouteName() {
         return this.$route.name;
     },
-    logoSource(){ return require('../assets/fch-logo.png') },
+    fchLogoSource(){ return require('../assets/fch-logo2.png') },
+    clinitiLogoSource(){ return require('../assets/cliniti-logo.png') },
     // profile: {
     //    get(){
     //       return remote.getGlobal('userProfile').get() || null
@@ -181,6 +186,15 @@ export default {
     margin: 0;
     border-radius: 12px;
     margin-right: 10px;
+  }
+  .cliniti-logo{
+    background-color: transparent!important;
+    border: none!important;
+    height: 48px!important;
+    width: auto!important;
+    padding: 2px!important;
+    margin: 0;
+    margin-right: 8px;
   }
   .top-menu-bar{
     z-index: 1000;

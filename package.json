@@ -1,7 +1,17 @@
 {
-  "name": "clinity-desktop",
+  "name": "cliniti-desktop",
   "version": "0.3.0",
+  "description": "Desktop solution to manage, view and anotate medical images with AI assisted technologies",
+  "keywords": ["cliniti", "dicom", "viewer", "anotation","AI", "nifti"],
   "private": true,
+  "author":{
+    "name" : "Miguel Chambel",
+    "email" : "m.a.chambel@gmail.com"
+  },
+  "repository": {
+    "type": "bitbucket",
+    "url": "https://bitbucket.org/helghast79/cliniti-desktop"
+  },
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",

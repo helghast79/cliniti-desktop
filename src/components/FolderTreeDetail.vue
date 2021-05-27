@@ -41,7 +41,7 @@ export default {
     const self = this
 
     ipcRenderer.on('walkDirectory', (event, listOfFiles, updatedNodeIndex) => {
-        
+        console.log(listOfFiles)
         //check if we are getting an update for this node, otherwise ignore
         if(self.nodeIndex === updatedNodeIndex){
             self.fileList = listOfFiles
