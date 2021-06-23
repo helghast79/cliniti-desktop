@@ -88,7 +88,7 @@
     },
     methods:{
       onResize: function (x, y, width, height) {
-        console.log(width, height)
+        //console.log(width, height)
         this.leftSectionWidth = width
       },
       handleResize({width, height}){

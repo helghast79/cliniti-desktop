@@ -26,6 +26,7 @@ var appWin = null
 var authReloadAvailable = false
 
 import { authService } from '@/services'
+import { node } from 'webpack'
 const fs = require('fs');
 
 var {execFile, spawn} = require("child_process")
@@ -445,7 +446,39 @@ process.on('unhandledRejection', (reason, p) => {
 
 ipcMain.on('rescan-directory', (event, rootdir, nodeIndex) => {
   scanDirectory(rootdir, nodeIndex);
-});
+})
+ipcMain.handle('rescan-directory2',  async (event, dirPath)=>{
+  let nodes = []
+
+  const files = fs.readdirSync(dirPath)
+
+  files.forEach(function(file) {
+    const filePath = path.normalize(dirPath + "/" + file)
+    
+    const thisNode = {
+      title: file,
+      data:{
+        path: filePath
+      }
+    }
+
+    if (fs.statSync(filePath).isDirectory()) {
+      thisNode.isLeaf = false
+      thisNode.isDraggable = false
+      thisNode.isExpanded = false
+      thisNode.data.type = 'folder'
+    } else {
+      thisNode.isLeaf = true
+      thisNode.isDraggable = true
+      thisNode.data.type = 'file'
+    }
+    nodes.push(thisNode)
+  })
+
+  
+  return nodes
+})
+
 
 
 
@@ -453,7 +486,7 @@ ipcMain.on('rescan-directory', (event, rootdir, nodeIndex) => {
 
 async function scanDirectory(rootdir, nodeIndex) {
   let nodes = []
-
+   
   walkdir(rootdir, {})
   .on('file', (fn, stat) => {
     //nodes.push(fn)
@@ -462,7 +495,7 @@ async function scanDirectory(rootdir, nodeIndex) {
     //appWin.webContents.send('file', fn, stat);
   })
   .on('directory', (fn, stat) => {
-   
+  
     addPathToTree(fn.slice(rootdir.length), stat, true, nodes, rootdir)
     //appWin.webContents.send('directory', fn.slice(rootdir.length), stat);
     //appWin.webContents.send('directory', fn, stat);
@@ -488,8 +521,10 @@ async function scanDirectory(rootdir, nodeIndex) {
     appWin.webContents.send('walkDirectory', nodes, nodeIndex);
   })
 
-  
 }
+
+
+
 
 
 async function addPathToTree(fn, stat, isDir, curnodes, rootdir) {

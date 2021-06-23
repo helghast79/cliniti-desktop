@@ -1229,7 +1229,7 @@ function startAIpredictOnCurrentSlice(){
     // } else {
     //     console.error('no web worker support')
     // }
-
+console.log(selectedModel)
     if (selectedModel.name!="none"){
         if (thectx.memorySeg){
             memorizeSlice()
@@ -1618,6 +1618,15 @@ async function mri_t2_prostate(modelName, done){
     deepGrowModel.status = "none";
     deepGrowPreModel = false;
     showAndResetDeepgrowAIPanel();
+    done();
+}
+
+
+//breast U-net converted from pytorch
+async function mri_breast_unet(modelName, done){
+    selectedModel = await tf.loadGraphModel(`/keras/${modelName}/model.json`, { onProgress: updateProgressMeter} )
+    selectedModel.name = "DGStandard";
+    showAndResetStandardAIPanel();
     done();
 }
 

@@ -125,11 +125,12 @@
                                 <option value="mri_head_t2_cerebellum">MRI Head T2 Cerebellum</option>
                                 <option value="mri_head_t2_flair_ms">MRI Head T2 Flair Multiple Sclerosis</option>
                                 <option value="mri_head_t2_pons">MRI Head T2 Pons</option>
-                                 <option disabled>---- DeepGrow ----</option>
+                                <option disabled>---- DeepGrow ----</option>
                                 
                                 <option value="dg_ct_liver_kidneys_spleen">CT Liver/Kidneys/Spleen</option>
                                 <option value="mri_t2_prostate">MRI T2 Prostate</option>
-                                
+                                <option disabled>---- Breast ----</option>
+                                <option value="mri_breast_unet">MRI Breast Unet</option>
 
                             </select>
                             <div class="input-group-append">
@@ -241,6 +242,32 @@
                             </div>
 
                         </div>
+
+
+                        <div class="ai-breast-unet mt-4">
+                            <div class="mb-1 form-inline">
+                                <label title="Breast U-net" class="w-100 text-center ai-deep-grow-title">Breast U-net</label>  
+                            </div>
+                            <label>Instructions:<br>
+                            - Model runs accross all slices<br>
+                            - click start and wait while it processes the image<br>
+                            </label>
+
+                            <div class="w-100 mt-2">
+                                <div class="row w-100 text-center m-auto">
+                                    <div class="col-12 p-0">
+                                        <button type="button" class="btn btn-outline-info px-3" onclick="startAIpredictBreastUnet()">Run Model</button>
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+
+                        </div>
+
+
+
+
 
                     </div> 
 
