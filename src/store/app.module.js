@@ -6,7 +6,7 @@ export const app = {
     state: {
         settings: {},
         imageLoaded: false,
-        rightPanelOpened: false,
+        rightPanelOpened: true,
         rightPanelTab: 'seg', //default
         width: null,
         height: null

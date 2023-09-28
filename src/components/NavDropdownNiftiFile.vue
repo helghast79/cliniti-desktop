@@ -193,8 +193,8 @@
     const {remote, ipcRenderer} = require('electron'),
     dialog = remote.dialog,
     WIN = remote.getCurrentWindow(),
-    fs = require('fs');
-
+    fs = require('fs'),
+    pako = require('pako');
    
 // dcm2nixx Options :
 //   -1..-9 : gz compression level (1=fastest..9=smallest, default 6)
@@ -321,7 +321,7 @@
             //necessary because even with disable prop the function runs on click
             if(!this.imageLoaded) return;
             //set default file path for a new segmentation file to be saved in same location as source
-            let defaultPath = `${thectx.filePath}${thectx.fileName}_segmentation.nii`
+            let defaultPath = `${thectx.filePath}${thectx.fileName}_segmentation.nii.gz`
             //if segmentation file was opened add the same name so it can be overwriten
             if(thectx.fileIsSeg){
                 defaultPath = `${thectx.filePath}${thectx.fileFullName}`
@@ -332,12 +332,25 @@
             }
             window.thectx.maskImage = window.thectx.maskData.buffer;
 
-            const data = [
-                new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
-                new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
-            ];
+            // const data = [
+            //     new Uint8Array(window.temp_nii_header,0,window.temp_nii_header.length),
+            //     new Uint8Array(window.thectx.maskImage,0,window.thectx.maskImage.length)
+            // ];
+            function concatenateArrayBuffers(buffer1, buffer2) {
+                const view1 = new Uint8Array(buffer1);
+                const view2 = new Uint8Array(buffer2);
+                const combinedLength = view1.length + view2.length;
+                const combinedArray = new Uint8Array(combinedLength);
+                combinedArray.set(view1, 0); // Copy data from buffer1
+                combinedArray.set(view2, view1.length); // Copy data from buffer2
+                return combinedArray.buffer; // Return the combined ArrayBuffer
+            }
 
-            const file = new Blob(data);
+            
+            const concatenatedData = concatenateArrayBuffers(window.temp_nii_header, window.thectx.maskImage)
+            const gzipped = pako.gzip(concatenatedData)
+            //const file = new Blob(data);
+            const file = new Blob([gzipped], { type: 'application/octet-stream' });
 
             //show native save dialog
             let {canceled, filePath} = await dialog.showSaveDialog(WIN,{title: 'Save segmentation', defaultPath: defaultPath }) 

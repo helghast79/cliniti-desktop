@@ -2,7 +2,7 @@
  
     <b-navbar :toggleable="false" type="dark" variant="dark" class="top-menu-bar">
        
-        <b-navbar-brand :to="'/'">
+        <b-navbar-brand @click="resetApp" style="cursor:pointer;">
           <b-img thumbnail class="cliniti-logo" :src="fchLogoSource" alt="Fch"></b-img>
           <b-img thumbnail class="cliniti-logo" :src="clinitiLogoSource" alt="CLI"></b-img>
           <span class="logo-title">Cliniti</span>
@@ -15,7 +15,7 @@
 
 
           <b-navbar-nav class="ml-auto">
-              <NavDropdownViewer :currentRouteName="currentRouteName"></NavDropdownViewer>
+              <!-- <NavDropdownViewer :currentRouteName="currentRouteName"></NavDropdownViewer> -->
               
 
 

@@ -30,7 +30,7 @@ import { ipcRenderer } from 'electron';
 // });
 
 
-import VueResize from 'vue-resize'
+//import VueResize from 'vue-resize'
 
 import { BootstrapVue, IconsPlugin } from 'bootstrap-vue'
 import bFormSlider from 'vue-bootstrap-slider';
@@ -80,7 +80,7 @@ Vue.use(PortalVue)
 //bootstrap slider
 Vue.use(bFormSlider)
 
-Vue.use(VueResize)
+//Vue.use(VueResize)
 
 //Vue.use(VueTabulator);
 

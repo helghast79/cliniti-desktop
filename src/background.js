@@ -25,7 +25,7 @@ var authWin = null
 var appWin = null
 var authReloadAvailable = false
 
-import { authService } from '@/services'
+//import { authService } from '@/services'
 import { node } from 'webpack'
 const fs = require('fs');
 
@@ -56,7 +56,7 @@ protocol.registerSchemesAsPrivileged([
 
 
 ipcMain.on( "logoutUser", async ( event ) => {
-  createLogoutWindow()
+  //createLogoutWindow()
   destroyAppWin()
 });
 
@@ -210,89 +210,89 @@ async function createAppWindow () {
 
 
 
-async function createAuthWindow () {
+// async function createAuthWindow () {
 
-  destroyAuthWin()
+//   destroyAuthWin()
 
-  // Create the browser window.
-  authWin = new BrowserWindow({
-    width: 350,
-    minWidth:300,
-    maxWidth: 400,
-    height: 600,
-    minHeight:550,
-    maxHeight: 650,
-    webPreferences: {
-      nodeIntegration: false,
-      enableRemoteModule: false
-    }
-  })
+//   // Create the browser window.
+//   authWin = new BrowserWindow({
+//     width: 350,
+//     minWidth:300,
+//     maxWidth: 400,
+//     height: 600,
+//     minHeight:550,
+//     maxHeight: 650,
+//     webPreferences: {
+//       nodeIntegration: false,
+//       enableRemoteModule: false
+//     }
+//   })
   
-  authWin.setBackgroundColor('#000')
-  authWin.loadURL(authService.getAuthenticationURL())
+//   authWin.setBackgroundColor('#000')
+//   authWin.loadURL(authService.getAuthenticationURL())
   
-  // const {
-  //   session: { webRequest }
-  // } = authWin.webContents
+//   // const {
+//   //   session: { webRequest }
+//   // } = authWin.webContents
 
-  const filter = {
-    urls: ['file:///callback*']
-  }
+//   const filter = {
+//     urls: ['file:///callback*']
+//   }
  
-  authWin.webContents.session.webRequest.onBeforeRequest(filter, async ({ url }) => {
-    authWin.restore()
+//   authWin.webContents.session.webRequest.onBeforeRequest(filter, async ({ url }) => {
+//     authWin.restore()
    
-    const result = await authService.loadTokens(url).catch((e) => {
-      console.error('got error: ', e.message)
-    })
+//     const result = await authService.loadTokens(url).catch((e) => {
+//       console.error('got error: ', e.message)
+//     })
     
-    if(result === 'ok'){
-      createAppWindow()
-      return destroyAuthWin() 
-    } 
-    authWin.reload()
-  })
+//     if(result === 'ok'){
+//       createAppWindow()
+//       return destroyAuthWin() 
+//     } 
+//     authWin.reload()
+//   })
 
-  authWin.webContents.on("did-fail-load", function() {
+//   authWin.webContents.on("did-fail-load", function() {
     
-    authWin.minimize()
+//     authWin.minimize()
     
-    dialog.showMessageBox(null,
-      {
-        type:'error',
-        title: 'Error Authentication',
-        message:  'Seems internet connection is not available',
-        buttons: ['Quit Application', 'Retry connect'],
-        defaultId: 1, // bound to buttons array
-        cancelId: 1
-      })
-    .then(result => {
-      if (result.response === 0) {
-        destroyAuthWin()
-      }else{
-        authWin.reload()
-      }
+//     dialog.showMessageBox(null,
+//       {
+//         type:'error',
+//         title: 'Error Authentication',
+//         message:  'Seems internet connection is not available',
+//         buttons: ['Quit Application', 'Retry connect'],
+//         defaultId: 1, // bound to buttons array
+//         cancelId: 1
+//       })
+//     .then(result => {
+//       if (result.response === 0) {
+//         destroyAuthWin()
+//       }else{
+//         authWin.reload()
+//       }
       
-    });
+//     });
 
-  });
+//   });
 
 
-  authWin.webContents.on("did-stop-loading", function() { //or dom-ready
-    authWin.restore()
-  });
+//   authWin.webContents.on("did-stop-loading", function() { //or dom-ready
+//     authWin.restore()
+//   });
 
-  authWin.on('authenticated', () => {
-    console.log('---__Authenticated __----')
-    createAppWindow()
-    destroyAuthWin()
-  })
+//   authWin.on('authenticated', () => {
+//     console.log('---__Authenticated __----')
+//     createAppWindow()
+//     destroyAuthWin()
+//   })
 
-  authWin.on('closed', () => {
-    authWin = null
-  })
+//   authWin.on('closed', () => {
+//     authWin = null
+//   })
 
-}
+// }
 
 
 
@@ -360,22 +360,22 @@ async function createWindow() {
 
 
 
-function createLogoutWindow(openAuthWin = false) {
-  const logoutWindow = new BrowserWindow({
-    show: false,
-  });
+// function createLogoutWindow(openAuthWin = false) {
+//   const logoutWindow = new BrowserWindow({
+//     show: false,
+//   });
 
-  logoutWindow.loadURL(authService.getLogOutUrl());
+//   logoutWindow.loadURL(authService.getLogOutUrl());
 
-  logoutWindow.on('ready-to-show', async () => {
+//   logoutWindow.on('ready-to-show', async () => {
     
-    await authService.logout();
-    if(openAuthWin){
-      createAuthWindow()
-    }
-    logoutWindow.close();
-  });
-}
+//     await authService.logout();
+//     if(openAuthWin){
+//       createAuthWindow()
+//     }
+//     logoutWindow.close();
+//   });
+// }
 
 
 // Quit when all windows are closed.

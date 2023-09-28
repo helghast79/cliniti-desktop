@@ -926,7 +926,7 @@ async function predictCurrentSlice(model, norm=false, sync=true, DGActivated=fal
 
     //commented times spent on 1 DG prediction on my laptop
     let imageData = uns_ctx.getImageData(0,0,thectx.cols,thectx.rows);
-    let preProcessedImage = preprocess(imageData, norm);
+    let preProcessedImage = preprocess(imageData, norm=norm);
     //5 ms
 
     if (DGActivated){

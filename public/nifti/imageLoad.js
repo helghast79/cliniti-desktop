@@ -27,7 +27,7 @@ function loadNiftiFile(fullPath){
 
 
 function readNiiFile(file, knownMask=false) {
-    console.log('^^^^^', file)
+  
     var blob = makeSlice(file, 0, file.size);
     var reader = new FileReader();
     reader.onloadend = function (evt) {
@@ -51,6 +51,7 @@ function readNiiFile(file, knownMask=false) {
             // inputFileName.value = thectx.fileName
             
             if (nifti.isCompressed(evt.target.result)) {
+                
                 var decompressedData = nifti.decompress(evt.target.result);
 
             }
@@ -472,9 +473,26 @@ function readNIFTI(name, data, dicom=false) {
 }
 
 
+
+function exportPixelDataToFile(){
+    const textToSave = JSON.stringify(thectx.typedData)
+
+    const hiddenElement = document.createElement('a');
+
+    hiddenElement.href = 'data:attachment/text,' + encodeURI(textToSave);
+    hiddenElement.target = '_blank';
+    hiddenElement.download = 'myFile.txt';
+    hiddenElement.click();
+}
+
+
+
+
+
 function initTypedData(ctx, dicom=false) {
     var niftiHeader = ctx.niftiHeader;
     var niftiImage = ctx.niftiImage;
+    //window.originalNiftiImage = niftiImage
     // convert raw data to typed array based on nifti datatype
     var typedData; // Image data
     var maskData;  // Mask data

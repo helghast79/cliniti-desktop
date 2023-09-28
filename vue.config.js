@@ -22,7 +22,7 @@ module.exports = {
   pluginOptions: {
     electronBuilder: {
       // List native deps here if they don't work
-      externals: ['keytar', 'os'],
+      externals: ['os'],
       nodeIntegration: true, //to allow fs and other node_modules
       builderOptions: {
         productName: 'Clinity',

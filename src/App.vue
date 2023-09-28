@@ -2,7 +2,7 @@
  
     <div id="app">
       
-      <resize-observer @notify="handleResize" />
+      <!-- <resize-observer @notify="handleResize" /> -->
 
       <vue-confirm-dialog></vue-confirm-dialog>
       
@@ -12,7 +12,7 @@
 
       <b-container ref="appContainer" fluid class="app-body p-0 m-0">
         
-        <section :style="leftSectionStyle">
+        <!-- <section :style="leftSectionStyle">
           <vue-draggable-resizable :active="true" :min-width="150" :w="leftSectionWidth" :resizable="true" :draggable="false" @resizing="onResize" :parent="false" :handles="['mr']">
             
             <template v-slot:mr >
@@ -25,7 +25,7 @@
           </vue-draggable-resizable>
 
           
-        </section>
+        </section> -->
 
         <section :style="rightSectionStyle">
          
@@ -76,7 +76,7 @@
       rightSectionStyle(){
         
         return {
-          width: `calc(100% - ${this.leftSectionWidth + 2}px)`
+          width: '100%'//`calc(100% - ${this.leftSectionWidth + 2}px)`
         }
       }
     },

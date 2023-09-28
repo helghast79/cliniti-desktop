@@ -25,7 +25,7 @@
 
 
     function _initAfterCtx(event){
-       
+     
         //this function is also called after the segmentation is loaded but in this case we don't need below code
         if(segmentationLoaded){
             //seg layers are loaded as they first appear in arraybuffer so they can be wrongly sorted (ex: mask 2 shows on first voxel then mask 1)
@@ -52,78 +52,80 @@
 
         });
        
-        if( typeof window.thrSlider !== 'undefined'){
-             //nifti image loaded so don't initiate the sliders again
-             return;
-         }
-
+       
+     
 
         //max/min values as integer
         thrSliderMin = Math.floor(minVoxelValue);
         thrSliderMax = Math.ceil(maxVoxelValue);
-        
+        window.thrSliderStep = Math.round( Math.abs( window.thrSliderMin - window.thrSliderMax)/100);
+       
+
         lowerThreshold = Math.floor(minVoxelValue);
         upperThreshold = Math.ceil(maxVoxelValue);
         $('#minThrText').val(lowerThreshold)
         $('#maxThrText').val(upperThreshold)
         
         //define a 100 steps interval
-        let step = 0.01;//Math.round( (upperThreshold-lowerThreshold)/100 );
+        //let step = 0.01;//Math.round( (upperThreshold-lowerThreshold)/100 );
 
         //initiate sliders
         //threshold
-      
-        thrSlider = $("#thr").slider({
-            id: "sliderThr",
-            min: thrSliderMin,
-            max: thrSliderMax,
-            step: 1,
-            range: true,
-            value: [thrSliderMin, thrSliderMax],
-            enabled:true,
-            tooltip:'hide',
-            //tooltip_position:'bottom'
-        });
-       
-        //pointer size
-        pointerSizeSlider = $("#pointerSizeText").slider({
-            id: "slidePointerSizeText",
-            min: 0.02,
-            max: 500,
-            step: 0.1,
-            value: $("#pointerSizeText").val(),
-            enabled:true,
-            scale: 'logarithmic',
-            tooltip:'show',
-            tooltip_position:'bottom'
-        });
-        //mask OpacityS
-        maskOpacitySlider = $("#maskOpacityText").slider({
-            id: "slideMaskOpacityText",
-            min: 0.1,
-            max: 1,
-            step: 0.1,
-            value: $("#maskOpacityText").val(),
-            enabled:true,
-            tooltip:'show',
-            tooltip_position:'bottom'
-        });
+        if( typeof window.thrSlider === 'undefined'){
+            //nifti image loaded so don't initiate the sliders again
+                thrSlider = $("#thr").slider({
+                id: "sliderThr",
+                min: thrSliderMin,
+                max: thrSliderMax,
+                step: 1,
+                range: true,
+                value: [thrSliderMin, thrSliderMax],
+                enabled:true,
+                tooltip:'hide',
+                //tooltip_position:'bottom'
+            });
+        
+            //pointer size
+            pointerSizeSlider = $("#pointerSizeText").slider({
+                id: "slidePointerSizeText",
+                min: 0.02,
+                max: 500,
+                step: 0.1,
+                value: $("#pointerSizeText").val(),
+                enabled:true,
+                scale: 'logarithmic',
+                tooltip:'show',
+                tooltip_position:'bottom'
+            });
+            //mask OpacityS
+            maskOpacitySlider = $("#maskOpacityText").slider({
+                id: "slideMaskOpacityText",
+                min: 0.1,
+                max: 1,
+                step: 0.1,
+                value: $("#maskOpacityText").val(),
+                enabled:true,
+                tooltip:'show',
+                tooltip_position:'bottom'
+            });
 
-        //ai slice threshold
-        //$('#minSliceAiThrText').val( parseInt(thectx.slider.min || 0) );
-        thrSliderSliceMin = parseInt(thectx.slider.min || 0) ;
-        thrSliderSliceMax = parseInt(thectx.slider.max || 0) ;
-        thrSliderSlice = $("#sliceThr").slider({
-            id: "sliderSliceThr",
-            min: thrSliderSliceMin,
-            max: thrSliderSliceMax,
-            step: 1,
-            range: true,
-            value: [thrSliderSliceMin, thrSliderSliceMax],
-            enabled:true,
-            tooltip:'hide',
-            //tooltip_position:'bottom'
-        });
+            //ai slice threshold
+            //$('#minSliceAiThrText').val( parseInt(thectx.slider.min || 0) );
+            thrSliderSliceMin = parseInt(thectx.slider.min || 0) ;
+            thrSliderSliceMax = parseInt(thectx.slider.max || 0) ;
+            thrSliderSlice = $("#sliceThr").slider({
+                id: "sliderSliceThr",
+                min: thrSliderSliceMin,
+                max: thrSliderSliceMax,
+                step: 1,
+                range: true,
+                value: [thrSliderSliceMin, thrSliderSliceMax],
+                enabled:true,
+                tooltip:'hide',
+                //tooltip_position:'bottom'
+            });
+       }
+       
 
         $('#minSliceAiThrText').val(thrSliderSliceMin)
         $('#maxSliceAiThrText').val(thrSliderSliceMax)
@@ -147,12 +149,13 @@
         const sliceOffset = sliceSize * slice;
         const thisslice = thectx.typedData.slice(sliceOffset,sliceOffset+sliceSize)
 
-        initIntensityOnFirstLoad(thisslice);
+       
+        initIntensityOnFirstLoad(thectx.typedData);
 
 
 
         //because canvas ocupies fullscreen we need to adjust initialy the zoom and position of the image so that it dosen't overscale behond screen limits
-        centerImageAndFitToAvailableSpace();
+        //centerImageAndFitToAvailableSpace();
 
     }
 
@@ -1229,7 +1232,7 @@ function startAIpredictOnCurrentSlice(){
     // } else {
     //     console.error('no web worker support')
     // }
-console.log(selectedModel)
+
     if (selectedModel.name!="none"){
         if (thectx.memorySeg){
             memorizeSlice()
@@ -1264,7 +1267,114 @@ function startAIpredictOnSliceRange(){
 
 
 
+function startAIpredictBreastUnet(){
+    DLRunning = true;//Model prediction is running
 
+    const vol = thectx.typedData //Int16Array voxel value not normalized
+    console.log('volume image', vol)
+    const sliceIndexMax = parseInt(thectx.slider.max) // from 0 to x, total slices are x+1
+    const sliceSize = thectx.sliceSize
+    
+    
+
+    //patches are cubes of the image volume creating a small cube of 64x64x16 voxels
+    const xPatches = Math.floor(thectx.cols / 64 ) //number of patches in x direction
+    const yPatches = Math.floor(thectx.cols / 64 ) //number of patches in x direction
+    //since the volume of the patch ocupies 16 slices we have to crop some layers that will not fit
+    const zPatches = Math.floor((parseInt(thectx.slider.max) + 1) / 16 ) //number of patches in z direction
+
+    //check if this is needed. it rotates and mirrors back the image in case it was that way when loaded
+    let volRaw = arrayTransformAuto(vol, thectx.rows, thectx.cols, false) //Float32Array
+    
+    //############################ pre-process #####################
+   
+    
+    const allPatches = []
+    //reshape into patches of 64x64x16
+    for(let z=0; z<zPatches; z++){
+        for(let y=0; y<yPatches; y++){
+            for(let x=0; x<xPatches; x++){
+                const patch = new Float32Array(64*64*16)
+
+                for(let k=0; k<16; k++){
+                    for(let j=0; j<64; j++){
+                        for(let i=0; i<64; i++){
+                            patch[i + (j*64) + (k*64*64)] = volRaw[ ( (16*z)+k)*sliceSize + ((64*y)+j)*thectx.cols + ((64*x)+i)]
+                        }
+                    }   
+                }
+                allPatches.push(patch)
+            }
+        }
+    }
+
+
+    //each patch can be reshaped to a tensor of 64*64*16
+    try {
+        tensor = tf.tensor(allPatches[23])
+    }
+    catch(error) {
+        //this when MRI data
+        const a = new Float32Array(allPatches[23])
+        tensor = tf.tensor(a)
+    }
+    tensor = tf.reshape(tensor, [64,64,16])
+    tensor = tensor.expandDims(0)
+    tensor = tensor.expandDims(0)
+    //now it should have a shape of [1,1,64,64,16]
+
+
+    //############################ pre-process #####################
+    
+    console.log('predict ------')
+
+
+    //runs always synchronous, seems better now
+    const modelPrediction = selectedModel.predict(tensor).flatten().dataSync()
+    console.log(modelPrediction)
+    
+    //finalizePrediction()
+    
+    //model prediction should be for all image not just a layer like in other models
+    modelPrediction = arrayTransformAuto(modelPrediction, thectx.rows, thectx.cols, true)
+    let total = modelPrediction.length
+    
+    let slice = thectx.slider.value
+    let sliceOffset = thectx.sliceSize * slice
+
+    for (var p=0; p<total; p++){
+        if (modelPrediction[p]>0.5){
+            var segValueOfVoxel = thectx.segData[p]
+            if (segValueOfVoxel>0){
+                var lockedStatus = thectx.labels[segValueOfVoxel].locked
+                if (!lockedStatus){
+                    thectx.segData[p] = thectx.labels.currentLabel
+                }
+            }
+            else{
+                thectx.segData[p] = thectx.labels.currentLabel
+            }
+           
+        }
+        else{
+            //could do dontOverwrite0s here
+            //dontOverwrite0s means that a 0 prediction will not overwrite earlier positive prediction  
+            var segValueOfVoxel = thectx.segData[p]
+            if (segValueOfVoxel>0){
+                var lockedStatus = thectx.labels[segValueOfVoxel].locked
+                if (!lockedStatus){
+                    thectx.segData[p] = 0
+                }
+            }
+         
+        }
+    }
+    DLRunning = false //Model prediction over
+
+    visualizeMaskData()
+    draw(vis_canvas,posx, posy)
+    drawCanvas(thectx)
+}
 
 // function showLoadSegmentationDialog(){
 
@@ -1428,12 +1538,14 @@ function showAndResetBasicAIPanel(){
     $('.ai-standard').hide();
     $('.ai-deep-grow').hide();
     $('.ai-basic').show();
+    $('.ai-breast-unet').hide();
 }
 //turn on standard AI panel
 function showAndResetStandardAIPanel(){
     $('.ai-standard').show();
     $('.ai-deep-grow').hide();
     $('.ai-basic').hide();
+    $('.ai-breast-unet').hide();
     //reset min and max slice threshold
     $('#minSliceAiThrText').val( parseInt(thectx.slider.min || 0) );
     $('#maxSliceAiThrText').val( parseInt(thectx.slider.max || 0) );
@@ -1445,8 +1557,16 @@ function showAndResetDeepgrowAIPanel(){
     $('.ai-standard').hide();
     $('.ai-deep-grow').show();
     $('.ai-basic').hide();
+    $('.ai-breast-unet').hide();
     //reset button state
     $('#toggleDeepgrow').addClass('btn-outline-info').removeClass('btn-info').text('Turn On');
+}
+//turn on AI deepgrow panel
+function showAndResetBreastUnetPanel(){
+    $('.ai-standard').hide();
+    $('.ai-deep-grow').hide();
+    $('.ai-basic').hide();
+    $('.ai-breast-unet').show();
 }
 
 //predict slice above - same as hitting "c" key
@@ -1626,7 +1746,7 @@ async function mri_t2_prostate(modelName, done){
 async function mri_breast_unet(modelName, done){
     selectedModel = await tf.loadGraphModel(`/keras/${modelName}/model.json`, { onProgress: updateProgressMeter} )
     selectedModel.name = "DGStandard";
-    showAndResetStandardAIPanel();
+    showAndResetBreastUnetPanel();
     done();
 }
 

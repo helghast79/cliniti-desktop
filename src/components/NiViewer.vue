@@ -61,8 +61,8 @@
                   <input type="color" id="colorpicker$$" class="color-picker">  
                 </div>
 
-                <div class="segmentation-labels d-flex flex-row justify-content-around align-items-center">
-                    <div class="d-inline-flex align-items-center btn btn-xxs btn-link seg-select-type"><i class="fas fa-edit"></i></div>
+                <div class="segmentation-labels d-flex flex-row justify-content-around align-items-center" style="display:none!important">
+                    <div class="d-inline-flex align-items-center btn btn-xxs btn-link seg-select-type" ><i class="fas fa-edit"></i></div>
                     <span class="d-inline-flex flex-fill align-items-center" id="type$$-text"></span>
                     <span class="d-inline-flex flex-fill align-items-center" id="subtype$$-text"></span>
                     <span class="d-inline-flex flex-fill align-items-center" id="modifier$$-text"></span>
@@ -99,7 +99,7 @@
   import $ from 'jquery'
   const mathjs = require('mathjs')
   const fs = require('fs')
-
+ 
   // import slider from 'bootstrap-slider'
 
 
@@ -413,7 +413,7 @@ export default {
         }
     },
     visCanvasMouseDown(evt){
-     
+        
       if( !this.imageLoaded){
            return;
         }
@@ -428,10 +428,10 @@ export default {
               window.vis_canvas.requestPointerLock()
         }
         if (evt.button==2 && !evt.ctrlKey){
-            
-              window.drawActivated = true;
-              window.eraseActivated = true;
+            window.drawActivated = true;
+            window.eraseActivated = true;
             MPRPointerShort(evt)
+           
         }
       }
 
@@ -546,16 +546,14 @@ export default {
         }
 
         else if (window.windowingActivated) {
-
             const changeX = evt.movementX;
             const changeY = evt.movementY;
-
+            
             let windowWidth = window.intensDiv*255
             let windowLevel = window.intensBaseline+(windowWidth/2)
-
-            windowWidth += changeX*window.windowWidth*0.0006
+            windowWidth += changeX*windowWidth*0.0006
             windowLevel -= changeY*0.3
-    
+            
             window.intensDiv = windowWidth/255
             window.intensBaseline = windowLevel-(windowWidth/2)
 
@@ -631,7 +629,7 @@ export default {
                 break
             }
         }
-
+      
 
       console.log('initiate configuration')
       
@@ -811,6 +809,7 @@ export default {
       window.thrSlider
       window.thrSliderMax
       window.thrSliderMin
+      window.thrSliderStep=1
       window.thrSliderSlice
       window.thrSliderSliceMin
       window.thrSliderSliceMax
@@ -1300,9 +1299,44 @@ export default {
 
               drawCanvas(window.thectx)
           }
-          //if ((evt.key == "n") || (evt.key == "N")){
-          //    downloadSegmentation()
-          //}
+          function setNewThreshold(min, max){
+            window.thresholdActivated = true
+            window.lowerThreshold = min
+            window.upperThreshold = max
+            window.thrSlider.slider('setValue',[min,max], true, true);
+            //current toggle threshold button
+            let currentThrButton = $('.toolbar-toggle-btn[data-toggle-targetid="threshChBox"]').not('.inactive');
+            //only turn on if it's off (which means the toggle-value must be = "true")
+            if( currentThrButton.data('toggle-value') ){
+                $('.toolbar-toggle-btn[data-toggle-targetid="threshChBox"]').not('.inactive').trigger('click')
+            }
+            $('#minThrText').val(window.lowerThreshold)
+            $('#maxThrText').val(window.upperThreshold)
+            requestAnimationFrame(simpleDraw)
+          }
+          
+          //decrease min threshold
+          if(evt.key == "y"){
+            let newValue = Math.max(window.thrSliderMin, window.lowerThreshold - window.thrSliderStep)
+            
+            setNewThreshold(newValue, window.upperThreshold)
+          }
+          //increase min threshold
+          if(evt.key == "u"){
+            let newValue = Math.min(window.upperThreshold, window.lowerThreshold + window.thrSliderStep)
+            setNewThreshold(newValue, window.upperThreshold)
+          }
+          //decrease max threshold
+          if (evt.key == "i"){
+            let newValue = Math.max(window.lowerThreshold, window.upperThreshold - window.thrSliderStep)
+            setNewThreshold(window.lowerThreshold, newValue)
+          }
+          //increase max threshold
+          if(evt.key == "o"){
+            let newValue = Math.min(window.thrSliderMax, window.upperThreshold + window.thrSliderStep)
+            setNewThreshold(window.lowerThreshold, newValue)
+          }
+             
           if ((evt.key == window.thectx.keyCodes.hideShowMask) || (evt.key == window.thectx.keyCodes.hideShowMask.toUpperCase())){
             hideShowMask()
           }
@@ -1449,7 +1483,7 @@ export default {
           }
 
 
-          if (evt.key == "i"){
+          if (evt.key == "k"){
               
               roiAreaAnalysis()
           }
@@ -3034,7 +3068,7 @@ export default {
         //max/min values as integer
         window.thrSliderMin = Math.floor(minVoxelValue);
         window.thrSliderMax = Math.ceil(maxVoxelValue);
-
+        
         window.lowerThreshold = Math.floor(window.minVoxelValue);
         window.upperThreshold = Math.ceil(window.maxVoxelValue);
         $('#minThrText').val(window.lowerThreshold)
@@ -3086,7 +3120,7 @@ export default {
         //$('#minSliceAiThrText').val( parseInt(thectx.slider.min | 0) );
         window.thrSliderSliceMin = parseInt(window.thectx.slider.min || 0) ;
         window.thrSliderSliceMax = parseInt(window.thectx.slider.max || 0) ;
-        console.log(window.thectx.slider.max)
+        
         window.thrSliderSlice = $("#sliceThr").slider({
             id: "sliderSliceThr",
             min: window.thrSliderSliceMin,
@@ -3133,12 +3167,14 @@ export default {
     drop(event) {
         
       event.preventDefault()
-      let dropFiles = event.dataTransfer.files
+      let dropFiles = Array.from(event.dataTransfer.files)
       // this.$refs.file.files = event.dataTransfer.files;
       
       if(dropFiles && dropFiles.length){
+        
         dropFiles.forEach(file => {
           if (file.name.includes(".nii")){
+            console.log('??', nifti)
               readNiiFile(file);
           }
         });
@@ -3192,7 +3228,7 @@ export default {
     margin: 0 0 0 15px;
   }
   #wrapper{
-      height: calc(100vh - 5px);
+      height: calc(100vh - 60px);
       width: calc(100% - 8px)!important;
     // position:absolute;
     // top:55px;
