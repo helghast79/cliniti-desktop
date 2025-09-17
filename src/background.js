@@ -14,12 +14,6 @@ import splitter from '@/utils/splitPath';
 import mime from 'mime';
 
 
-//google credentials
-//google app API key: AIzaSyDkaPGYJUM_nkQU-8wULe3I_9N9coQpWRw
-//ID: 928322545521-qfej4l500lil2t37ro00edoeva687r5d.apps.googleusercontent.com
-//key: UX-Pl1faEvKdAwNPjgL1s_lu
-
-
 const { dialog } = require('electron')
 var authWin = null
 var appWin = null
